@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/login_register/view_models/login_view_model.dart';
+import 'package:team3/pages/login_register/widgets/auth_field.dart';
+import 'package:team3/pages/login_register/widgets/forgot_password_sheet.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 
-/// Login аллакай кор мекунад, то ҳама дар рӯзи 1 token гиранд.
-/// TODO(login_register): дизайнро мисли Instagram кунед.
+/// Саҳифаи вуруд мисли Instagram:
+/// логотип · username · парол (👁) · «Паролро фаромӯш кардед?» · Ворид шудан
+/// · ЁКИ · поён: «Аккаунт надоред? Сабти ном».
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -29,6 +32,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   Future<void> _submit(LoginViewModel vm) async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     if (await vm.login(_userName.text, _password.text) && mounted) {
       Navigator.pushReplacementNamed(context, AppRoutes.shell);
@@ -40,54 +44,100 @@ class _LoginViewState extends State<LoginView> {
     return ViewModelBuilder<LoginViewModel>(
       create: LoginViewModel.new,
       builder: (context, vm) => Scaffold(
+        backgroundColor: AppColors.background,
         body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSizes.xl),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    const Text('Instagram', style: AppTextStyles.logo),
-                    const SizedBox(height: AppSizes.xxl),
-                    TextFormField(
-                      controller: _userName,
-                      decoration: const InputDecoration(hintText: 'Username'),
-                      validator: Validators.required,
-                    ),
-                    const SizedBox(height: AppSizes.s),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: true,
-                      decoration: const InputDecoration(hintText: 'Password'),
-                      validator: Validators.required,
-                      onFieldSubmitted: (_) => _submit(vm),
-                    ),
-                    if (vm.error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSizes.m),
-                        child: Text(
-                          vm.error!,
-                          style: AppTextStyles.secondary.copyWith(
-                            color: AppColors.error,
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSizes.xl),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: Form(
+                        key: _formKey,
+                        child: AutofillGroup(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Instagram',
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.logo.copyWith(
+                                  fontSize: 44,
+                                ),
+                              ),
+                              const SizedBox(height: AppSizes.xxl),
+                              AuthField(
+                                controller: _userName,
+                                hint: 'Номи корбар',
+                                validator: Validators.required,
+                                autofillHints: const [AutofillHints.username],
+                              ),
+                              AuthField(
+                                controller: _password,
+                                hint: 'Парол',
+                                obscure: !vm.showPassword,
+                                onToggle: vm.togglePassword,
+                                validator: Validators.required,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => _submit(vm),
+                                autofillHints: const [AutofillHints.password],
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () =>
+                                      showForgotPasswordSheet(context),
+                                  child: Text(
+                                    'Паролро фаромӯш кардед?',
+                                    style: AppTextStyles.link.copyWith(
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              AuthError(vm.error),
+                              const SizedBox(height: AppSizes.s),
+                              AuthButton(
+                                text: 'Ворид шудан',
+                                loading: vm.isLoading,
+                                onPressed: () => _submit(vm),
+                              ),
+                              const OrDivider(),
+                              Text(
+                                'Танҳо бо номи корбар ворид шавед '
+                                '(бо email кор намекунад).',
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    const SizedBox(height: AppSizes.l),
-                    ElevatedButton(
-                      onPressed: vm.isLoading ? null : () => _submit(vm),
-                      child: Text(vm.isLoading ? '...' : 'Log in'),
                     ),
-                    const SizedBox(height: AppSizes.xl),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, color: AppColors.divider),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.s),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Аккаунт надоред?',
+                      style: AppTextStyles.secondary,
+                    ),
                     TextButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, AppRoutes.register),
-                      child: const Text('Sign up'),
+                      child: const Text('Сабти ном', style: AppTextStyles.link),
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

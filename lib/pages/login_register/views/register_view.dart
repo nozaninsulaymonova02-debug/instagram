@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/login_register/models/register_model.dart';
 import 'package:team3/pages/login_register/view_models/register_view_model.dart';
+import 'package:team3/pages/login_register/widgets/auth_field.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 
-/// TODO(login_register): дизайн, нишон/пинҳон кардани парол.
+/// Сабти ном мисли Instagram. Пас аз муваффақият худкор ворид мешавад.
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
 
@@ -33,11 +34,15 @@ class _RegisterViewState extends State<RegisterView> {
   }
 
   Future<void> _submit(RegisterViewModel vm) async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    final userName = _userName.text.trim();
+    final fullName = _fullName.text.trim();
     final ok = await vm.register(
       RegisterModel(
-        userName: _userName.text.trim(),
-        fullName: _fullName.text.trim(),
+        userName: userName,
+        // fullName дар сервер ҳатмист — агар холӣ бошад, username мефиристем.
+        fullName: fullName.isEmpty ? userName : fullName,
         email: _email.text.trim(),
         password: _password.text,
         confirmPassword: _confirm.text,
@@ -53,69 +58,105 @@ class _RegisterViewState extends State<RegisterView> {
     return ViewModelBuilder<RegisterViewModel>(
       create: RegisterViewModel.new,
       builder: (context, vm) => Scaffold(
-        appBar: AppBar(),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.xl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                const Text('Instagram', style: AppTextStyles.logo),
-                const SizedBox(height: AppSizes.xl),
-                TextFormField(
-                  controller: _email,
-                  decoration: const InputDecoration(hintText: 'Email'),
-                  validator: Validators.email,
-                ),
-                const SizedBox(height: AppSizes.s),
-                TextFormField(
-                  controller: _fullName,
-                  decoration: const InputDecoration(hintText: 'Full name'),
-                  validator: Validators.required,
-                ),
-                const SizedBox(height: AppSizes.s),
-                TextFormField(
-                  controller: _userName,
-                  decoration: const InputDecoration(hintText: 'Username'),
-                  validator: Validators.required,
-                ),
-                const SizedBox(height: AppSizes.s),
-                TextFormField(
-                  controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(hintText: 'Password'),
-                  validator: Validators.password,
-                ),
-                const SizedBox(height: AppSizes.s),
-                TextFormField(
-                  controller: _confirm,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Confirm password',
-                  ),
-                  validator: (v) =>
-                      v == _password.text ? null : 'Паролҳо як нестанд',
-                ),
-                if (vm.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSizes.m),
-                    child: Text(
-                      vm.error!,
-                      style: AppTextStyles.secondary.copyWith(
-                        color: AppColors.error,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(backgroundColor: AppColors.background, elevation: 0),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSizes.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Instagram',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.logo.copyWith(fontSize: 44),
                       ),
-                    ),
+                      const SizedBox(height: AppSizes.s),
+                      const Text(
+                        'Сабти ном кунед, то сурат ва видеоҳои '
+                        'дӯстонатонро бинед.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.secondary,
+                      ),
+                      const SizedBox(height: AppSizes.xl),
+                      AuthField(
+                        controller: _email,
+                        hint: 'Email',
+                        keyboardType: TextInputType.emailAddress,
+                        validator: Validators.email,
+                      ),
+                      AuthField(controller: _fullName, hint: 'Номи пурра'),
+                      AuthField(
+                        controller: _userName,
+                        hint: 'Номи корбар',
+                        validator: _userNameRule,
+                      ),
+                      AuthField(
+                        controller: _password,
+                        hint: 'Парол',
+                        obscure: !vm.showPassword,
+                        onToggle: vm.togglePassword,
+                        validator: _passwordRule,
+                      ),
+                      AuthField(
+                        controller: _confirm,
+                        hint: 'Такрори парол',
+                        obscure: !vm.showPassword,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _submit(vm),
+                        validator: (v) =>
+                            v == _password.text ? null : 'Паролҳо як нестанд',
+                      ),
+                      AuthError(vm.error),
+                      const SizedBox(height: AppSizes.s),
+                      AuthButton(
+                        text: 'Сабти ном',
+                        loading: vm.isLoading,
+                        onPressed: () => _submit(vm),
+                      ),
+                      const SizedBox(height: AppSizes.l),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Аккаунт доред?',
+                            style: AppTextStyles.secondary,
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text(
+                              'Ворид шудан',
+                              style: AppTextStyles.link,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                const SizedBox(height: AppSizes.l),
-                ElevatedButton(
-                  onPressed: vm.isLoading ? null : () => _submit(vm),
-                  child: Text(vm.isLoading ? '...' : 'Sign up'),
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+String? _userNameRule(String? v) {
+  final empty = Validators.required(v);
+  if (empty != null) return empty;
+  return v!.trim().contains(' ') ? 'Бе фосила нависед' : null;
+}
+
+/// Сервер дарозии паролро намесанҷад — мо ҳадди ақал 8 аломат мехоҳем.
+String? _passwordRule(String? v) {
+  final empty = Validators.required(v);
+  if (empty != null) return empty;
+  return v!.length < 8 ? 'Ҳадди ақал 8 аломат' : null;
 }

@@ -8,6 +8,13 @@ class RegisterViewModel extends BaseViewModel {
 
   final AuthService _service;
 
+  bool showPassword = false;
+
+  void togglePassword() {
+    showPassword = !showPassword;
+    update();
+  }
+
   /// Пас аз register худкор login мекунем.
   Future<bool> register(RegisterModel model) => run(() async {
     await _service.register(model);

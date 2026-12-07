@@ -1,4 +1,5 @@
 import 'package:team3/pages/chat/models/chat_model.dart';
+import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/api/api_file.dart';
@@ -16,16 +17,18 @@ class ChatService {
     return JsonReader.list(data).map((j) => ChatModel.fromJson(j, me)).toList();
   }
 
-  /// GET /Chat/get-chat-by-id?chatId= — паёмҳои чат.
+  /// GET /Chat/get-chat-by-id?chatId= — паёмҳои чат (кӯҳна → нав).
   Future<List<MessageModel>> getMessages(int chatId) async {
     final data = await _api.get(
       '/Chat/get-chat-by-id',
       query: {'chatId': chatId},
     );
-    return JsonReader.list(data).map(MessageModel.fromJson).toList();
+    return JsonReader.list(data).map(MessageModel.fromJson).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
   }
 
   /// POST /Chat/create-chat?receiverUserId= — `data` = chatId.
+  /// Агар чат бо ин корбар аллакай бошад, сервер ҳамон chatId-ро медиҳад.
   Future<int> createChat(String receiverUserId) async {
     final data = await _api.post(
       '/Chat/create-chat',
@@ -52,11 +55,15 @@ class ChatService {
       _api.delete('/Chat/delete-chat', query: {'chatId': chatId});
 
   /// GET /User/get-users?UserName= — барои оғози чати нав.
-  Future<List<Map<String, dynamic>>> searchUsers(String userName) async {
+  Future<List<ChatUserModel>> searchUsers(String userName) async {
     final data = await _api.get(
       '/User/get-users',
       query: {'UserName': userName, 'PageSize': 20},
     );
-    return JsonReader.list(data);
+    final me = TokenStorage.userId;
+    return JsonReader.list(data)
+        .map(ChatUserModel.fromJson)
+        .where((u) => u.id != me)
+        .toList();
   }
 }

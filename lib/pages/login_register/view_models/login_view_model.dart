@@ -6,8 +6,14 @@ class LoginViewModel extends BaseViewModel {
 
   final AuthService _service;
 
+  /// Парол нишон дода шавад ё не (тугмаи 👁).
+  bool showPassword = false;
+
+  void togglePassword() {
+    showPassword = !showPassword;
+    update();
+  }
+
   Future<bool> login(String userName, String password) =>
       run(() => _service.login(userName.trim(), password));
-
-  // TODO(login_register): forgotPassword.
 }

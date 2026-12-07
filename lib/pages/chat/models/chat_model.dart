@@ -1,3 +1,4 @@
+import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 
 /// Як сатр дар рӯйхати чатҳо (`/Chat/get-chats`).
@@ -7,6 +8,7 @@ class ChatModel {
     required this.userId,
     required this.userName,
     required this.userImage,
+    this.lastMessage,
   });
 
   final int chatId;
@@ -15,6 +17,9 @@ class ChatModel {
   final String userId;
   final String userName;
   final String userImage;
+
+  /// `get-chats` охирин паёмро намедиҳад — ViewModel онро алоҳида мегирад.
+  MessageModel? lastMessage;
 
   /// Сервер ҳам sender ва ҳам receiver-ро медиҳад; ҳамонеро мегирем, ки ман нестам.
   factory ChatModel.fromJson(Map<String, dynamic> json, String myUserId) {
