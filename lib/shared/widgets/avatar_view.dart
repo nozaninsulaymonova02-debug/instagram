@@ -62,7 +62,7 @@ class AvatarView extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(AppSizes.storyRing),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.background,
         ),

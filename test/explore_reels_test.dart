@@ -51,8 +51,8 @@ void main() {
 
     test('formatCount мисли Instagram', () {
       expect(formatCount(864), '864');
-      expect(formatCount(434000), '434 тыс.');
-      expect(formatCount(21100000), '21,1 млн');
+      expect(formatCount(434000), '434K');
+      expect(formatCount(21100000), '21.1M');
     });
   });
 

@@ -83,7 +83,7 @@ class _VideoFrameState extends State<_VideoFrame> {
   Widget build(BuildContext context) {
     final c = _controller;
     if (c == null || !c.value.isInitialized) {
-      return const ColoredBox(color: AppColors.inputFill);
+      return ColoredBox(color: AppColors.inputFill);
     }
     return ClipRect(
       child: FittedBox(

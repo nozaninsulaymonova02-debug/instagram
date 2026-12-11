@@ -6,6 +6,7 @@ import 'package:team3/pages/explore/models/search_user_model.dart';
 import 'package:team3/pages/explore/services/explore_service.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ExploreViewModel extends BaseViewModel {
   ExploreViewModel({ExploreService? service})
@@ -17,6 +18,28 @@ class ExploreViewModel extends BaseViewModel {
 
   // ---- Grid ----
   List<ExplorePostModel> posts = [];
+
+  /// Chips-и боло: «For you» (ҳама), «Photos», «Videos».
+  static List<String> get filters => [
+    tr('For you', 'Для вас'),
+    tr('Photos', 'Фото'),
+    tr('Videos', 'Видео'),
+  ];
+  int filter = 0;
+
+  /// Постҳое, ки бо филтри интихобшуда нишон дода мешаванд.
+  List<ExplorePostModel> get shownPosts => switch (filter) {
+    1 => posts.where((p) => !p.isVideo).toList(),
+    2 => posts.where((p) => p.isVideo).toList(),
+    _ => posts,
+  };
+
+  void setFilter(int value) {
+    if (filter == value) return;
+    filter = value;
+    update();
+  }
+
   int _page = 1;
   bool hasMore = true;
   bool isLoadingMore = false;

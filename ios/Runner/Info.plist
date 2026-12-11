@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Барои паёми овозӣ дар чат.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Барои фиристодани ҷойгиршавӣ дар чат.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Барои акс ва story.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Барои интихоби акс ва видео.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

@@ -1,333 +1,540 @@
+// Соҳиб: Sino.
+//
 // ===================== ХАРИТАИ ФАЙЛ =====================
-// Вазифа: ҲУБОБИ ПАЁМ (матн ё сурат) + реаксияҳо дар поён.
-// TimeDivider — сатри сана/вақт байни паёмҳо.
-// Болои ҳубоб: «Фиристодашуда» (forward) ва иқтибоси ҷавоб (reply).
-// TypingBubble — «•••» вақте ҳамсуҳбат менависад.
-// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// Вазифа: ЯК ПАЁМ дар чат (ҳубоб).
+// Тартиб: (агар reply) "Шумо ҷавоб додед" + паёми аслӣ (хира) → худи паём → реаксия.
+// Навъҳо: матн, сурат, видео/reels, овоз, файл, пост, ҷойгиршавӣ, акси фаврӣ.
+// Компютер: ҳангоми hover иконкаҳои 😊 ↩ ⋮. Телефон: пахши дароз → меню.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
 // ==========================================================
+// Як паём: матн / сурат / видео (reels) / овоз / файл / пост / ҳикоя /
+// ҷойгиршавӣ / акси фаврӣ + ҷавоб (reply) + реаксия.
+// Компютер/web: ҳангоми hover иконкаҳои ⋮ ↩ 😊 пайдо мешаванд.
+// Телефон: пахши дароз → меню.
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'package:team3/pages/chat/models/message_model.dart';
-import 'package:team3/pages/chat/widgets/shared_post_card.dart';
-import 'package:team3/shared/design/app_colors.dart';
-import 'package:team3/shared/design/app_sizes.dart';
-import 'package:team3/shared/design/app_text_styles.dart';
-import 'package:team3/shared/widgets/avatar_view.dart';
-import 'package:team3/shared/widgets/network_image_view.dart';
 
-/// Ҳубоби паём: матн ё сурат, реаксияҳо дар поён.
-/// Пахши дароз → [onLongPress] (реаксия, нусха, бекор кардан).
+import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/pages/chat/services/media_sniffer.dart';
+import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/pages/chat/models/chat_theme.dart';
+import 'package:team3/pages/chat/widgets/location_card.dart';
+import 'package:team3/pages/chat/widgets/chat_video.dart';
+import 'package:team3/pages/chat/widgets/shared_post_card.dart';
+import 'package:team3/pages/chat/widgets/time_ago.dart';
+import 'package:team3/pages/chat/widgets/image_viewer.dart';
+import 'package:team3/pages/chat/widgets/unavailable_bubble.dart';
+import 'package:team3/pages/chat/widgets/voice_player.dart';
+
+// ▶ АМАЛҲО: реаксия, ҷавоб, forward, нусха, pin, unsend, кушодани акс.
+enum MessageAction {
+  react,
+  reply,
+  forward,
+  copy,
+  save,
+  pin,
+  unsend,
+  openInstant,
+
+  /// Пахш ба реаксияи зери паём → кӣ чӣ гузошт.
+  reactions,
+
+  /// «Бозгашт занг задан» дар корти занги бепосух.
+  callBack,
+}
+
 // ▶ ҲУБОБИ ПАЁМ.
-class MessageBubble extends StatelessWidget {
+class MessageBubble extends StatefulWidget {
+  final ChatMessage message;
+  final bool mine;
+  final String? reaction;
+
+  /// Мавзӯи чат (ранги ҳубобҳои ман).
+  final ChatTheme theme;
+  final bool pinned;
+
+  /// Паёми аслӣ, агар ин паём ҷавоб бошад (барои нишон додани он болои ҷавоб).
+  final ChatMessage? original;
+
+  /// Номи ҳамсуҳбат (барои "X ба шумо ҷавоб дод").
+  final String otherName;
+  final String myId;
+
+  final void Function(MessageAction action) onAction;
+
   const MessageBubble({
     super.key,
     required this.message,
     required this.mine,
-    required this.showAvatar,
-    required this.reactions,
-    required this.onLongPress,
-    required this.onImageTap,
-    this.chatId = 0,
+    required this.onAction,
+    this.theme = ChatTheme.classic,
+    required this.myId,
+    this.otherName = '',
+    this.original,
+    this.reaction,
+    this.pinned = false,
   });
 
-  /// Барои корти пост/reel (ҷавоб аз саҳифаи пурра ба ҳамин чат).
-  final int chatId;
+  @override
+  State<MessageBubble> createState() => _MessageBubbleState();
+}
 
-  final MessageModel message;
-  final bool mine;
+class _MessageBubbleState extends State<MessageBubble> {
+  bool _hover = false;
 
-  /// Аватар танҳо дар охирин паёми пайдарпайи ҳамсуҳбат.
-  final bool showAvatar;
+  // ▶ НАВЪИ ФАЙЛ АЗ МУҲТАВО: агар аз ном/нишона маълум набошад (GUID бе
+  //   васеъшавӣ), аввали файл хонда мешавад (media_sniffer.dart).
+  MessageKind? _sniffed;
 
-  /// emoji-ҳои реаксия (аз ҳар корбар як).
-  final List<String> reactions;
-  final VoidCallback onLongPress;
-  final VoidCallback onImageTap;
+  MessageKind get _kind => _sniffed ?? widget.message.kind;
 
   @override
+  void initState() {
+    super.initState();
+    final m = widget.message;
+    if (m.kindUncertain) {
+      MediaSniffer.kindOf(m.file!).then((k) {
+        if (mounted && k != null && k != _kind) setState(() => _sniffed = k);
+      });
+    }
+  }
+
+  // ▶ «❤️» ё «❤️😂 2» (якчанд нафар).
+  String _reactionLabel(String r) {
+    final list = r.split(' ').where((e) => e.isNotEmpty).toList();
+    return list.length > 1 ? '${list.join()} ${list.length}' : r;
+  }
+
+  // ▶ Компютер/web (муш) ё телефон?
+  bool get _isDesktopLike {
+    final p = Theme.of(context).platform;
+    return p == TargetPlatform.windows ||
+        p == TargetPlatform.macOS ||
+        p == TargetPlatform.linux ||
+        MediaQuery.of(context).size.width >= 800;
+  }
+
+  // ---------------- Меню ----------------
+
+  List<(MessageAction, String, IconData, Color)> get _menuItems {
+    final m = widget.message;
+    return [
+      (
+        MessageAction.forward,
+        'Фиристодан ба...',
+        Icons.send_outlined,
+        ChatColors.textPrimary,
+      ),
+      if (m.body.isNotEmpty)
+        (
+          MessageAction.copy,
+          'Нусха бардоштан',
+          Icons.copy_outlined,
+          ChatColors.textPrimary,
+        ),
+      // Сурат / видео / овоз → захира кардан (боргирӣ).
+      if (m.hasFile &&
+          !m.isInstant &&
+          (_kind == MessageKind.image ||
+              _kind == MessageKind.video ||
+              _kind == MessageKind.voice))
+        (
+          MessageAction.save,
+          'Захира кардан',
+          Icons.download_outlined,
+          ChatColors.textPrimary,
+        ),
+      (
+        MessageAction.pin,
+        widget.pinned ? 'Аз pin гирифтан' : 'Pin кардан',
+        widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+        ChatColors.textPrimary,
+      ),
+      if (widget.mine)
+        (
+          MessageAction.unsend,
+          'Бекор кардани фиристодан',
+          Icons.undo,
+          ChatColors.error,
+        ),
+    ];
+  }
+
+  // ▶ Амалро ба ChatRoomView мефиристад.
+  Future<void> _run(MessageAction a) async {
+    if (a == MessageAction.copy) {
+      await Clipboard.setData(ClipboardData(text: widget.message.body));
+    }
+    widget.onAction(a);
+  }
+
+  // ▶ Менюи ⋮ дар компютер.
+  Future<void> _showMenu(Offset position) async {
+    final a = await showMenu<MessageAction>(
+      context: context,
+      color: ChatColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        position.dx + 1,
+        position.dy + 1,
+      ),
+      items: [
+        PopupMenuItem(
+          enabled: false,
+          height: 32,
+          child: Text(
+            hhmm(widget.message.date),
+            style: const TextStyle(
+              color: ChatColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+        ),
+        for (final (act, text, icon, color) in _menuItems)
+          PopupMenuItem(
+            value: act,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(text, style: TextStyle(color: color)),
+                ),
+                const SizedBox(width: 24),
+                Icon(icon, size: 20, color: color),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (a != null) await _run(a);
+  }
+
+  // ▶ Менюи пахши дароз дар телефон.
+  void _showMobileSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: ChatColors.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.emoji_emotions_outlined),
+              title: const Text('Реаксия'),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onAction(MessageAction.react);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.reply),
+              title: const Text('Ҷавоб додан'),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onAction(MessageAction.reply);
+              },
+            ),
+            for (final (act, text, icon, color) in _menuItems)
+              ListTile(
+                leading: Icon(icon, color: color),
+                title: Text(text, style: TextStyle(color: color)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _run(act);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------- UI ----------------
+
+  // ▶ ТАРҲИ ПАЁМ: reply-сарлавҳа → ҳубоб → реаксия.
+  @override
   Widget build(BuildContext context) {
-    final m = message;
-    final maxW = MediaQuery.sizeOf(context).width * 0.7;
-    final bubble = GestureDetector(
-      onLongPress: onLongPress,
-      onSecondaryTap: onLongPress,
+    final mine = widget.mine;
+    final desktop = _isDesktopLike;
+
+    final actions = AnimatedOpacity(
+      opacity: _hover ? 1 : 0,
+      duration: const Duration(milliseconds: 120),
+      child: IgnorePointer(
+        ignoring: !_hover,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ActionIcon(
+              icon: Icons.more_vert,
+              onTapDown: (d) => _showMenu(d.globalPosition),
+            ),
+            _ActionIcon(
+              icon: Icons.reply,
+              onTap: () => widget.onAction(MessageAction.reply),
+            ),
+            _ActionIcon(
+              icon: Icons.emoji_emotions_outlined,
+              onTap: () => widget.onAction(MessageAction.react),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final column = Column(
+      crossAxisAlignment: mine
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.message.isForwarded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.shortcut, size: 13, color: ChatColors.textSecondary),
+                SizedBox(width: 4),
+                Text(
+                  'Паёми фиристодашуда',
+                  style: TextStyle(
+                    color: ChatColors.textSecondary,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (widget.message.isReply) _replyHeader(),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (mine && desktop) actions,
+            Flexible(child: _content(context)),
+            if (!mine && desktop) actions,
+          ],
+        ),
+        // ▶ РЕАКСИЯ — хурд, мисли Instagram: «ҳаб»-и мудаввар, ки ба кунҷи
+        //   поёни паём часпидааст (боло 6px ба ҳубоб медарояд). Пахш → кӣ гузошт.
+        if (widget.reaction != null)
+          Transform.translate(
+            offset: const Offset(0, -7),
+            child: GestureDetector(
+              onTap: () => widget.onAction(MessageAction.reactions),
+              child: Container(
+                margin: EdgeInsets.only(
+                  left: mine ? 0 : 10,
+                  right: mine ? 10 : 0,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: ChatColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: ChatColors.background, width: 2),
+                ),
+                child: Text(
+                  _reactionLabel(widget.reaction!),
+                  style: const TextStyle(fontSize: 12.5, height: 1.25),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onLongPress: desktop ? null : _showMobileSheet,
+        onDoubleTap: () => widget.onAction(MessageAction.react),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Align(
+            alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+            child: column,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ▶ REPLY: "Шумо ҷавоб додед" + паёми аслӣ (хира).
+  /// Ҷавоб: "Шумо ҷавоб додед" + паёми аслӣ (хира), баъд худи паём дар поён.
+  Widget _replyHeader() {
+    final r = widget.message.replyTo!;
+    final o = widget.original;
+    final repliedToMe = o != null ? o.userId == widget.myId : false;
+    final label = widget.mine
+        ? (o != null && !repliedToMe
+              ? 'Шумо ба ${o.userName} ҷавоб додед'
+              : 'Шумо ҷавоб додед')
+        : (repliedToMe
+              ? '${widget.otherName} ба шумо ҷавоб дод'
+              : '${widget.otherName} ҷавоб дод');
+
+    Widget preview;
+    if (o != null &&
+        (o.kind == MessageKind.image || o.isInstant) &&
+        !o.isInstantExpired) {
+      preview = ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.network(
+          ApiEndpoints.file(o.file),
+          width: 110,
+          height: 150,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _quoteBox(r.quote),
+        ),
+      );
+    } else if (o != null && o.kind == MessageKind.video) {
+      preview = Container(
+        width: 110,
+        height: 150,
+        decoration: BoxDecoration(
+          color: ChatColors.black,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Icon(
+          Icons.play_circle_outline,
+          color: ChatColors.white70,
+          size: 36,
+        ),
+      );
+    } else if (o != null && o.isShared) {
+      preview = SizedBox(
+        width: 140,
+        child: FittedBox(
+          alignment: widget.mine ? Alignment.centerRight : Alignment.centerLeft,
+          child: SharedPostCard(ref: o.sharedRef!, sentAt: o.date),
+        ),
+      );
+    } else {
+      preview = _quoteBox(o?.preview ?? r.quote);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2, left: 4, right: 4),
+      child: Column(
+        crossAxisAlignment: widget.mine
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.reply,
+                  size: 14,
+                  color: ChatColors.textSecondary,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: ChatColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Opacity(opacity: 0.6, child: preview),
+        ],
+      ),
+    );
+  }
+
+  // ▶ Қуттии иқтибос (матн).
+  Widget _quoteBox(String text) => Container(
+    constraints: const BoxConstraints(maxWidth: 260),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: ChatColors.tonalButton,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(color: ChatColors.textPrimary, fontSize: 13.5),
+    ),
+  );
+
+  // ▶ КОРТИ АКСИ ФАВРӢ (пахш → кушодан).
+  /// ⚡ Акси фаврӣ: сурат + имзо + вақти боқимонда. Пахш → нигоҳ.
+  Widget _instant(ChatMessage m, bool mine) {
+    if (m.isInstantExpired) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: ChatColors.tonalButton,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(
+          mine
+              ? '⚡ Акси фаврии шумо (мӯҳлаташ гузашт)'
+              : '⚡ Акси фаврӣ дастрас нест',
+          style: const TextStyle(color: ChatColors.textSecondary),
+        ),
+      );
+    }
+    final left = m.instantExpiresAt.difference(DateTime.now());
+    final caption = m.instantCaption;
+    return GestureDetector(
+      onTap: () => widget.onAction(MessageAction.openInstant),
       child: Column(
         crossAxisAlignment: mine
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // ▶ «Фиристодашуда» (forward) дар болои ҳубоб.
-          if (m.isForwarded)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2, left: 4, right: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4, left: 4, right: 4),
+            child: Text(
+              '⚡ Акси фаврӣ · ${left.inHours >= 1 ? '${left.inHours} с' : '${left.inMinutes} дақ'} монд',
+              style: const TextStyle(
+                color: ChatColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SizedBox(
+              width: 200,
+              height: 260,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  const Icon(
-                    Icons.shortcut,
-                    size: 14,
-                    color: AppColors.textSecondary,
+                  Image.network(
+                    ApiEndpoints.file(m.file),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const UnavailableBubble(),
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    mine ? 'Шумо фиристодед' : 'Фиристодашуда',
-                    style: AppTextStyles.caption,
-                  ),
-                ],
-              ),
-            ),
-          // ▶ Иқтибоси ҷавоб (reply) дар болои ҳубоб.
-          if (m.replyTo != null)
-            Container(
-              constraints: BoxConstraints(maxWidth: maxW),
-              margin: const EdgeInsets.only(bottom: 2),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.m,
-                vertical: AppSizes.s,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.inputFill,
-                borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                border: const Border(
-                  left: BorderSide(color: AppColors.textSecondary, width: 3),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    m.replyTo!.user.isEmpty
-                        ? 'Ҷавоб'
-                        : 'Ҷавоб ба ${m.replyTo!.user}',
-                    style: AppTextStyles.caption,
-                  ),
-                  Text(
-                    m.replyTo!.quote,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.secondary,
-                  ),
-                ],
-              ),
-            ),
-          // ▶ Пост / reel-и фиристодашуда → корт.
-          if (m.isShare)
-            SharedPostCard(
-              postId: m.sharePostId!,
-              reel: m.shareIsReel,
-              chatId: chatId,
-              onLongPress: onLongPress,
-            )
-          else if (m.hasFile && m.isImage)
-            GestureDetector(
-              onTap: onImageTap,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                // Бе буридан: сурат бо таносуби аслии худ (дароз — дароз).
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: maxW,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-                  ),
-                  child: NetworkImageView(image: m.file, fit: BoxFit.contain),
-                ),
-              ),
-            )
-          else if (m.hasFile)
-            _box(
-              maxW,
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.attach_file,
-                    size: 18,
-                    color: mine ? AppColors.onDark : AppColors.textPrimary,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                  Flexible(
-                    child: Text(
-                      m.file,
-                      overflow: TextOverflow.ellipsis,
-                      style: mine ? AppTextStyles.onDark : AppTextStyles.body,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (m.body.isNotEmpty && !m.isShare) ...[
-            if (m.hasFile) const SizedBox(height: AppSizes.xs),
-            _box(
-              maxW,
-              Text(
-                m.body,
-                style: mine ? AppTextStyles.onDark : AppTextStyles.body,
-              ),
-            ),
-          ],
-          if (reactions.isNotEmpty)
-            Transform.translate(
-              offset: const Offset(0, -6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.s,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                  border: Border.all(color: AppColors.divider),
-                ),
-                child: Text(
-                  reactions.length > 1
-                      ? '${reactions.toSet().join()} ${reactions.length}'
-                      : reactions.first,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: mine
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (!mine)
-            SizedBox(
-              width: AppSizes.avatarSmall,
-              child: showAvatar
-                  ? AvatarView(image: m.userImage, size: 28)
-                  : null,
-            ),
-          if (!mine) const SizedBox(width: AppSizes.s),
-          Flexible(child: bubble),
-        ],
-      ),
-    );
-  }
-
-  // ▶ Қуттии ранга (кабуд — ман, хокистарӣ — ӯ).
-  Widget _box(double maxW, Widget child) => Container(
-    constraints: BoxConstraints(maxWidth: maxW),
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSizes.m + 2,
-      vertical: AppSizes.s + 2,
-    ),
-    decoration: BoxDecoration(
-      color: mine ? AppColors.bubbleMine : AppColors.bubbleOther,
-      borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
-    ),
-    child: child,
-  );
-}
-
-/// Сатри мобайнӣ бо сана/вақт (агар байни паёмҳо > 15 дақ гузашта бошад).
-// ▶ САТРИ САНА/ВАҚТ.
-class TimeDivider extends StatelessWidget {
-  const TimeDivider(this.date, {super.key});
-
-  final DateTime date;
-
-  static const _months = [
-    'янв',
-    'фев',
-    'мар',
-    'апр',
-    'май',
-    'июн',
-    'июл',
-    'авг',
-    'сен',
-    'окт',
-    'ноя',
-    'дек',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final hm =
-        '${date.hour.toString().padLeft(2, '0')}:'
-        '${date.minute.toString().padLeft(2, '0')}';
-    final sameDay =
-        now.year == date.year && now.month == date.month && now.day == date.day;
-    final text = sameDay ? hm : '${date.day} ${_months[date.month - 1]}, $hm';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSizes.m),
-      child: Center(child: Text(text, style: AppTextStyles.caption)),
-    );
-  }
-}
-
-// ▶ «•••» — ҳамсуҳбат менависад (се нуқтаи ҷаҳанда).
-class TypingBubble extends StatefulWidget {
-  const TypingBubble({super.key, required this.image});
-
-  final String? image;
-
-  @override
-  State<TypingBubble> createState() => _TypingBubbleState();
-}
-
-class _TypingBubbleState extends State<TypingBubble>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _a = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _a.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          AvatarView(image: widget.image, size: 28),
-          const SizedBox(width: AppSizes.s),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.l,
-              vertical: AppSizes.m,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.bubbleOther,
-              borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
-            ),
-            child: AnimatedBuilder(
-              animation: _a,
-              builder: (_, _) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Transform.translate(
-                      offset: Offset(
-                        0,
-                        -3 *
-                            (((_a.value * 3 - i) % 3) < 1
-                                ? 1 - ((_a.value * 3 - i) % 3 - 0.5).abs() * 2
-                                : 0),
-                      ),
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: const BoxDecoration(
-                          color: AppColors.textSecondary,
-                          shape: BoxShape.circle,
+                  if (caption.isNotEmpty)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          caption.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: ChatColors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            shadows: [
+                              Shadow(blurRadius: 8, color: ChatColors.black),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -336,6 +543,266 @@ class _TypingBubbleState extends State<TypingBubble>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ▶ МУҲТАВО: вобаста ба навъ (матн/сурат/видео/овоз/пост/ҷой).
+  // ▶ КОРТИ ЗАНГ (мисли Instagram):
+  //   📞 «Занги овозӣ» · вақт · давомнокӣ — агар гап зада шуд;
+  //   📵 сурх «Занги овозии бепосух» + [Бозгашт занг задан] — агар ба ман
+  //   занг заданд ва ман набардоштам; барои зангзананда — «Ҷавоб надод».
+  Widget _callLog(ChatMessage m, bool mine) {
+    final video = m.callLogVideo;
+    final secs = m.callLogSeconds;
+    // Сатри таърихро зангзананда менависад → «mine» = ман занг задам.
+    final missed = secs <= 0 && !m.isCallStart;
+    final missedForMe = missed && !mine;
+    final kind = video ? 'Видеозанг' : 'Занги овозӣ';
+    final start = m.isCallStart;
+    final title = start
+        ? '$kind сар шуд'
+        : !missed
+        ? '$kind тамом шуд'
+        : missedForMe
+        ? (video ? 'Видеозанги бепосух' : 'Занги овозии бепосух')
+        : '$kind · ҷавоб надод';
+    final hm =
+        '${m.date.hour.toString().padLeft(2, '0')}:'
+        '${m.date.minute.toString().padLeft(2, '0')}';
+    final sub = missed || start
+        ? hm
+        : '$hm · ${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
+    final iconBg = missedForMe ? ChatColors.error : ChatColors.hint;
+    final icon = missedForMe
+        ? (video ? Icons.videocam_off_rounded : Icons.phone_missed_rounded)
+        : start
+        ? (video ? Icons.videocam_rounded : Icons.call_rounded)
+        : (video ? Icons.videocam_outlined : Icons.phone_callback_rounded);
+    return Container(
+      width: 280,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: ChatColors.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: iconBg,
+                child: Icon(icon, color: ChatColors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: ChatColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                    Text(
+                      sub,
+                      style: const TextStyle(
+                        color: ChatColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          // Бепосух → тугмаи «Бозгашт занг задан».
+          if (missed && !start) ...[
+            const SizedBox(height: 12),
+            Material(
+              color: ChatColors.tonalButton,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => widget.onAction(MessageAction.callBack),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'Бозгашт занг задан',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: ChatColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context) {
+    final m = widget.message;
+    final mine = widget.mine;
+    final maxW = (MediaQuery.of(context).size.width * 0.7).clamp(0.0, 420.0);
+
+    if (m.isInstant) return _instant(m, mine);
+    if (m.isCallLog) return _callLog(m, mine);
+
+    Widget? media;
+    final shared = m.sharedRef;
+    final loc = m.location;
+    if (shared != null) {
+      media = SharedPostCard(ref: shared, sentAt: m.date, message: m);
+    } else if (loc != null) {
+      media = LocationCard(lat: loc.$1, lng: loc.$2, label: m.body);
+    } else {
+      switch (_kind) {
+        case MessageKind.image:
+          // Пахш → сурат дар мобайни экран (заминаи нимшаффоф).
+          media = MouseRegion(
+            cursor: SystemMouseCursors.zoomIn,
+            child: GestureDetector(
+              onTap: () => showImageViewer(
+                context,
+                ApiEndpoints.file(m.file),
+                onSave: () => widget.onAction(MessageAction.save),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: 260,
+                    maxHeight: 340,
+                  ),
+                  child: Image.network(
+                    ApiEndpoints.file(m.file),
+                    fit: BoxFit.cover,
+                    loadingBuilder: (_, child, p) => p == null
+                        ? child
+                        : const SizedBox(
+                            width: 200,
+                            height: 200,
+                            child: Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                    errorBuilder: (_, _, _) => const UnavailableBubble(),
+                  ),
+                ),
+              ),
+            ),
+          );
+        case MessageKind.video:
+          // Видеои оддӣ (на reels): кадри аввал + ▶ → тамоми экран.
+          media = ChatVideoThumb(
+            fileName: m.file!,
+            mine: mine,
+            onSave: () => widget.onAction(MessageAction.save),
+            onForward: () => widget.onAction(MessageAction.forward),
+          );
+        case MessageKind.voice:
+        case MessageKind.file:
+        case MessageKind.text:
+          media = null;
+      }
+    }
+
+    final showBody = m.body.isNotEmpty && loc == null;
+    final hasTextBubble =
+        showBody || _kind == MessageKind.voice || _kind == MessageKind.file;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxW),
+      child: Column(
+        crossAxisAlignment: mine
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?media,
+          if (media != null && hasTextBubble) const SizedBox(height: 4),
+          if (hasTextBubble)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: mine
+                  ? widget.theme.bubble(BorderRadius.circular(20))
+                  : BoxDecoration(
+                      color: ChatColors.tonalButton,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_kind == MessageKind.voice && shared == null)
+                    VoicePlayer(
+                      fileName: m.file!,
+                      mine: mine,
+                      seconds: m.voiceSeconds,
+                    ),
+                  if (_kind == MessageKind.file && shared == null)
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.attach_file,
+                          size: 16,
+                          color: ChatColors.white,
+                        ),
+                        SizedBox(width: 4),
+                        Text('Файл', style: TextStyle(color: ChatColors.white)),
+                      ],
+                    ),
+                  if (showBody)
+                    Text(
+                      m.body,
+                      style: const TextStyle(
+                        color: ChatColors.white,
+                        fontSize: 15,
+                        height: 1.3,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (widget.pinned)
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(Icons.push_pin, size: 12, color: ChatColors.hint),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ▶ Иконкаи хурди hover (😊 ↩ ⋮).
+class _ActionIcon extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final void Function(TapDownDetails)? onTapDown;
+  const _ActionIcon({required this.icon, this.onTap, this.onTapDown});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      onTapDown: onTapDown,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Icon(icon, size: 18, color: ChatColors.textSecondary),
       ),
     );
   }

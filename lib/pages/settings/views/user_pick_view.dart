@@ -103,7 +103,7 @@ class UserPickView extends StatelessWidget {
                   ),
                 )
               else if (vm.suggestions.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AppSizes.l),
                   child: Text(
                     'Подпишитесь на людей, чтобы добавить их сюда.',
@@ -129,7 +129,7 @@ class UserPickView extends StatelessWidget {
       value: vm.isSelected(u),
       onChanged: (_) => vm.toggle(u),
       activeColor: AppColors.textPrimary,
-      side: const BorderSide(color: AppColors.textSecondary, width: 1.5),
+      side: BorderSide(color: AppColors.textSecondary, width: 1.5),
     ),
   );
 
@@ -177,7 +177,7 @@ class BlockedView extends StatelessWidget {
           ],
         ),
         body: vm.selected.isEmpty
-            ? const Center(
+            ? Center(
                 child: Padding(
                   padding: EdgeInsets.all(AppSizes.xxl),
                   child: Text(

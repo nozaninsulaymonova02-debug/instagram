@@ -4,35 +4,49 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 
-/// Theme-и умумӣ. Тугма, TextField, AppBar ва BottomNavigationBar худ ба худ ҳамин намудро мегиранд.
+/// Theme-и умумӣ: сафед ё сиёҳ аз рӯи [AppColors.isDark] (theme-и телефон).
+/// Тугма, TextField, AppBar ва BottomNavigationBar худ ба худ ҳамин намудро мегиранд.
 class AppTheme {
   AppTheme._();
 
+  /// Theme барои ҳолати телефон: [dark] → сиёҳ, вагарна сафед.
+  static ThemeData of({required bool dark}) {
+    AppColors.isDark = dark;
+    return main;
+  }
+
+  static Brightness get _brightness =>
+      AppColors.isDark ? Brightness.dark : Brightness.light;
+
+  /// Иконаҳои status bar: дар заминаи сафед — сиёҳ, дар сиёҳ — сафед.
+  static Brightness get _icons =>
+      AppColors.isDark ? Brightness.light : Brightness.dark;
+
   static ThemeData get main => ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: _brightness,
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      brightness: Brightness.dark,
+      brightness: _brightness,
       onSurface: AppColors.textPrimary,
       primary: AppColors.primary,
       error: AppColors.error,
       surface: AppColors.background,
     ),
     dividerColor: AppColors.divider,
-    dividerTheme: const DividerThemeData(
+    dividerTheme: DividerThemeData(
       color: AppColors.divider,
       thickness: 0.5,
       space: 1,
     ),
-    iconTheme: const IconThemeData(color: AppColors.textPrimary),
+    iconTheme: IconThemeData(color: AppColors.textPrimary),
     splashFactory: NoSplash.splashFactory,
     highlightColor: AppColors.transparent,
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
+    progressIndicatorTheme: ProgressIndicatorThemeData(
       color: AppColors.textSecondary,
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.textPrimary,
       surfaceTintColor: AppColors.transparent,
@@ -41,10 +55,10 @@ class AppTheme {
       centerTitle: false,
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: AppColors.background,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: _icons,
+        statusBarBrightness: _brightness,
         systemNavigationBarColor: AppColors.background,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: _icons,
       ),
       iconTheme: IconThemeData(
         color: AppColors.textPrimary,
@@ -52,7 +66,7 @@ class AppTheme {
       ),
       titleTextStyle: AppTextStyles.title,
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: AppColors.background,
       selectedItemColor: AppColors.textPrimary,
       unselectedItemColor: AppColors.textPrimary,
@@ -89,21 +103,21 @@ class AppTheme {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppSizes.radius),
-        borderSide: const BorderSide(color: AppColors.divider),
+        borderSide: BorderSide(color: AppColors.divider),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppSizes.radius),
-        borderSide: const BorderSide(color: AppColors.divider),
+        borderSide: BorderSide(color: AppColors.divider),
       ),
     ),
-    textSelectionTheme: const TextSelectionThemeData(
+    textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.textPrimary,
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: AppColors.transparent,
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: AppColors.transparent,
     ),

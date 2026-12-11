@@ -7,6 +7,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/count_format.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Як пост дар лента — айнан тартиби Instagram:
 /// сар → расм → ♡ 💬 ➤ 🔖 → «1,234 likes» → матн → «View all N comments» → «2 days ago».
@@ -20,6 +21,7 @@ class PostCard extends StatefulWidget {
     required this.onOpenComments,
     required this.onOpenUser,
     required this.onShare,
+    this.onOpenReel,
   });
 
   final PostModel post;
@@ -29,6 +31,9 @@ class PostCard extends StatefulWidget {
   final VoidCallback onOpenComments;
   final VoidCallback onOpenUser;
   final VoidCallback onShare;
+
+  /// Зарба ба видео — дар Reels кушода мешавад.
+  final VoidCallback? onOpenReel;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -53,6 +58,7 @@ class _PostCardState extends State<PostCard> {
             images: post.images,
             onDoubleTap: widget.onDoubleTapLike,
             onPageChanged: (i) => setState(() => _page = i),
+            onVideoTap: widget.onOpenReel,
           ),
           PostActions(
             post: post,
@@ -67,7 +73,10 @@ class _PostCardState extends State<PostCard> {
             Padding(
               padding: side,
               child: Text(
-                '${formatCount(post.likeCount)} ${post.likeCount == 1 ? 'like' : 'likes'}',
+                tr(
+                  '${formatCount(post.likeCount)} ${post.likeCount == 1 ? 'like' : 'likes'}',
+                  'Нравится: ${formatCount(post.likeCount)}',
+                ),
                 style: AppTextStyles.username,
               ),
             ),
@@ -90,8 +99,11 @@ class _PostCardState extends State<PostCard> {
                 onTap: widget.onOpenComments,
                 child: Text(
                   post.commentCount == 1
-                      ? 'View 1 comment'
-                      : 'View all ${formatCount(post.commentCount)} comments',
+                      ? tr('View 1 comment', 'Посмотреть 1 комментарий')
+                      : tr(
+                          'View all ${formatCount(post.commentCount)} comments',
+                          'Посмотреть все комментарии (${formatCount(post.commentCount)})',
+                        ),
                   style: AppTextStyles.secondary,
                 ),
               ),
@@ -144,7 +156,7 @@ class _Caption extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text.rich(span, maxLines: 2, overflow: TextOverflow.ellipsis),
-            const Text('more', style: AppTextStyles.secondary),
+            Text(tr('more', 'ещё'), style: AppTextStyles.secondary),
           ],
         );
       },

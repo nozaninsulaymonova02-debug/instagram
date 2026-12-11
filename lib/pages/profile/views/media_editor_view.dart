@@ -48,10 +48,10 @@ class _MediaEditorViewState extends State<MediaEditorView> {
     final ok = await vm.shareStory();
     if (!mounted) return;
     if (ok) {
-      showToast(context, 'История опубликована');
+      showToast(context, 'Story shared');
       Navigator.pop(context, true);
     } else {
-      showToast(context, vm.error ?? 'Ошибка');
+      showToast(context, vm.error ?? 'Error');
     }
   }
 
@@ -120,9 +120,7 @@ class _MediaEditorViewState extends State<MediaEditorView> {
                           color: AppColors.onDark.withValues(alpha: 0.18),
                           textColor: AppColors.onDark,
                           icon: Icons.account_circle,
-                          label: vm.isLoading
-                              ? 'Публикация...'
-                              : 'Ваша история',
+                          label: vm.isLoading ? 'Sharing...' : 'Your story',
                           onTap: vm.isLoading ? null : () => _shareStory(vm),
                         ),
                       )
@@ -132,7 +130,7 @@ class _MediaEditorViewState extends State<MediaEditorView> {
                     _Pill(
                       color: AppColors.primary,
                       textColor: AppColors.onDark,
-                      label: story ? '' : 'Далее',
+                      label: story ? '' : 'Next',
                       trailing: Icons.arrow_forward,
                       onTap: story
                           ? (vm.isLoading ? null : () => _shareStory(vm))

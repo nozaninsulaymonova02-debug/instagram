@@ -60,7 +60,7 @@ class FollowUserTile extends StatelessWidget {
             SizedBox(
               width: 112,
               child: ProfileButton(
-                label: isFollowing! ? 'Подписки' : 'Подписаться',
+                label: isFollowing! ? 'Following' : 'Follow',
                 primary: !isFollowing!,
                 loading: busy,
                 height: 32,

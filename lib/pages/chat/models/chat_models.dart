@@ -1,0 +1,580 @@
+// Соҳиб: Sino.
+//
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: МОДЕЛҲОИ ЧАТ (маълумот аз сервер → объектҳои Dart).
+// ChatUser — корбар; ChatItem — як чат; ChatMessage — як паём;
+// SharedType/SharedRef — пост/reels/ҳикояи мубодилашуда.
+// Backend reply/instant/share/location надорад, бинобар ин онҳо дар сатри аввали
+// матни паём бо аломатҳо навишта мешаванд: "↪", "⚡instant", "🔗", "📍loc:".
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
+// ==========================================================
+
+// ▶ КОРБАР (id, логин, ном, сурат).
+/// Корбари кӯтоҳ (дар рӯйхати чат ва "Паёми нав").
+class ChatUser {
+  final String id;
+  final String userName;
+  final String fullName;
+  final String image;
+
+  const ChatUser({
+    required this.id,
+    required this.userName,
+    this.fullName = '',
+    this.image = '',
+  });
+
+  // ▶ Ном барои нишон додан (ном ё логин).
+  String get displayName =>
+      fullName.trim().isNotEmpty ? fullName.trim() : userName;
+
+  /// Аз /FollowingRelationShip/get-subscriptions
+  factory ChatUser.fromSubscription(Map<String, dynamic> j) {
+    final u = (j['userShortInfo'] as Map?)?.cast<String, dynamic>() ?? {};
+    return ChatUser(
+      id: u['userId']?.toString() ?? '',
+      userName: u['userName']?.toString() ?? '',
+      fullName: u['fullname']?.toString() ?? '',
+      image: u['userPhoto']?.toString() ?? '',
+    );
+  }
+
+  /// Аз /User/get-users
+  factory ChatUser.fromUserSearch(Map<String, dynamic> j) => ChatUser(
+    id: j['id']?.toString() ?? '',
+    userName: j['userName']?.toString() ?? '',
+    fullName: j['fullName']?.toString() ?? '',
+    image: j['avatar']?.toString() ?? '',
+  );
+}
+
+// ▶ ЯК ЧАТ: chatId + ҳамсуҳбат (other).
+/// Як чат аз /Chat/get-chats. [other] — тарафи дигар (на ман).
+class ChatItem {
+  final int chatId;
+  final ChatUser other;
+
+  const ChatItem({required this.chatId, required this.other});
+
+  factory ChatItem.fromJson(Map<String, dynamic> j, String myId) {
+    final iAmSender = j['sendUserId']?.toString() == myId;
+    final p = iAmSender ? 'receive' : 'send';
+    return ChatItem(
+      chatId: j['chatId'] as int,
+      other: ChatUser(
+        id: j['${p}UserId']?.toString() ?? '',
+        userName: j['${p}UserName']?.toString() ?? '',
+        image: j['${p}UserImage']?.toString() ?? '',
+      ),
+    );
+  }
+}
+
+// ▶ НАВЪИ ПАЁМ: матн, сурат, видео, овоз, файл.
+enum MessageKind {
+  text('Паём'),
+  image('📷 Сурат'),
+  video('🎬 Видео'),
+  voice('🎤 Паёми овозӣ'),
+  file('📎 Файл');
+
+  final String label;
+  const MessageKind(this.label);
+}
+
+// ▶ ЯК ПАЁМ аз сервер.
+/// Паём аз /Chat/get-chat-by-id
+class ChatMessage {
+  final int messageId;
+  final int chatId;
+  final String userId;
+  final String userName;
+  final String userImage;
+  final String text;
+  final String? file;
+  final DateTime date;
+
+  const ChatMessage({
+    required this.messageId,
+    required this.chatId,
+    required this.userId,
+    required this.userName,
+    required this.userImage,
+    required this.text,
+    required this.file,
+    required this.date,
+  });
+
+  bool get hasFile => file != null && file!.isNotEmpty;
+
+  String get _ext {
+    final f = file?.toLowerCase() ?? '';
+    final i = f.lastIndexOf('.');
+    return i < 0 ? '' : f.substring(i + 1);
+  }
+
+  // ▶ Навъи паём аз рӯи васеъшавии файл (.jpg, .mp4, .m4a ...).
+  /// Навъи паём аз рӯи васеъшавии файл.
+  /// Овоз: .m4a/.aac (телефон), .wav (web), .ogg/.mp3/.opus.
+  // Сервер номи файлро ба GUID иваз мекунад (баъзан бе васеъшавӣ), бинобар ин
+  // овоз ва видео нишонаи пинҳон доранд: «🎤voice:<сония>», «🎬video».
+  static const voiceMark = '🎤voice';
+  static const videoMark = '🎬video';
+
+  // ▶ Сатри нишонаро барои паёми овозӣ месозад.
+  static String encodeVoice(int seconds) => '$voiceMark:$seconds';
+
+  bool get isVoiceMarked => text.contains(voiceMark);
+  bool get isVideoMarked => text.contains(videoMark);
+
+  /// Давомнокии овоз аз нишона (сония), агар бошад.
+  int? get voiceSeconds {
+    final i = text.indexOf('$voiceMark:');
+    if (i < 0) return null;
+    final rest = text.substring(i + voiceMark.length + 1).split('\n').first;
+    return int.tryParse(rest.trim());
+  }
+
+  /// Навъ аз ном маълум нест (бе васеъшавӣ ва бе нишона) → аз муҳтаво месанҷем.
+  bool get kindUncertain =>
+      hasFile &&
+      !kindOverrides.containsKey(file) &&
+      !isVoiceMarked &&
+      !isVideoMarked &&
+      (_ext.isEmpty || _ext.length > 5);
+
+  /// Навъҳое, ки аз муҳтавои файл муайян шуданд (MediaSniffer) — барои ҳама ҷо:
+  /// ҳубоб, рӯйхати чатҳо, «Медиа» дар маълумоти чат.
+  static final Map<String, MessageKind> kindOverrides = {};
+
+  MessageKind get kind {
+    if (!hasFile) return MessageKind.text;
+    final known = kindOverrides[file];
+    if (known != null) return known;
+    if (isVoiceMarked) return MessageKind.voice;
+    if (isVideoMarked) return MessageKind.video;
+    const images = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'bmp'};
+    const videos = {'mp4', 'mov', 'webm', 'mkv', 'avi', '3gp'};
+    const voices = {'m4a', 'aac', 'wav', 'ogg', 'mp3', 'opus'};
+    if (images.contains(_ext)) return MessageKind.image;
+    if (videos.contains(_ext)) return MessageKind.video;
+    if (voices.contains(_ext)) return MessageKind.voice;
+    // Бе васеъшавӣ (GUID) — одатан сурат аст.
+    if (_ext.isEmpty || _ext.length > 5) return MessageKind.image;
+    return MessageKind.file;
+  }
+
+  bool get isImage => kind == MessageKind.image;
+
+  // ---------------- Ҷавоб (reply) ----------------
+  // Сервер reply надорад, бинобар ин он дар худи матн навишта мешавад:
+  //   "↪ #<messageId> userName: иқтибос" + "\n" + "матни паём"
+  // Ҳамин тавр тарафи дигар ҳам reply-ро мебинад. ID барои нишон додани
+  // худи паёми аслӣ (сурат/reels) болои ҷавоб истифода мешавад.
+  static const replyMark = '↪ ';
+
+  // ▶ ҶАВОБ (reply): матнро бо иқтибос месозад.
+  static String encodeReply(ChatMessage to, String text) {
+    final quote = to.preview;
+    final oneLine = quote.replaceAll('\n', ' ');
+    final short = oneLine.length > 60
+        ? '${oneLine.substring(0, 60)}…'
+        : oneLine;
+    return '$replyMark#${to.messageId} ${to.userName}: $short\n$text';
+  }
+
+  // ---------------- Мубодила (пост / reels / ҳикоя) ----------------
+  // Сатри аввал: "🔗<type>:<id>:<ownerUserName>", баъд матни ихтиёрӣ.
+  static const shareMark = '🔗';
+
+  // ▶ МУБОДИЛА: "🔗post:12:user" + матн.
+  static String encodeShare(SharedRef ref, [String text = '']) =>
+      '$shareMark${ref.type.name}:${ref.id}:${ref.owner}'
+      '${text.trim().isEmpty ? '' : '\n${text.trim()}'}';
+
+  // Формати сеюм (бе 🔗): «reel:32» / «post:12» / «share:reel:32» — ҳамон мубодила.
+  static final _bareShare = RegExp(
+    r'^(?:share:)?(?:reel|post|story):\d+(?::.*)?$',
+  );
+
+  bool get isShared =>
+      text.startsWith(shareMark) || _bareShare.hasMatch(_firstLine.trim());
+
+  // ▶ Аз матн пост/reels/ҳикояро мехонад.
+  SharedRef? get sharedRef {
+    if (!isShared) return null;
+    final line = text.startsWith(shareMark)
+        ? _firstLine.substring(shareMark.length)
+        : _firstLine.trim();
+    var p = line.split(':');
+    // Формати барномаи гурӯҳ: «🔗share:reel:46» → «reel:46».
+    if (p.isNotEmpty && p.first == 'share') p = p.sublist(1);
+    if (p.length < 2) return null;
+    final type = SharedType.values.where((t) => t.name == p[0]);
+    final id = int.tryParse(p[1]);
+    if (type.isEmpty || id == null) return null;
+    return SharedRef(
+      type.first,
+      id,
+      p.length > 2 ? p.sublist(2).join(':') : '',
+    );
+  }
+
+  // ---------------- Реаксия (ба backend) ----------------
+  // Сервер реаксия надорад, бинобар ин реаксия ҳамчун паёми махсус фиристода
+  // мешавад: "💟react:<messageId>:<emoji>" (emoji холӣ = бекор кардан).
+  // Дар чат ҳамчун ҳубоб нишон дода намешавад — зери паёми аслӣ мемонад.
+  // Ҳамин тавр тарафи дигар ҳам реаксияро мебинад.
+  static const reactionMark = '💟react:';
+
+  // ▶ РЕАКСИЯ → матни паём.
+  static String encodeReaction(int targetId, String emoji) =>
+      '$reactionMark$targetId:$emoji';
+
+  bool get isReaction => text.startsWith(reactionMark);
+
+  // ▶ Аз матн: ба кадом паём ва кадом emoji.
+  ({int target, String emoji})? get reaction {
+    if (!isReaction) return null;
+    final rest = text.substring(reactionMark.length);
+    final i = rest.indexOf(':');
+    if (i < 0) return null;
+    final id = int.tryParse(rest.substring(0, i));
+    return id == null
+        ? null
+        : (target: id, emoji: rest.substring(i + 1).trim());
+  }
+
+  // ---------------- "Менависад..." ва "Дида шуд" ----------------
+  // API ин ҳолатҳоро надорад, бинобар ин паёмҳои махсуси пинҳон фиристода
+  // мешаванд (дар чат ва рӯйхат нишон дода намешаванд):
+  //  "⌨typing"        — ман менависам; ҳангоми фиристодан/қатъ нест мешавад.
+  //  "👁seen:<msgId>" — ман то ҳамин паём дидам; кӯҳнааш нест мешавад.
+  static const typingMark = '⌨typing';
+  static const seenMark = '👁seen:';
+
+  // ▶ "ДИДА ШУД" → матни паём.
+  static String encodeSeen(int messageId) => '$seenMark$messageId';
+
+  // Сервер ё клавиатура метавонад фосила ё "️" (👁️) илова кунад —
+  // бе онҳо месанҷем, то маркер ҳеҷ гоҳ ҳамчун ҳубоб нишон дода нашавад.
+  String get _plain => text.replaceAll('️', '').trim();
+
+  bool get isTyping => _plain.startsWith(typingMark);
+  bool get isSeen => _plain.startsWith(seenMark);
+
+  /// ID-и паёме, ки то он дида шуд.
+  int? get seenTarget =>
+      isSeen ? int.tryParse(_plain.substring(seenMark.length).trim()) : null;
+
+  /// Паёми хизматии пинҳон (typing / seen).
+  bool get isSignal => isTyping || isSeen || isNote || (isCall && !isCallLog);
+
+  // ---------------- ЗАМЕТКА (барои дӯстон) ----------------
+  // «📝note:<JSON>» — заметкаи ман ба чати ҳар дӯст (API нест). Дар чат пинҳон;
+  // дар қатори заметкаҳои ӯ намоён. Холӣ («📝note:») — заметка нест карда шуд.
+  static const noteMark = '📝note:';
+
+  bool get isNote => text.startsWith(noteMark);
+
+  String get notePayload => isNote ? text.substring(noteMark.length) : '';
+
+  // ---------------- ЗАНГ ВА ВИДЕОЗАНГ ----------------
+  // Сервер занг надорад — пайвастшавии WebRTC тавассути паёмҳои пинҳон:
+  //  «📞call:<id>:offer:<v|a>\n<SDP json>»  — занг мезанам (v — видео);
+  //  «📞call:<id>:answer\n<SDP json>»       — қабул кардам;
+  //  «📞call:<id>:end» / «📞call:<id>:decline» — тамом / рад;
+  //  «📞call:<id>:log:<v|a>:<сония>»         — дар чат: «📞 Занг · 2:15».
+  static const callMark = '📞call:';
+
+  bool get isCall => _plain.startsWith(callMark);
+
+  // ▶ Қисмҳои сатри аввал: [id, навъ, ...].
+  List<String> get callParts => isCall
+      ? _plain.split('\n').first.substring(callMark.length).split(':')
+      : const [];
+
+  String get callId => callParts.isEmpty ? '' : callParts[0];
+  String get callKind => callParts.length < 2 ? '' : callParts[1];
+
+  /// Сатрҳои таърихи занг дар чат: «start» (сар шуд) ва «log» (тамом/бепосух).
+  bool get isCallLog => isCall && (callKind == 'log' || callKind == 'start');
+  bool get isCallStart => isCall && callKind == 'start';
+
+  /// Сатри таърих: видео буд?
+  bool get callLogVideo => callParts.length > 2 && callParts[2] == 'v';
+
+  /// Сатри таърих: давомнокӣ (сония); 0 — бепосух.
+  int get callLogSeconds =>
+      callParts.length > 3 ? int.tryParse(callParts[3]) ?? 0 : 0;
+
+  /// Матни баъд аз сатри аввал (SDP).
+  String get callPayload => _afterFirstLine;
+
+  // ▶ Матни «📞 Занги видеоӣ · 2:15» / «Занги бепосух».
+  String get callLogText {
+    final p = callParts;
+    final video = p.length > 2 && p[2] == 'v';
+    if (isCallStart) {
+      return video ? '🎥 Видеозанг сар шуд' : '📞 Занги овозӣ сар шуд';
+    }
+    final secs = p.length > 3 ? int.tryParse(p[3]) ?? 0 : 0;
+    final name = video ? 'Видеозанг' : 'Занги овозӣ';
+    if (secs <= 0) return '📞 $name · бепосух';
+    final mm = (secs ~/ 60).toString();
+    final ss = (secs % 60).toString().padLeft(2, '0');
+    return '📞 $name · $mm:$ss';
+  }
+
+  // Маркерҳо бе "️" ва фосила муқоиса мешаванд (браузер/сервер
+  // метавонад 🖼 ↔ 🖼️ иваз кунад) — то ҳарду тараф ҳамон фон/мавзӯъро бинанд.
+  static String _strip(String s) => s.replaceAll('️', '').trim();
+  String get _mark => _strip(text);
+
+  // ---------------- Фони чат ----------------
+  // "🖼bg:<ном>" — дар чат ҳамчун сатри системавӣ нишон дода мешавад.
+  static const backgroundMark = '🖼bg:';
+
+  // ▶ ФОН → матни паём.
+  static String encodeBackground(String name) => '$backgroundMark$name';
+
+  bool get isBackground => _mark.startsWith(_strip(backgroundMark));
+
+  String? get backgroundName => isBackground
+      ? _mark.substring(_strip(backgroundMark).length).trim()
+      : null;
+
+  // ---------------- Мавзӯи чат ----------------
+  // "🎨theme:<ном>" — дар чат ҳамчун сатри системавӣ нишон дода мешавад.
+  static const themeMark = '🎨theme:';
+
+  // ▶ МАВЗӮЪ → матни паём.
+  static String encodeTheme(String name) => '$themeMark$name';
+
+  bool get isTheme => _mark.startsWith(_strip(themeMark));
+
+  String? get themeName =>
+      isTheme ? _mark.substring(_strip(themeMark).length).trim() : null;
+
+  // ---------------- Ҷойгиршавӣ ----------------
+  // Сатри аввал: "📍loc:<lat>,<lng>", баъд номи ҷой (ихтиёрӣ).
+  static const locationMark = '📍loc:';
+
+  // ▶ ҶОЙГИРШАВӢ: "📍loc:lat,lng" + ном.
+  static String encodeLocation(double lat, double lng, [String label = '']) =>
+      '$locationMark${lat.toStringAsFixed(6)},${lng.toStringAsFixed(6)}'
+      '${label.trim().isEmpty ? '' : '\n${label.trim()}'}';
+
+  bool get isLocation => text.startsWith(locationMark);
+
+  // ▶ Аз матн координатҳоро мехонад.
+  (double, double)? get location {
+    if (!isLocation) return null;
+    final p = _firstLine.substring(locationMark.length).split(',');
+    if (p.length != 2) return null;
+    final lat = double.tryParse(p[0]);
+    final lng = double.tryParse(p[1]);
+    return (lat == null || lng == null) ? null : (lat, lng);
+  }
+
+  String get _firstLine =>
+      text.contains('\n') ? text.substring(0, text.indexOf('\n')) : text;
+
+  String get _afterFirstLine =>
+      text.contains('\n') ? text.substring(text.indexOf('\n') + 1) : '';
+
+  // ▶ Оё паём ҷавоб аст?
+  bool get isReply => text.startsWith(replyMark) && text.contains('\n');
+
+  // ---------------- Акси фаврӣ (instant) ----------------
+  // Сурат + матн бо аломати "⚡instant" дар сатри аввал. 24 соат намоён аст.
+  static const instantMark = '⚡instant';
+  static const instantLifetime = Duration(hours: 24);
+
+  // ▶ АКСИ ФАВРӢ: "⚡instant" + имзо.
+  static String encodeInstant(String caption) =>
+      caption.trim().isEmpty ? instantMark : '$instantMark\n${caption.trim()}';
+
+  // Барномаи гурӯҳ: «📸instant:<groupId>:<имзо>» — ҳамон акси фаврӣ.
+  bool get isInstant =>
+      text.startsWith(instantMark) || text.startsWith('📸instant:');
+
+  String get instantCaption {
+    if (text.startsWith('📸instant:')) {
+      final rest = text.substring('📸instant:'.length);
+      final i = rest.indexOf(':');
+      return i < 0 ? '' : rest.substring(i + 1);
+    }
+    return text.contains('\n') ? text.substring(text.indexOf('\n') + 1) : '';
+  }
+
+  DateTime get instantExpiresAt => date.add(instantLifetime);
+
+  // ▶ Акси фаврӣ пас аз 24 соат пинҳон мешавад.
+  bool get isInstantExpired =>
+      isInstant && DateTime.now().isAfter(instantExpiresAt);
+
+  // ▶ Аз матн маълумоти reply-ро мехонад (ба кадом паём).
+  /// Иқтибос: (id-и паёми аслӣ, муаллиф, матн) ё null.
+  ({int? id, String user, String quote})? get replyTo {
+    if (!isReply) return null;
+    var line = _firstLine.substring(replyMark.length);
+    int? id;
+    if (line.startsWith('#')) {
+      final sp = line.indexOf(' ');
+      if (sp > 1) {
+        id = int.tryParse(line.substring(1, sp));
+        line = line.substring(sp + 1);
+      }
+    }
+    final i = line.indexOf(': ');
+    return i < 0
+        ? (id: id, user: '', quote: line)
+        : (id: id, user: line.substring(0, i), quote: line.substring(i + 2));
+  }
+
+  // ---------------- Паёми фиристодашуда (forward) ----------------
+  // Сатри аввал "⏩fwd", баъд матни паёми аслӣ. Болои ҳубоб: "Паёми фиристодашуда".
+  static const forwardMark = '⏩fwd';
+
+  // ▶ FORWARD → матни паём.
+  static String encodeForward(String body) =>
+      body.isEmpty ? forwardMark : '$forwardMark\n$body';
+
+  bool get isForwarded => text.startsWith(forwardMark);
+
+  // ▶ Матни тозаи паём (бе аломатҳои махсус).
+  /// Матни паём бе аломатҳои махсус (reply, instant, share, location, forward).
+  String get body {
+    final b = _rawBody;
+    if (!isVoiceMarked && !isVideoMarked) return b;
+    // Нишонаҳои «🎤voice» / «🎬video» дар ҳубоб нишон дода намешаванд.
+    return b
+        .split('\n')
+        .where((l) => !l.startsWith(voiceMark) && !l.startsWith(videoMark))
+        .join('\n')
+        .trim();
+  }
+
+  String get _rawBody {
+    if (isForwarded) return _afterFirstLine;
+    if (isInstant) return instantCaption;
+    if (isReply || isShared || isLocation) return _afterFirstLine;
+    return text;
+  }
+
+  // ▶ Матни кӯтоҳ барои рӯйхати чатҳо.
+  /// Матни кӯтоҳ барои рӯйхати чатҳо.
+  String get preview {
+    if (isCallLog) return callLogText;
+    if (isTheme) return '🎨 Мавзӯи чат иваз шуд';
+    if (isBackground) return '🖼 Фони чат иваз шуд';
+    final r = reaction;
+    if (r != null) {
+      return r.emoji.isEmpty ? 'Реаксия бекор шуд' : 'Реаксия ${r.emoji}';
+    }
+    if (isInstant) return '⚡ Акси фаврӣ';
+    final s = sharedRef;
+    if (s != null) {
+      return '${s.type.label}${s.owner.isEmpty ? '' : ' аз @${s.owner}'}';
+    }
+    if (isLocation) return '📍 Ҷойгиршавӣ';
+    return body.isNotEmpty ? body : kind.label;
+  }
+
+  // ▶ ФАЪОЛИЯТ барои рӯйхати чатҳо (мисли Instagram):
+  //   "Ба паёми шумо ❤️ гузошт", "Шумо: салом", "Сурат фиристод", ...
+  String activity({required bool mine}) {
+    if (isCallLog) return callLogText;
+    if (isTheme) {
+      return mine ? 'Шумо мавзӯи чатро иваз кардед' : 'Мавзӯи чатро иваз кард';
+    }
+    if (isBackground) {
+      return mine ? 'Шумо фони чатро иваз кардед' : 'Фони чатро иваз кард';
+    }
+    final r = reaction;
+    if (r != null) {
+      if (r.emoji.isEmpty) {
+        return mine ? 'Шумо реаксияро бекор кардед' : 'Реаксияро бекор кард';
+      }
+      return mine
+          ? 'Шумо ба паём ${r.emoji} гузоштед'
+          : 'Ба паёми шумо ${r.emoji} гузошт';
+    }
+    if (mine) return 'Шумо: $preview';
+    if (isInstant) return '⚡ Акси фаврӣ фиристод';
+    final s = sharedRef;
+    if (s != null) {
+      return switch (s.type) {
+        SharedType.post => 'Пост фиристод',
+        SharedType.reel => 'Reels фиристод',
+        SharedType.story => 'Ҳикоя фиристод',
+      };
+    }
+    if (isLocation) return 'Ҷойгиршавӣ фиристод';
+    if (isReply) return 'Ба паёми шумо ҷавоб дод: $body';
+    if (body.isEmpty) {
+      return switch (kind) {
+        MessageKind.image => 'Сурат фиристод',
+        MessageKind.video => 'Видео фиристод',
+        MessageKind.voice => 'Паёми овозӣ фиристод',
+        MessageKind.file => 'Файл фиристод',
+        MessageKind.text => preview,
+      };
+    }
+    return preview;
+  }
+
+  // Барномаи дигари гурӯҳ нишонаҳоро бо аломати ноаёни U+2063 менависад:
+  //  «⁣reel:46», «⁣post:12», «⁣react:N:❤️», «⁣voice:7», «⁣call:a:missed:0».
+  // Онҳоро ба формати худамон мегардонем, то ҳамчун корт/занг/реаксия намоён шаванд.
+  static String normalizeText(String raw, int id) {
+    final t = raw.replaceAll(RegExp('^[⁣​‌‍⁠﻿]+'), '');
+    if (t == raw) return raw;
+    if (RegExp(r'^(?:reel|post|story):\d+').hasMatch(t)) return '$shareMark$t';
+    if (t.startsWith('react:')) return '💟$t';
+    if (t.startsWith('voice:')) return '🎤$t';
+    final call = RegExp(r'^call:([va]):(\w+):(\d+)').firstMatch(t);
+    if (call != null) {
+      final secs = call.group(2) == 'missed' ? '0' : call.group(3);
+      return '${callMark}t$id:log:${call.group(1)}:$secs';
+    }
+    return t;
+  }
+
+  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
+    messageId: j['messageId'] as int,
+    chatId: j['chatId'] as int,
+    userId: j['userId']?.toString() ?? '',
+    userName: j['userName']?.toString() ?? '',
+    userImage: j['userImage']?.toString() ?? '',
+    text: normalizeText(
+      j['messageText']?.toString() ?? '',
+      j['messageId'] as int,
+    ),
+    file: j['file']?.toString(),
+    // Сервер дар API "sendMassageDate" навиштааст.
+    date:
+        DateTime.tryParse(j['sendMassageDate']?.toString() ?? '')?.toLocal() ??
+        DateTime.now(),
+  );
+}
+
+// ▶ Навъи мубодила: пост, reels, ҳикоя.
+enum SharedType {
+  post('📷 Пост'),
+  reel('🎬 Reels'),
+  story('📖 Ҳикоя');
+
+  final String label;
+  const SharedType(this.label);
+}
+
+// ▶ Истинод ба пост/reels/ҳикоя (навъ, id, соҳиб).
+/// Истинод ба пост / reels / ҳикоя, ки ба чат фиристода шудааст.
+class SharedRef {
+  final SharedType type;
+  final int id;
+  final String owner;
+  const SharedRef(this.type, this.id, this.owner);
+}

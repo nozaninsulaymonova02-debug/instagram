@@ -36,7 +36,7 @@ class YourActivityView extends StatelessWidget {
                   style: AppTextStyles.title.copyWith(fontSize: 22),
                 ),
                 const SizedBox(height: AppSizes.s),
-                const Text(
+                Text(
                   'Просматривайте свой контент и действия, а также управляйте ими.',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.secondary,

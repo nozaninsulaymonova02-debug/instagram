@@ -52,8 +52,8 @@ class FollowListView extends StatelessWidget {
                 dividerColor: AppColors.divider,
                 labelStyle: AppTextStyles.username.copyWith(fontSize: 14),
                 tabs: [
-                  Tab(text: '$followers подписчики'),
-                  Tab(text: '$following подписки'),
+                  Tab(text: '$followers followers'),
+                  Tab(text: '$following following'),
                 ],
               ),
             ),
@@ -63,8 +63,8 @@ class FollowListView extends StatelessWidget {
               onRetry: vm.load,
               child: TabBarView(
                 children: [
-                  _List(vm: vm, users: vm.followers, empty: 'Подписчиков нет'),
-                  _List(vm: vm, users: vm.following, empty: 'Подписок нет'),
+                  _List(vm: vm, users: vm.followers, empty: 'No followers'),
+                  _List(vm: vm, users: vm.following, empty: 'No following'),
                 ],
               ),
             ),
@@ -94,7 +94,7 @@ class _List extends StatelessWidget {
             child: TextField(
               onChanged: vm.search,
               decoration: InputDecoration(
-                hintText: 'Поиск',
+                hintText: 'Search',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.inputFill,

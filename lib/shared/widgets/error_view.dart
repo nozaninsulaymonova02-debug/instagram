@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, this.onRetry});
@@ -24,7 +25,10 @@ class ErrorView extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           if (onRetry != null)
-            TextButton(onPressed: onRetry, child: const Text('Боз кӯшиш')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(tr('Try again', 'Повторить')),
+            ),
         ],
       ),
     ),

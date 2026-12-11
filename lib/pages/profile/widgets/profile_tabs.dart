@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/profile/view_models/profile_view_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 
 /// Баландии сатри табҳо — ҳам widget ва ҳам delegate ҳаминро истифода мебаранд.
 const double _height = 46;
@@ -13,16 +14,16 @@ class ProfileTabs extends StatelessWidget {
   final ValueChanged<ProfileTab> onTap;
 
   static const _icons = {
-    ProfileTab.posts: Icons.grid_on,
-    ProfileTab.reels: Icons.slow_motion_video_outlined,
-    ProfileTab.reposts: Icons.repeat,
-    ProfileTab.tagged: Icons.assignment_ind_outlined,
+    ProfileTab.posts: AppIcons.grid,
+    ProfileTab.reels: AppIcons.reels,
+    ProfileTab.reposts: AppIcons.repost,
+    ProfileTab.tagged: AppIcons.tagged,
   };
 
   @override
   Widget build(BuildContext context) => Container(
     height: _height,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: AppColors.background,
       border: Border(bottom: BorderSide(color: AppColors.divider, width: 0.5)),
     ),
@@ -45,7 +46,7 @@ class ProfileTabs extends StatelessWidget {
                           : AppColors.textSecondary,
                     ),
                     if (tab == selected)
-                      const Positioned(
+                      Positioned(
                         left: 16,
                         right: 16,
                         bottom: 0,

@@ -5,6 +5,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Варақаи «Reel-и нав» аз поён: видео интихоб кардан, матн ва «Share».
 /// `true` бармегардонад, агар reel бор шуда бошад.
@@ -67,7 +68,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Новое видео Reels',
+              tr('New reel', 'Новое видео Reels'),
               style: AppTextStyles.title,
               textAlign: TextAlign.center,
             ),
@@ -76,7 +77,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
               OutlinedButton.icon(
                 onPressed: vm.isLoading ? null : () => _pick(vm),
                 icon: const Icon(Icons.video_library_outlined),
-                label: const Text('Выбрать видео'),
+                label: Text(tr('Choose video', 'Выбрать видео')),
               )
             else
               ListTile(
@@ -98,7 +99,9 @@ class _NewReelSheetState extends State<NewReelSheet> {
               controller: _caption,
               enabled: !vm.isLoading,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Добавьте подпись...'),
+              decoration: InputDecoration(
+                hintText: tr('Write a caption...', 'Добавьте подпись...'),
+              ),
             ),
             if (vm.error != null) ...[
               const SizedBox(height: AppSizes.s),
@@ -116,7 +119,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Поделиться'),
+                  : Text(tr('Share', 'Поделиться')),
             ),
           ],
         ),

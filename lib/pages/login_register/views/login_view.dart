@@ -132,16 +132,13 @@ class _LoginViewState extends State<LoginView> {
                   ),
                 ),
               ),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: AppColors.divider),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSizes.s),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Аккаунт надоред?',
-                      style: AppTextStyles.secondary,
-                    ),
+                    Text('Аккаунт надоред?', style: AppTextStyles.secondary),
                     TextButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, AppRoutes.register),

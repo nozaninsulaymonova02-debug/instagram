@@ -47,7 +47,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSizes.m)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.m),
-      borderSide: const BorderSide(color: AppColors.divider),
+      borderSide: BorderSide(color: AppColors.divider),
     ),
     suffixIcon: IconButton(
       icon: Icon(
@@ -73,7 +73,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 style: AppTextStyles.title.copyWith(fontSize: 24),
               ),
               const SizedBox(height: AppSizes.s),
-              const Text(
+              Text(
                 'Используйте надежный пароль из букв и цифр, который вы не используете на других сайтах.',
                 style: AppTextStyles.secondary,
               ),

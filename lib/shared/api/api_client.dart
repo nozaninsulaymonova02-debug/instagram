@@ -18,6 +18,23 @@ class ApiClient {
 
   static final ApiClient instance = ApiClient._();
 
+  /// Вақте сервер 401 медиҳад (token кӯҳна): token пок мешавад ва ин даъват
+  /// мешавад. Дар `main.dart` — гузариш ба экрани Login.
+  static void Function()? onUnauthorized;
+  static bool _handling401 = false;
+
+  Future<void> _unauthorized() async {
+    // Агар якчанд дархост якбора 401 гиранд — танҳо як бор.
+    if (_handling401 || !TokenStorage.isLoggedIn) return;
+    _handling401 = true;
+    try {
+      await TokenStorage.clear();
+      onUnauthorized?.call();
+    } finally {
+      _handling401 = false;
+    }
+  }
+
   final http.Client _http = http.Client();
 
   Future<dynamic> get(String path, {Map<String, Object?>? query}) =>
@@ -140,6 +157,9 @@ class ApiClient {
     }
 
     if (response.statusCode == 401) {
+      // Пароли нодуруст дар /Account/login ҳам 401 аст — он logout нест.
+      final path = response.request?.url.path ?? '';
+      if (!path.startsWith('/Account/')) _unauthorized();
       throw const ApiException('Аввал ворид шавед (401).', statusCode: 401);
     }
 
@@ -149,7 +169,15 @@ class ApiClient {
       final errors = decoded['errors'];
       final code = decoded['statusCode'];
       final bodyOk = code is! int || code < 400;
-      final hasErrors = errors is List && errors.isNotEmpty;
+      // Сервер баъзан муваффақиятро дар `errors` мефиристад, масалан follow:
+      // `{"data": false, "errors": ["success followed"], "statusCode": 200}`.
+      // Инро хато намешуморем.
+      final onlySuccess =
+          errors is List &&
+          errors.isNotEmpty &&
+          // Танҳо матне, ки бо «success» сар мешавад («Unsuccessful» — хато).
+          errors.every((e) => '$e'.trim().toLowerCase().startsWith('success'));
+      final hasErrors = errors is List && errors.isNotEmpty && !onlySuccess;
       if (!httpOk || !bodyOk || hasErrors) {
         throw ApiException(
           _message(decoded, response.statusCode),

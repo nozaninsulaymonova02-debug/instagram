@@ -85,7 +85,7 @@ class _RegisterViewState extends State<RegisterView> {
                         style: AppTextStyles.logo.copyWith(fontSize: 44),
                       ),
                       const SizedBox(height: AppSizes.s),
-                      const Text(
+                      Text(
                         'Сабти ном кунед, то сурат ва видеоҳои '
                         'дӯстонатонро бинед.',
                         textAlign: TextAlign.center,
@@ -131,7 +131,7 @@ class _RegisterViewState extends State<RegisterView> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             'Аккаунт доред?',
                             style: AppTextStyles.secondary,
                           ),

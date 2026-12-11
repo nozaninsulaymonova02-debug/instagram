@@ -13,6 +13,7 @@ class MediaView extends StatelessWidget {
     this.muted = true,
     this.onVideoReady,
     this.interactive = true,
+    this.onVideoTap,
   });
 
   final String? file;
@@ -21,6 +22,9 @@ class MediaView extends StatelessWidget {
   final bool muted;
   final ValueChanged<Duration>? onVideoReady;
   final bool interactive;
+
+  /// Зарба ба видео (масалан, кушодан дар Reels). Барои расм — не.
+  final VoidCallback? onVideoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +38,7 @@ class MediaView extends StatelessWidget {
         muted: muted,
         onReady: onVideoReady,
         interactive: interactive,
+        onTap: onVideoTap,
       );
     }
     return NetworkImageView(image: name, fit: fit);

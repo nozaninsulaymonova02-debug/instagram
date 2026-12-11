@@ -102,11 +102,11 @@ class _EditFieldViewState extends State<EditFieldView> {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.m),
-              borderSide: const BorderSide(color: AppColors.divider),
+              borderSide: BorderSide(color: AppColors.divider),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSizes.m),
-              borderSide: const BorderSide(color: AppColors.textPrimary),
+              borderSide: BorderSide(color: AppColors.textPrimary),
             ),
           ),
         ),

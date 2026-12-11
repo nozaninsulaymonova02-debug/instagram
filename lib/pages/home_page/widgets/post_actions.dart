@@ -66,20 +66,26 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.icon,
     required this.onTap,
-    this.color = AppColors.textPrimary,
+    this.color,
     this.mirror = false,
   });
 
   final IconData icon;
   final VoidCallback onTap;
-  final Color color;
+
+  /// null — ранги матни theme.
+  final Color? color;
 
   /// Ҳубобчаи шарҳ дар Instagram «думча»-ро ба чап дорад.
   final bool mirror;
 
   @override
   Widget build(BuildContext context) {
-    final Widget glyph = Icon(icon, size: AppSizes.icon, color: color);
+    final Widget glyph = Icon(
+      icon,
+      size: AppSizes.icon,
+      color: color ?? AppColors.textPrimary,
+    );
     return InkResponse(
       onTap: onTap,
       radius: 22,

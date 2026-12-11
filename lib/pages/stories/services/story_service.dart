@@ -41,6 +41,23 @@ class StoryService {
   Future<void> likeStory(int storyId) =>
       _api.post('/Story/LikeStory', query: {'storyId': storyId});
 
+  /// Ҷавоб ё emoji ба story — мисли Instagram ба чат бо соҳиби story меравад.
+  /// POST /Chat/create-chat?receiverUserId= (агар чат бошад — ҳамон chatId),
+  /// баъд PUT /Chat/send-message (form-data: ChatId, MessageText).
+  Future<void> replyToStory(String userId, String text) async {
+    final data = await _api.post(
+      '/Chat/create-chat',
+      query: {'receiverUserId': userId},
+    );
+    final chatId = data is int ? data : int.tryParse('$data') ?? 0;
+    await _api.multipart(
+      'PUT',
+      '/Chat/send-message',
+      fields: {'ChatId': chatId, 'MessageText': text},
+      files: const [],
+    );
+  }
+
   /// POST /Story/add-story-view?StoryId= (S-и калон!)
   Future<void> addView(int storyId) =>
       _api.post('/Story/add-story-view', query: {'StoryId': storyId});

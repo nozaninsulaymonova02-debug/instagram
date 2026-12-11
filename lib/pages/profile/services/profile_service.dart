@@ -6,23 +6,34 @@ import 'package:team3/pages/profile/models/update_profile_model.dart';
 import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/token/token_storage.dart';
 
 /// UserProfile + FollowingRelationShip + постҳои корбар + story-и нав.
 class ProfileService {
   final ApiClient _api = ApiClient.instance;
 
-  /// GET /UserProfile/get-my-profile
+  /// Сервер дар ҷавоби профил `userId` НАМЕФИРИСТАД — бе он follow ва рӯйхати
+  /// подписчикҳо кор намекунанд. Id-ро худамон илова мекунем.
+  static Map<String, dynamic> _withId(dynamic data, String userId) {
+    final json = Map<String, dynamic>.of(JsonReader.map(data));
+    final id = JsonReader.string(json, const ['userId', 'id']);
+    if (id.isEmpty && userId.isNotEmpty) json['userId'] = userId;
+    return json;
+  }
+
+  /// GET /UserProfile/get-my-profile — id аз токен гирифта мешавад.
   Future<ProfileModel> getMyProfile() async => ProfileModel.fromJson(
-    JsonReader.map(await _api.get('/UserProfile/get-my-profile')),
+    _withId(await _api.get('/UserProfile/get-my-profile'), TokenStorage.userId),
   );
 
   /// GET /UserProfile/get-user-profile-by-id?id=
   Future<ProfileModel> getProfile(String userId) async => ProfileModel.fromJson(
-    JsonReader.map(
+    _withId(
       await _api.get(
         '/UserProfile/get-user-profile-by-id',
         query: {'id': userId},
       ),
+      userId,
     ),
   );
 

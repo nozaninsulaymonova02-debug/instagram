@@ -3,6 +3,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Поёни панели шарҳҳо мисли Instagram:
 ///   ❤️ 🙌 🔥 👏 😢 😍 😮 😂     ← зарба — emoji ба матн илова мешавад
@@ -81,7 +82,7 @@ class _CommentInputState extends State<CommentInput> {
     final canSend = _controller.text.trim().isNotEmpty && !widget.isSending;
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
       ),
@@ -173,7 +174,7 @@ class _CommentInputState extends State<CommentInput> {
                                   vertical: AppSizes.s,
                                 ),
                                 child: Text(
-                                  'Post',
+                                  tr('Post', 'Опубликовать'),
                                   style: AppTextStyles.body.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.accent,

@@ -14,9 +14,9 @@ class PromoteViewModel extends BaseViewModel {
   final ProfileStorage _storage;
 
   static const goals = [
-    'Больше посещений профиля',
-    'Больше сообщений',
-    'Больше посещений сайта',
+    'More profile visits',
+    'More messages',
+    'More website visits',
   ];
 
   List<ProfilePostModel> posts = [];

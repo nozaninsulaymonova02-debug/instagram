@@ -21,13 +21,12 @@ class PromoteView extends StatelessWidget {
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(
-          title: Text(vm.post == null ? 'Выберите публикацию' : 'Продвижение'),
+          title: Text(vm.post == null ? 'Choose a post' : 'Boost'),
         ),
         body: StateView(
           viewModel: vm,
           isEmpty: vm.posts.isEmpty,
-          emptyText:
-              'Чтобы создать объявление, сначала опубликуйте фото или видео.',
+          emptyText: 'To create an ad, share a photo or video first.',
           onRetry: vm.load,
           child: vm.post == null ? _posts(vm) : _settings(context, vm),
         ),
@@ -79,11 +78,11 @@ class PromoteView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Публикация', style: AppTextStyles.username),
+                        Text('Post', style: AppTextStyles.username),
                         TextButton(
                           style: TextButton.styleFrom(padding: EdgeInsets.zero),
                           onPressed: vm.clearPost,
-                          child: Text('Изменить', style: AppTextStyles.link),
+                          child: Text('Edit', style: AppTextStyles.link),
                         ),
                       ],
                     ),
@@ -91,7 +90,7 @@ class PromoteView extends StatelessWidget {
                 ],
               ),
               const Divider(height: AppSizes.xxl),
-              Text('Цель', style: AppTextStyles.title),
+              Text('Goal', style: AppTextStyles.title),
               const SizedBox(height: AppSizes.xs),
               for (final g in PromoteViewModel.goals)
                 ListTile(
@@ -111,21 +110,18 @@ class PromoteView extends StatelessWidget {
                   onTap: () => vm.setGoal(g),
                 ),
               const Divider(height: AppSizes.xxl),
-              Text('Бюджет и длительность', style: AppTextStyles.title),
+              Text('Budget and duration', style: AppTextStyles.title),
               const SizedBox(height: AppSizes.l),
               Text(
-                '\$${vm.total} за ${vm.days} дн.',
+                '\$${vm.total} for ${vm.days} days',
                 style: AppTextStyles.title.copyWith(fontSize: 22),
               ),
               Text(
-                'Примерный охват: ${vm.reach} аккаунтов',
+                'Estimated reach: ${vm.reach} accounts',
                 style: AppTextStyles.secondary,
               ),
               const SizedBox(height: AppSizes.l),
-              Text(
-                'Ежедневный бюджет: \$${vm.budget}',
-                style: AppTextStyles.body,
-              ),
+              Text('Daily budget: \$${vm.budget}', style: AppTextStyles.body),
               Slider(
                 value: vm.budget.toDouble(),
                 min: 1,
@@ -134,7 +130,7 @@ class PromoteView extends StatelessWidget {
                 activeColor: AppColors.primary,
                 onChanged: vm.setBudget,
               ),
-              Text('Длительность: ${vm.days} дн.', style: AppTextStyles.body),
+              Text('Duration: ${vm.days} days', style: AppTextStyles.body),
               Slider(
                 value: vm.days.toDouble(),
                 min: 1,
@@ -151,13 +147,13 @@ class PromoteView extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(AppSizes.l),
             child: ProfileButton(
-              label: 'Продвигать публикацию',
+              label: 'Boost post',
               primary: true,
               height: AppSizes.buttonHeight,
               onTap: () async {
                 await vm.save();
                 if (!context.mounted) return;
-                showToast(context, 'Объявление создано');
+                showToast(context, 'Ad created');
                 Navigator.pop(context, true);
               },
             ),

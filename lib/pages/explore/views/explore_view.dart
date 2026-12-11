@@ -6,21 +6,26 @@ import 'package:team3/pages/explore/view_models/explore_view_model.dart';
 import 'package:team3/pages/explore/widgets/explore_mosaic.dart';
 import 'package:team3/pages/explore/widgets/search_user_tile.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Explore мисли Instagram: сатри «Поиск», мозаикаи постҳо,
 /// ҷустуҷӯи корбарон ва таърихи ҷустуҷӯ.
 class ExploreView extends StatelessWidget {
-  const ExploreView({super.key});
+  const ExploreView({super.key, this.createViewModel});
+
+  /// Барои тестҳо/скриншотҳо.
+  final ExploreViewModel Function()? createViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ExploreViewModel>(
-      create: ExploreViewModel.new,
+      create: createViewModel ?? ExploreViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.background,
@@ -96,52 +101,52 @@ class _SearchBarState extends State<_SearchBar> {
       child: Row(
         children: [
           Expanded(
-            child: SizedBox(
-              height: 38,
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                onChanged: vm.onQueryChanged,
-                onSubmitted: vm.submitQuery,
-                textInputAction: TextInputAction.search,
-                style: AppTextStyles.body,
-                decoration: InputDecoration(
-                  hintText: 'Поиск',
-                  hintStyle: AppTextStyles.secondary,
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    size: 20,
-                    color: AppColors.textSecondary,
-                  ),
-                  suffixIcon: vm.query.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(
-                            Icons.cancel,
-                            size: 18,
-                            color: AppColors.textSecondary,
-                          ),
-                          onPressed: () {
-                            _controller.clear();
-                            vm.onQueryChanged('');
-                          },
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.only(left: AppSizes.m),
+              decoration: BoxDecoration(
+                color: AppColors.inputFill,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(AppIcons.search, size: 22, color: AppColors.textPrimary),
+                  const SizedBox(width: AppSizes.m),
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focus,
+                      onChanged: vm.onQueryChanged,
+                      onSubmitted: vm.submitQuery,
+                      textInputAction: TextInputAction.search,
+                      style: AppTextStyles.body.copyWith(fontSize: 16),
+                      decoration: InputDecoration(
+                        hintText: tr('Search', 'Поиск'),
+                        hintStyle: AppTextStyles.secondary.copyWith(
+                          fontSize: 16,
                         ),
-                  filled: true,
-                  fillColor: AppColors.inputFill,
-                  contentPadding: EdgeInsets.zero,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.m),
-                    borderSide: BorderSide.none,
+                        isDense: true,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.m),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.m),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
+                  if (vm.query.isNotEmpty)
+                    IconButton(
+                      icon: Icon(
+                        AppIcons.close,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                      onPressed: () {
+                        _controller.clear();
+                        vm.onQueryChanged('');
+                      },
+                    ),
+                ],
               ),
             ),
           ),
@@ -151,11 +156,22 @@ class _SearchBarState extends State<_SearchBar> {
               child: Padding(
                 padding: const EdgeInsets.only(left: AppSizes.m),
                 child: Text(
-                  'Отмена',
+                  tr('Cancel', 'Отмена'),
                   style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(left: AppSizes.m),
+              child: GestureDetector(
+                // Филтр: Photos ↔ Videos ↔ For you.
+                onTap: () => vm.setFilter(
+                  (vm.filter + 1) % ExploreViewModel.filters.length,
+                ),
+                child: const Icon(AppIcons.filter, size: 30),
               ),
             ),
         ],
@@ -199,61 +215,61 @@ class _ExploreGridState extends State<_ExploreGrid> {
   @override
   Widget build(BuildContext context) {
     final vm = widget.vm;
+    final shown = vm.shownPosts;
+    final hasFooter = vm.isLoadingMore || vm.loadMoreError != null;
     return StateView(
       viewModel: vm,
       isEmpty: vm.posts.isEmpty,
       onRetry: vm.load,
-      emptyText: 'Публикаций пока нет',
+      emptyText: tr('No posts yet', 'Публикаций пока нет'),
       child: RefreshIndicator(
+        color: AppColors.textPrimary,
         onRefresh: vm.load,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final tile = (constraints.maxWidth - exploreGap * 2) / 3;
-            final blocks = (vm.posts.length / 5).ceil();
-            final hasFooter = vm.isLoadingMore || vm.loadMoreError != null;
-            return ListView.builder(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: blocks + (hasFooter ? 1 : 0),
-              itemBuilder: (context, b) {
-                if (b >= blocks) {
-                  if (vm.loadMoreError != null) {
-                    return Padding(
-                      padding: const EdgeInsets.all(AppSizes.l),
-                      child: Column(
-                        children: [
-                          Text(
-                            vm.loadMoreError!,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.secondary,
-                          ),
-                          TextButton(
-                            onPressed: vm.retryLoadMore,
-                            child: Text('Такрор', style: AppTextStyles.link),
-                          ),
-                        ],
+        child: CustomScrollView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            // Мисли Instagram-и нав: 3 сутун, катакҳои баланд (3:4).
+            SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: exploreGap,
+                crossAxisSpacing: exploreGap,
+                childAspectRatio: 3 / 4,
+              ),
+              itemCount: shown.length,
+              itemBuilder: (context, i) =>
+                  ExploreTile(post: shown[i], onTap: _open),
+            ),
+            if (hasFooter)
+              SliverToBoxAdapter(
+                child: vm.loadMoreError != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppSizes.l),
+                        child: Column(
+                          children: [
+                            Text(
+                              vm.loadMoreError!,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.secondary,
+                            ),
+                            TextButton(
+                              onPressed: vm.retryLoadMore,
+                              child: Text(
+                                tr('Retry', 'Повторить'),
+                                style: AppTextStyles.link,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.all(AppSizes.l),
+                        child: LoadingView(),
                       ),
-                    );
-                  }
-                  return const Padding(
-                    padding: EdgeInsets.all(AppSizes.l),
-                    child: LoadingView(),
-                  );
-                }
-                final start = b * 5;
-                final end = (start + 5).clamp(0, vm.posts.length);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: exploreGap),
-                  child: ExploreMosaicBlock(
-                    posts: vm.posts.sublist(start, end),
-                    tileSize: tile,
-                    tallOnRight: b.isEven,
-                    onTap: _open,
-                  ),
-                );
-              },
-            );
-          },
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: 96)),
+          ],
         ),
       ),
     );
@@ -278,7 +294,10 @@ class _SearchResults extends StatelessWidget {
     if (vm.isSearchingUsers && vm.users.isEmpty) return const LoadingView();
     if (vm.users.isEmpty) {
       return Center(
-        child: Text('Ничего не найдено', style: AppTextStyles.secondary),
+        child: Text(
+          tr('No results found', 'Ничего не найдено'),
+          style: AppTextStyles.secondary,
+        ),
       );
     }
     return ListView(
@@ -302,10 +321,18 @@ class _SearchResults extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(child: Text('Недавнее', style: AppTextStyles.title)),
+              Expanded(
+                child: Text(
+                  tr('Recent', 'Недавнее'),
+                  style: AppTextStyles.title,
+                ),
+              ),
               TextButton(
                 onPressed: vm.clearHistory,
-                child: Text('Очистить всё', style: AppTextStyles.link),
+                child: Text(
+                  tr('Clear all', 'Очистить всё'),
+                  style: AppTextStyles.link,
+                ),
               ),
             ],
           ),
@@ -325,15 +352,11 @@ class _SearchResults extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.divider),
               ),
-              child: const Icon(Icons.search, color: AppColors.textPrimary),
+              child: Icon(Icons.search, color: AppColors.textPrimary),
             ),
             title: Text(item.text, style: AppTextStyles.body),
             trailing: IconButton(
-              icon: const Icon(
-                Icons.close,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
+              icon: Icon(Icons.close, size: 20, color: AppColors.textSecondary),
               onPressed: () => vm.removeTextHistory(item),
             ),
             onTap: () => vm.onQueryChanged(item.text),

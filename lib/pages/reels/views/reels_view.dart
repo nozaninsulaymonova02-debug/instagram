@@ -8,24 +8,34 @@ import 'package:team3/pages/reels/widgets/new_reel_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_comments_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_item.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
 class ReelsView extends StatelessWidget {
-  const ReelsView({super.key});
+  const ReelsView({super.key, this.createViewModel, this.initialPostId});
+
+  /// Аз Home: аз ҳамин видео сар мекунем.
+  final int? initialPostId;
+
+  /// Барои тестҳо/скриншотҳо.
+  final ReelsViewModel Function()? createViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ReelsViewModel>(
-      create: ReelsViewModel.new,
+      create:
+          createViewModel ?? () => ReelsViewModel(initialPostId: initialPostId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
-        backgroundColor: AppColors.dark,
+        // Заминаи тира мисли Instagram (на сиёҳи пурра).
+        backgroundColor: AppColors.background,
         // Дар Reels майдони матн нест — клавиатура набояд видеоро фишурд.
         resizeToAvoidBottomInset: false,
         // StackFit.expand: Stack тамоми экранро мегирад, на баландии сарлавҳаро
@@ -33,14 +43,23 @@ class ReelsView extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned.fill(
+            // Reel болои менюи поён тамом мешавад, на дар зери он
+            // (менюи шинокунанда баландии худро ба padding.bottom илова мекунад).
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: MediaQuery.paddingOf(context).bottom,
               child: StateView(
                 viewModel: vm,
                 isEmpty: vm.shown.isEmpty,
                 onRetry: vm.load,
                 emptyText: vm.friendsOnly
-                    ? 'У друзей пока нет Reels'
-                    : 'Reels пока нет',
+                    ? tr(
+                        'No reels from friends yet',
+                        'От друзей пока нет Reels',
+                      )
+                    : tr('No reels yet', 'Reels пока нет'),
                 // Иваз шудани «Reels / Друзья» лентаро аз аввал сар мекунад.
                 child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
@@ -74,36 +93,41 @@ class _ReelsHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSizes.s, AppSizes.s, AppSizes.s, 0),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () async {
-              if (await showNewReelSheet(context)) vm.load();
-            },
-            icon: const Icon(Icons.add, color: AppColors.onDark, size: 32),
-          ),
+          // Аз Home кушода шуда бошад — тирчаи «бозгашт», вагарна «＋».
+          if (Navigator.canPop(context))
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                AppIcons.back,
+                color: AppColors.onDark,
+                size: 28,
+              ),
+            )
+          else
+            IconButton(
+              onPressed: () async {
+                if (await showNewReelSheet(context)) vm.load();
+              },
+              icon: const Icon(
+                AppIcons.plus,
+                color: AppColors.onDark,
+                size: 30,
+              ),
+            ),
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
                   onTap: () => vm.setFriendsOnly(false),
-                  child: Row(
-                    children: [
-                      Text('Reels', style: tab(!vm.friendsOnly)),
-                      Icon(
-                        Icons.keyboard_arrow_down,
-                        color: vm.friendsOnly
-                            ? AppColors.storySeen
-                            : AppColors.onDark,
-                      ),
-                    ],
-                  ),
+                  child: Text('Reels', style: tab(!vm.friendsOnly)),
                 ),
                 const SizedBox(width: AppSizes.l),
                 GestureDetector(
                   onTap: () => vm.setFriendsOnly(true),
                   child: Row(
                     children: [
-                      Text('Друзья', style: tab(vm.friendsOnly)),
+                      Text(tr('Friends', 'Друзья'), style: tab(vm.friendsOnly)),
                       const SizedBox(width: AppSizes.s),
                       _StackedAvatars(images: avatars),
                     ],
@@ -112,8 +136,15 @@ class _ReelsHeader extends StatelessWidget {
               ],
             ),
           ),
-          // Ҷои баробар бо «+», то сарлавҳа дар марказ бошад.
-          const SizedBox(width: 48),
+          // Филтр: «Reels» ↔ «Friends» (мисли тугмаи ⚙ дар Instagram).
+          IconButton(
+            onPressed: () => vm.setFriendsOnly(!vm.friendsOnly),
+            icon: const Icon(
+              AppIcons.filter,
+              color: AppColors.onDark,
+              size: 30,
+            ),
+          ),
         ],
       ),
     );
@@ -165,7 +196,7 @@ class _ReelsPager extends StatefulWidget {
 }
 
 class _ReelsPagerState extends State<_ReelsPager> {
-  final _pages = PageController();
+  late final _pages = PageController(initialPage: widget.vm.current);
   final _focus = FocusNode(debugLabel: 'reels');
   bool _animating = false;
   bool _visible = false;
@@ -247,33 +278,53 @@ class _ReelsPagerState extends State<_ReelsPager> {
           onPageChanged: vm.onPageChanged,
           itemBuilder: (context, i) {
             final reel = reels[i];
-            final item = ReelItem(
-              key: ValueKey(reel.id),
-              reel: reel,
-              isActive: i == vm.current,
+            // Ҳамин амалҳо ҳам дар reel, ҳам дар варақаи шарҳҳо.
+            final actions = ReelSheetActions(
               onLike: () => vm.toggleLike(reel),
-              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
               onSave: () => vm.addFavorite(reel),
-              onFollow: () => vm.toggleFollow(reel),
+              onFollow: () async {
+                final error = await vm.toggleFollow(reel);
+                if (error != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(error)));
+                }
+              },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
-              onComments: () => showReelComments(
-                context,
-                reel: reel,
-                onSend: (text) => vm.addComment(reel, text),
-              ),
               onOpenProfile: () => Navigator.pushNamed(
                 context,
                 AppRoutes.profile,
                 arguments: reel.userId,
               ),
             );
-            // Дар экрани васеъ (компютер) — сутуни 9:16 дар марказ, мисли instagram.com.
+            final item = ReelItem(
+              key: ValueKey(reel.id),
+              reel: reel,
+              isActive: i == vm.current,
+              onLike: actions.onLike,
+              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
+              onSave: actions.onSave,
+              onFollow: actions.onFollow,
+              onShare: actions.onShare,
+              onRepost: actions.onRepost,
+              onComments: () => showReelComments(
+                context,
+                reel: reel,
+                onSend: (text) => vm.addComment(reel, text),
+                onLike: vm.toggleCommentLike,
+                actions: actions,
+              ),
+              onOpenProfile: actions.onOpenProfile,
+            );
+            // Телефон (экрани амудӣ) — тамоми паҳно, мисли барномаи Instagram.
+            // Компютер (экрани уфуқӣ) — сутуни 9:16 дар марказ, мисли instagram.com.
             return LayoutBuilder(
               builder: (context, box) {
-                final maxWidth = box.maxHeight * 9 / 16;
-                if (box.maxWidth <= maxWidth) return item;
-                return Center(child: SizedBox(width: maxWidth, child: item));
+                if (box.maxWidth <= box.maxHeight) return item;
+                final width = box.maxHeight * 9 / 16;
+                return Center(
+                  child: SizedBox(width: width, child: item),
+                );
               },
             );
           },

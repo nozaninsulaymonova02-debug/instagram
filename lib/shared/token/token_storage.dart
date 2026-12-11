@@ -42,6 +42,23 @@ class TokenStorage {
     if (t != null && t.isNotEmpty && !_accounts.contains(t)) {
       _accounts.add(t);
     }
+    // Token-ҳои мӯҳлаташон гузашта — сервер ба онҳо 401 медиҳад. Онҳоро хориҷ
+    // мекунем, то барнома бо token-и кӯҳна «часпида» намонад.
+    final before = _accounts.length;
+    _accounts.removeWhere(isExpiredToken);
+    if (_token != null && !_accounts.contains(_token)) {
+      _token = _accounts.isEmpty ? null : _accounts.last;
+    }
+    if (_accounts.length != before) await _persist();
+  }
+
+  /// `true` — мӯҳлати token (`exp` дар JWT) гузаштааст.
+  static bool isExpiredToken(String token) {
+    final exp = _claimsOf(token)['exp'];
+    final seconds = exp is num ? exp.toInt() : int.tryParse('$exp');
+    if (seconds == null) return false;
+    final expiry = DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+    return DateTime.now().isAfter(expiry);
   }
 
   /// Пас аз login: аккаунт ҳозира мешавад ва ба рӯйхат илова мешавад.

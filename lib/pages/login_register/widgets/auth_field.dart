@@ -55,15 +55,15 @@ class AuthField extends StatelessWidget {
           fillColor: AppColors.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.radius),
-            borderSide: const BorderSide(color: AppColors.divider),
+            borderSide: BorderSide(color: AppColors.divider),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.radius),
-            borderSide: const BorderSide(color: AppColors.divider),
+            borderSide: BorderSide(color: AppColors.divider),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.radius),
-            borderSide: const BorderSide(color: AppColors.textSecondary),
+            borderSide: BorderSide(color: AppColors.textSecondary),
           ),
           suffixIcon: onToggle == null
               ? null
@@ -147,7 +147,7 @@ class OrDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSizes.l),
       child: Row(
         children: [
-          const Expanded(child: Divider(color: AppColors.divider)),
+          Expanded(child: Divider(color: AppColors.divider)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
             child: Text(
@@ -157,7 +157,7 @@ class OrDivider extends StatelessWidget {
               ),
             ),
           ),
-          const Expanded(child: Divider(color: AppColors.divider)),
+          Expanded(child: Divider(color: AppColors.divider)),
         ],
       ),
     );

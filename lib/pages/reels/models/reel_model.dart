@@ -21,9 +21,13 @@ class ReelModel {
     required this.isFavorite,
     required this.isFollowing,
     required this.comments,
+    this.date,
   });
 
   final int id;
+
+  /// Санаи нашр (`datePublished`) — «19 hours ago» дар варақаи шарҳҳо.
+  final DateTime? date;
   final String userId;
   final String userName;
   final String userImage;
@@ -46,9 +50,9 @@ class ReelModel {
 
   factory ReelModel.fromJson(Map<String, dynamic> json) {
     final files = JsonReader.strings(json, const ['images', 'files']);
-    final comments = JsonReader.list(
-      json['comments'],
-    ).map(ReelCommentModel.fromJson).toList();
+    final comments = JsonReader.list(json['comments'])
+        .map(ReelCommentModel.fromJson)
+        .toList();
     final content = JsonReader.string(json, const ['content']);
     return ReelModel(
       id: JsonReader.integer(json, const ['postId', 'id']),
@@ -68,6 +72,7 @@ class ReelModel {
       isFavorite: JsonReader.boolean(json, const ['postFavorite']),
       isFollowing: JsonReader.boolean(json, const ['isSubscriber']),
       comments: comments,
+      date: JsonReader.date(json, const ['datePublished']),
     );
   }
 }
@@ -87,6 +92,22 @@ class ReelCommentModel {
   final String userImage;
   final String text;
   final DateTime? date;
+
+  /// Like-и ман (дар дастгоҳ, ниг. CommentLikeStorage).
+  bool isLiked = false;
+
+  /// Сервер шумораи like-и шарҳро намедиҳад — танҳо like-и худам (0 ё 1).
+  int get likeCount => isLiked ? 1 : 0;
+
+  /// Агар матн бо `@ном` сар шавад — ин ҷавоб ба он кас аст.
+  bool get isReply => text.startsWith('@');
+
+  /// Номи касе, ки ба ӯ ҷавоб медиҳанд (`@ali салом` → `ali`).
+  String get mention {
+    if (!isReply) return '';
+    final end = text.indexOf(' ');
+    return text.substring(1, end < 0 ? text.length : end);
+  }
 
   factory ReelCommentModel.fromJson(Map<String, dynamic> json) =>
       ReelCommentModel(

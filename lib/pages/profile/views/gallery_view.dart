@@ -64,12 +64,12 @@ class GalleryView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: AppSizes.l),
-              Text('Черновики', style: AppTextStyles.title),
+              Text('Drafts', style: AppTextStyles.title),
               const SizedBox(height: AppSizes.s),
               if (vm.drafts.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AppSizes.xl),
-                  child: Text('Черновиков нет', style: AppTextStyles.secondary),
+                  child: Text('No drafts', style: AppTextStyles.secondary),
                 ),
               for (final d in vm.drafts)
                 ListTile(
@@ -83,9 +83,7 @@ class GalleryView extends StatelessWidget {
                   ),
                   title: Text(
                     d.caption.isEmpty
-                        ? (d.mode == CreateMode.reel
-                              ? 'Видео Reels'
-                              : 'Публикация')
+                        ? (d.mode == CreateMode.reel ? 'Reels' : 'Post')
                         : d.caption,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -170,7 +168,7 @@ class GalleryView extends StatelessWidget {
                           children: [
                             _DarkChip(
                               icon: Icons.add_box_outlined,
-                              label: 'Черновики · ${vm.drafts.length}',
+                              label: 'Drafts · ${vm.drafts.length}',
                               onTap: () => _openDrafts(context, vm),
                             ),
                           ],
@@ -192,7 +190,7 @@ class GalleryView extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text(
-                                  'Недавние',
+                                  'Recents',
                                   style: AppTextStyles.title.copyWith(
                                     color: AppColors.onDark,
                                     fontSize: 20,
@@ -209,7 +207,7 @@ class GalleryView extends StatelessWidget {
                           if (vm.canMultiSelect)
                             _DarkChip(
                               icon: Icons.copy_outlined,
-                              label: vm.multiSelect ? 'Отмена' : 'Выбрать',
+                              label: vm.multiSelect ? 'Cancel' : 'Select',
                               onTap: vm.toggleMultiSelect,
                               round: true,
                             ),
@@ -239,7 +237,7 @@ class GalleryView extends StatelessWidget {
                         return _ActionTile(
                           color: _tile,
                           icon: Icons.photo_library_outlined,
-                          label: 'Галерея',
+                          label: 'Gallery',
                           onTap: () => _fromGallery(context, vm),
                         );
                       }
@@ -416,8 +414,8 @@ class _ModeSwitcher extends StatelessWidget {
 
   static const _labels = {
     CreateMode.reel: 'REELS',
-    CreateMode.post: 'ПУБЛИКАЦИЯ',
-    CreateMode.story: 'ИСТОРИЯ',
+    CreateMode.post: 'POST',
+    CreateMode.story: 'STORY',
   };
 
   @override
@@ -473,7 +471,7 @@ class _NextButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Далее', style: AppTextStyles.button),
+            Text('Next', style: AppTextStyles.button),
             SizedBox(width: AppSizes.s),
             Icon(Icons.arrow_forward, color: AppColors.onDark, size: 20),
           ],

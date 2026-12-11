@@ -28,34 +28,34 @@ class DashboardView extends StatelessWidget {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        title: const Text('Ваша панель'),
+        title: const Text('Professional dashboard'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSizes.l),
         children: [
-          Text('Сводка', style: AppTextStyles.title.copyWith(fontSize: 20)),
+          Text('Overview', style: AppTextStyles.title.copyWith(fontSize: 20)),
           const SizedBox(height: AppSizes.m),
           Row(
             children: [
-              _Tile(title: 'Подписчики', value: followers),
+              _Tile(title: 'Followers', value: followers),
               const SizedBox(width: AppSizes.s),
-              _Tile(title: 'Подписки', value: following),
+              _Tile(title: 'Following', value: following),
             ],
           ),
           const SizedBox(height: AppSizes.s),
           Row(
             children: [
-              _Tile(title: 'Публикации', value: posts),
+              _Tile(title: 'Posts', value: posts),
               const SizedBox(width: AppSizes.s),
-              _Tile(title: 'Видео Reels', value: reels),
+              _Tile(title: 'Reels', value: reels),
             ],
           ),
           const SizedBox(height: AppSizes.xl),
-          Text('Объявления', style: AppTextStyles.title.copyWith(fontSize: 20)),
+          Text('Ads', style: AppTextStyles.title.copyWith(fontSize: 20)),
           const SizedBox(height: AppSizes.s),
           if (promotions.isEmpty)
             Text(
-              'У вас пока нет объявлений. Нажмите «+» → «Объявление».',
+              'You have no ads yet. Tap «+» → «Ad».',
               style: AppTextStyles.secondary,
             ),
           for (final p in promotions.reversed)
@@ -70,7 +70,7 @@ class DashboardView extends StatelessWidget {
               ),
               title: Text(p.goal, style: AppTextStyles.body),
               subtitle: Text(
-                '\$${p.total} · ${p.days} дн. · ${p.isActive ? 'Активно' : 'Завершено'}',
+                '\$${p.total} · ${p.days} days · ${p.isActive ? 'Active' : 'Completed'}',
                 style: AppTextStyles.secondary,
               ),
             ),

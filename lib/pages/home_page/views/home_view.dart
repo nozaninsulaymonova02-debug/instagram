@@ -12,6 +12,7 @@ import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/error_view.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Лентаи асосӣ. [header] — сатри stories, ки `navigation/main_shell.dart` медиҳад
 /// (Home папкаи stories-ро import намекунад).
@@ -69,7 +70,7 @@ class _HomeViewState extends State<HomeView> {
             icon: const Icon(Icons.add, size: 32),
             onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
           ),
-          title: const Text('Instagram', style: AppTextStyles.logo),
+          title: Text('Instagram', style: AppTextStyles.logo),
           actions: [
             IconButton(
               icon: const Icon(AppIcons.like, size: AppSizes.icon + 3),
@@ -110,7 +111,7 @@ class _HomeViewState extends State<HomeView> {
 
     return [
       if (vm.isSuggested)
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               AppSizes.m + 2,
@@ -118,7 +119,10 @@ class _HomeViewState extends State<HomeView> {
               AppSizes.m,
               AppSizes.xs,
             ),
-            child: Text('Suggested posts', style: AppTextStyles.title),
+            child: Text(
+              tr('Suggested posts', 'Рекомендуемые публикации'),
+              style: AppTextStyles.title,
+            ),
           ),
         ),
       SliverList.builder(
@@ -134,6 +138,11 @@ class _HomeViewState extends State<HomeView> {
             onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => showShareSheet(context, postId: post.id),
+            onOpenReel: () => Navigator.pushNamed(
+              context,
+              AppRoutes.reels,
+              arguments: post.id,
+            ),
           );
         },
       ),
@@ -155,14 +164,17 @@ class _EmptyFeed extends StatelessWidget {
   const _EmptyFeed();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.all(AppSizes.xxl),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(AppIcons.camera, size: 64, color: AppColors.textPrimary),
         SizedBox(height: AppSizes.l),
-        Text('Welcome to Instagram', style: AppTextStyles.title),
+        Text(
+          tr('Welcome to Instagram', 'Добро пожаловать в Instagram'),
+          style: AppTextStyles.title,
+        ),
         SizedBox(height: AppSizes.s),
         Text(
           'Касеро follow кунед, то постҳои онҳо дар ин ҷо бошанд.',
@@ -178,7 +190,7 @@ class _AllCaughtUp extends StatelessWidget {
   const _AllCaughtUp();
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     children: [
       Icon(AppIcons.done, size: 44, color: AppColors.primary),
       SizedBox(height: AppSizes.s),

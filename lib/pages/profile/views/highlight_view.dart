@@ -21,12 +21,12 @@ class HighlightCreateView extends StatelessWidget {
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(
-          title: const Text('Новое актуальное'),
+          title: const Text('New highlight'),
           actions: [
             TextButton(
               onPressed: vm.selected.isEmpty ? null : () => _name(context, vm),
               child: Text(
-                'Далее',
+                'Next',
                 style: AppTextStyles.link.copyWith(
                   fontSize: 16,
                   color: vm.selected.isEmpty
@@ -40,7 +40,8 @@ class HighlightCreateView extends StatelessWidget {
         body: StateView(
           viewModel: vm,
           isEmpty: vm.stories.isEmpty,
-          emptyText: 'В архиве нет историй.\nОпубликуйте историю, чтобы добавить её в актуальное.',
+          emptyText:
+              'No stories in archive.\nPost a story to add it to highlights.',
           onRetry: vm.load,
           child: GridView.builder(
             padding: const EdgeInsets.all(1),
@@ -116,12 +117,12 @@ class HighlightCreateView extends StatelessWidget {
   }
 
   Future<void> _name(BuildContext context, HighlightViewModel vm) async {
-    final controller = TextEditingController(text: 'Актуальное');
+    final controller = TextEditingController(text: 'Highlights');
     final title = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.background,
-        title: const Text('Название', textAlign: TextAlign.center),
+        title: const Text('Title', textAlign: TextAlign.center),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -131,11 +132,11 @@ class HighlightCreateView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: Text('Добавить', style: AppTextStyles.link),
+            child: Text('Add', style: AppTextStyles.link),
           ),
         ],
       ),
@@ -144,7 +145,7 @@ class HighlightCreateView extends StatelessWidget {
     if (title == null) return;
     await vm.save(title);
     if (context.mounted) {
-      showToast(context, 'Добавлено в актуальное');
+      showToast(context, 'Added to highlights');
       Navigator.pop(context, true);
     }
   }
@@ -208,7 +209,7 @@ class _HighlightPlayerViewState extends State<HighlightPlayerView>
       backgroundColor: AppColors.dark,
       body: SafeArea(
         child: _files.isEmpty
-            ? Center(child: Text('Пусто', style: AppTextStyles.onDark))
+            ? Center(child: Text('Empty', style: AppTextStyles.onDark))
             : GestureDetector(
                 onTapUp: (d) {
                   final w = MediaQuery.sizeOf(context).width;

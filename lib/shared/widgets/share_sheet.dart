@@ -13,6 +13,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 import 'package:team3/shared/token/token_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Ҳамон формати паём, ки чат мешиносад (MessageModel.encodeShare).
 String _encode({required bool reel, required int postId}) =>
@@ -169,7 +170,14 @@ class _ShareSheetState extends State<_ShareSheet> {
       if (!mounted) return;
       setState(() => _sent.remove(t.userId));
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Ба ${t.userName} фиристода нашуд')),
+        SnackBar(
+          content: Text(
+            tr(
+              "Couldn't send to ${t.userName}",
+              'Не удалось отправить ${t.userName}',
+            ),
+          ),
+        ),
       );
     }
   }
@@ -204,7 +212,9 @@ class _ShareSheetState extends State<_ShareSheet> {
         Padding(
           padding: const EdgeInsets.all(AppSizes.m),
           child: Text(
-            widget.reel ? 'Фиристодани reel' : 'Фиристодани пост',
+            widget.reel
+                ? tr('Share reel', 'Поделиться Reels')
+                : tr('Share post', 'Поделиться публикацией'),
             style: AppTextStyles.title,
           ),
         ),
@@ -213,7 +223,7 @@ class _ShareSheetState extends State<_ShareSheet> {
           child: TextField(
             onChanged: _search,
             decoration: InputDecoration(
-              hintText: 'Ҷустуҷӯ',
+              hintText: tr('Search', 'Поиск'),
               prefixIcon: const Icon(Icons.search),
               isDense: true,
               filled: true,
@@ -230,8 +240,11 @@ class _ShareSheetState extends State<_ShareSheet> {
           child: _loading
               ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
               : list.isEmpty
-              ? const Center(
-                  child: Text('Касе ёфт нашуд', style: AppTextStyles.secondary),
+              ? Center(
+                  child: Text(
+                    tr('No one found', 'Никого не найдено'),
+                    style: AppTextStyles.secondary,
+                  ),
                 )
               : ListView.builder(
                   itemCount: list.length,
@@ -246,7 +259,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                         child: state == true
                             ? OutlinedButton(
                                 onPressed: null,
-                                child: const Text('Фиристода'),
+                                child: Text(tr('Sent', 'Отправлено')),
                               )
                             : FilledButton(
                                 onPressed: state == false
@@ -260,7 +273,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                    : const Text('Фиристодан'),
+                                    : Text(tr('Send', 'Отправить')),
                               ),
                       ),
                     );

@@ -1,5 +1,6 @@
 import 'package:team3/pages/stories/models/story_model.dart';
 import 'package:team3/pages/stories/models/story_user_model.dart';
+import 'package:team3/pages/stories/services/story_seen_storage.dart';
 import 'package:team3/pages/stories/services/story_service.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
@@ -16,16 +17,23 @@ class StoriesBarViewModel extends BaseViewModel {
   List<StoryModel> myStories = [];
   bool isUploading = false;
 
-  /// Корбароне, ки дар ҳамин сессия дида шуданд — ҳалқаашон хокистарӣ мешавад.
-  final Set<String> _seen = {};
+  /// Story-ҳои дидашуда (аз хотираи дастгоҳ — баъд аз restart ҳам мемонанд).
+  final Set<int> _seenStories = {};
+
+  /// Корбароне, ки story-ҳояшон дар ҷавоб наомадаанд, вале кушода шуданд.
+  final Set<String> _seenUsers = {};
 
   String get myUserId => TokenStorage.userId;
   bool get hasMyStory => myStories.isNotEmpty;
   String get myAvatar => myStories.isEmpty ? '' : myStories.first.userAvatar;
 
-  bool isSeen(StoryUserModel user) => _seen.contains(user.userId);
+  /// Ҳамаи story-ҳои корбар дида шудаанд → ҳалқа хокистарӣ.
+  bool isSeen(StoryUserModel user) => user.stories.isEmpty
+      ? _seenUsers.contains(user.userId)
+      : user.stories.every((s) => _seenStories.contains(s.id));
 
   Future<void> load() => run(() async {
+    _seenStories.addAll(await StorySeenStorage.ids());
     final results = await Future.wait([
       _service.getStories(),
       _service.getMyStories().catchError((_) => <StoryModel>[]),
@@ -37,11 +45,12 @@ class StoriesBarViewModel extends BaseViewModel {
       ..sort((a, b) => (isSeen(a) ? 1 : 0).compareTo(isSeen(b) ? 1 : 0));
   });
 
-  void markSeen(String userId) {
-    if (_seen.add(userId)) {
-      users.sort((a, b) => (isSeen(a) ? 1 : 0).compareTo(isSeen(b) ? 1 : 0));
-      update();
-    }
+  /// Пас аз бастани story: дидашудаҳоро аз хотира мегирем ва тартиб медиҳем.
+  Future<void> markSeen(String userId) async {
+    _seenUsers.add(userId);
+    _seenStories.addAll(await StorySeenStorage.ids());
+    users.sort((a, b) => (isSeen(a) ? 1 : 0).compareTo(isSeen(b) ? 1 : 0));
+    update();
   }
 
   /// POST /Story/AddStories. `true` — бор шуд.

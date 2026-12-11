@@ -34,11 +34,14 @@ class _NetworkImageViewState extends State<NetworkImageView> {
   }
 
   void _tryNext() {
-    if (_attempt < _urls.length - 1) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _attempt++);
-      });
+    if (_attempt >= _urls.length - 1) {
+      // Ҳеҷ суроға кор накард — дар DEBUG CONSOLE нишон медиҳем.
+      debugPrint('IMAGE FAIL: ${widget.image} → ${_urls.join(' | ')}');
+      return;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _attempt++);
+    });
   }
 
   @override

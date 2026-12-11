@@ -1,211 +1,381 @@
+// Соҳиб: Sino.
+//
 // ===================== ХАРИТАИ ФАЙЛ =====================
-// Вазифа: КОРТИ ПОСТ / REEL дар чат (мисли Instagram).
-// Reel — корти сиёҳи амудӣ: ном дар боло, видео (бе овоз) дар мобайн, ▶, 🎬.
-// Пост — корт: сарлавҳа (аватар + ном), сурат, «ном матн» дар поён.
-// Пахш → SharedPostView (экрани пурра, мисли Instagram).
-// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// Вазифа: КОРТИ ПОСТ/REELS/ҲИКОЯ дар чат.
+// Боло: аватар + соҳиб. Мобайн: сурат ё видео. Агар нест шуда бошад → "дастрас нест".
+// Ҳикоя пас аз 24 соат → "Ҳикоя дастрас нест".
+// Пахш ба пост/reels → плеери калон (reels/reel_viewer_page.dart): ❤ 💬 ✈ 🔖.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
 // ==========================================================
+// Пост / reels / ҳикояе, ки ба чат фиристода шудааст (мисли Instagram):
+//  ┌ аватар  username ┐
+//  │  сурат ё видео ▶  │
+//  └───────────────────┘
+// Агар нест шуда бошад: "Паём дастрас нест" / "Ҳикоя дастрас нест".
 import 'package:flutter/material.dart';
-import 'package:team3/navigation/app_routes.dart';
-import 'package:team3/pages/chat/models/shared_post.dart';
-import 'package:team3/shared/api/api_config.dart';
-import 'package:team3/shared/design/app_colors.dart';
-import 'package:team3/shared/design/app_sizes.dart';
-import 'package:team3/shared/design/app_text_styles.dart';
-import 'package:team3/shared/widgets/avatar_view.dart';
-import 'package:team3/shared/widgets/media_view.dart';
-import 'package:team3/shared/widgets/video_view.dart';
 
-/// Сурат аст (на видео)? Сервер баъзан номро бе васеъшавӣ медиҳад.
-bool looksLikeImage(String f) => const [
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.gif',
-  '.webp',
-  '.bmp',
-].any(f.toLowerCase().split('?').first.endsWith);
+import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/pages/chat/services/chat_service.dart';
+import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/pages/chat/models/shared_content.dart';
+import 'package:team3/pages/chat/widgets/snack.dart';
+import 'package:team3/pages/chat/view_models/chat_controller.dart';
+import 'package:team3/pages/chat/views/reels/reel_viewer_page.dart';
+import 'package:team3/pages/chat/widgets/share_sheet.dart';
 
-/// ▶ КОРТИ ПОСТ / REEL.
+import 'package:video_player/video_player.dart';
+
+import 'package:team3/pages/chat/widgets/user_avatar.dart';
+
 class SharedPostCard extends StatefulWidget {
+  final SharedRef ref;
+  final DateTime sentAt;
+
+  /// Паёми чат, ки ин корт дар он аст (барои ҷавоб ва реаксия дар плеер).
+  final ChatMessage? message;
   const SharedPostCard({
     super.key,
-    required this.postId,
-    required this.reel,
-    required this.chatId,
-    required this.onLongPress,
+    required this.ref,
+    required this.sentAt,
+    this.message,
   });
-
-  final int postId;
-  final bool reel;
-
-  /// Барои майдони «Ҷавоб» дар саҳифаи пурра.
-  final int chatId;
-  final VoidCallback onLongPress;
 
   @override
   State<SharedPostCard> createState() => _SharedPostCardState();
 }
 
 class _SharedPostCardState extends State<SharedPostCard> {
-  late Future<SharedPost?> _future = SharedPost.load(widget.postId);
-
-  @override
-  void didUpdateWidget(SharedPostCard old) {
-    super.didUpdateWidget(old);
-    if (old.postId != widget.postId) {
-      _future = SharedPost.load(widget.postId);
-    }
-  }
-
-  void _open() => Navigator.pushNamed(
-    context,
-    AppRoutes.sharedPost,
-    arguments: (
-      postId: widget.postId,
-      reel: widget.reel,
-      chatId: widget.chatId,
-    ),
+  late final Future<SharedContent?> _future = ChatService().getShared(
+    widget.ref,
   );
+
+  // ▶ Ҳикоя 24 соат гузашт?
+  /// Ҳикоя 24 соат зинда аст.
+  bool get _storyExpired =>
+      widget.ref.type == SharedType.story &&
+      DateTime.now().difference(widget.sentAt) > const Duration(hours: 24);
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width * (widget.reel ? 0.5 : 0.7);
-    return GestureDetector(
-      onTap: _open,
-      onLongPress: widget.onLongPress,
-      child: Container(
-        width: width,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: widget.reel ? AppColors.dark : AppColors.bubbleOther,
-          borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
+    if (_storyExpired) return _unavailable();
+    return FutureBuilder<SharedContent?>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return Container(
+            width: 220,
+            height: 300,
+            decoration: BoxDecoration(
+              color: ChatColors.surface,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        }
+        final c = snap.data;
+        if (c == null) return _unavailable();
+        return _card(c);
+      },
+    );
+  }
+
+  // ▶ Корти "дастрас нест".
+  Widget _unavailable() {
+    final story = widget.ref.type == SharedType.story;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.ref.owner.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4, left: 4),
+            child: Text(
+              '${story ? 'Ҳикояи' : widget.ref.type.label.substring(2)} @${widget.ref.owner}',
+              style: const TextStyle(
+                color: ChatColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 300),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: ChatColors.tonalButton,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                story ? 'Ҳикоя дастрас нест' : 'Паём дастрас нест',
+                style: const TextStyle(
+                  color: ChatColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                story
+                    ? 'Мӯҳлати ҳикоя гузашт ё он нест карда шуд.'
+                    : 'Шояд соҳиби ин контент онро нест ё пинҳон карда бошад.',
+                style: const TextStyle(
+                  color: ChatColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
         ),
-        child: FutureBuilder<SharedPost?>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return AspectRatio(
-                aspectRatio: widget.reel ? 9 / 16 : 4 / 5,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: widget.reel ? AppColors.onDark : null,
+      ],
+    );
+  }
+
+  // ▶ Корти пурра (соҳиб + медиа + матн).
+  //   Пахш (пост/reels) → плеери калон мисли Instagram (лайк, шарҳ, ✈, 🔖).
+  // ▶ КОРТИ REELS/ПОСТ дар чат (мисли Instagram):
+  //  ┌──────────────────┐
+  //  │ (аватар) username │  ← болои видео
+  //  │        ▶          │      (✈)  ← мубодила ба чатҳои дигар
+  //  │                   │      (✂)  ← «Сохтан»: ба ҳикояи худ
+  //  │ ▣                 │  ← нишони reels (поён-чап)
+  //  └──────────────────┘
+  //  Пахш ба корт → плеери калон (reel_viewer_page.dart).
+  Widget _card(SharedContent c) {
+    final canOpen = widget.ref.type != SharedType.story;
+    final mine =
+        widget.message != null &&
+        widget.message!.userId == ChatController.instance.myId;
+    final card = MouseRegion(
+      cursor: canOpen ? SystemMouseCursors.click : MouseCursor.defer,
+      child: GestureDetector(
+        onTap: canOpen
+            ? () => openReelViewer(
+                context,
+                widget.ref.id,
+                message: widget.message,
+              )
+            : null,
+        child: _cardBody(c),
+      ),
+    );
+    if (!canOpen) return card;
+    final side = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _sideButton(
+          icon: Icons.send_outlined,
+          tooltip: 'Фиристодан',
+          onTap: () => showShareSheet(context, widget.ref),
+        ),
+        const SizedBox(height: 10),
+        _sideButton(
+          icon: Icons.content_cut_rounded,
+          tooltip: 'Сохтан (ба ҳикояи худ)',
+          onTap: () => _toStory(c),
+        ),
+      ],
+    );
+    // Тугмаҳо дар тарафи холӣ: паёми ман — чап, паёми ӯ — рост.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: mine
+          // Flexible — дар экрани танг корт хурд мешавад (бе overflow).
+          ? [side, const SizedBox(width: 8), Flexible(child: card)]
+          : [Flexible(child: card), const SizedBox(width: 8), side],
+    );
+  }
+
+  Widget _sideButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) => Material(
+    color: ChatColors.tonalButton,
+    shape: const CircleBorder(),
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Tooltip(
+        message: tooltip,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icon, color: ChatColors.textPrimary, size: 20),
+        ),
+      ),
+    ),
+  );
+
+  // ▶ «Сохтан»: reels/пост ба ҳикояи худ (/Story/AddStories?PostId=…).
+  Future<void> _toStory(SharedContent c) async {
+    final res = await ChatService().repostToStory(widget.ref.id, c.file);
+    if (!mounted) return;
+    showSnack(
+      context,
+      res.isSuccess ? 'Ба ҳикояи шумо гузошта шуд' : res.errorMessage,
+      error: !res.isSuccess,
+    );
+  }
+
+  // ▶ Худи корт: медиа дар тамоми корт, соҳиб дар боло, ▶ дар мобайн.
+  Widget _cardBody(SharedContent c) {
+    const w = 220.0;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        width: w,
+        height: 360,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Container(color: ChatColors.black),
+            if (c.isVideo)
+              _ReelThumb(fileName: c.file)
+            else
+              Image.network(
+                ApiEndpoints.file(c.file),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Center(
+                  child: Icon(Icons.broken_image, color: ChatColors.hint),
+                ),
+              ),
+            // Сояи боло, то ном хонда шавад.
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 70,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ChatColors.splashBackground,
+                      ChatColors.transparent,
+                    ],
                   ),
                 ),
-              );
-            }
-            final p = snap.data;
-            if (p == null) {
-              return Padding(
-                padding: const EdgeInsets.all(AppSizes.l),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.broken_image_outlined,
-                      color: widget.reel ? AppColors.onDark : null,
-                    ),
-                    const SizedBox(width: AppSizes.s),
-                    Expanded(
-                      child: Text(
-                        'Пост дастрас нест',
-                        style: widget.reel
-                            ? AppTextStyles.onDark
-                            : AppTextStyles.secondary,
+              ),
+            ),
+            // Соҳиб: аватар + username.
+            Positioned(
+              left: 10,
+              right: 10,
+              top: 10,
+              child: Row(
+                children: [
+                  UserAvatar(image: c.ownerImage, size: 28),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      c.ownerName,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: ChatColors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        shadows: [Shadow(blurRadius: 4)],
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            // ▶ дар мобайн (танҳо видео).
+            if (c.isVideo)
+              const Center(
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  size: 64,
+                  color: ChatColors.white,
+                  shadows: [Shadow(blurRadius: 8)],
                 ),
-              );
-            }
-            return widget.reel ? _reel(p) : _post(p);
-          },
+              ),
+            // Нишони reels / пост дар поён-чап.
+            Positioned(
+              left: 10,
+              bottom: 10,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: ChatColors.white,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  c.isVideo ? Icons.play_arrow_rounded : Icons.photo_outlined,
+                  size: 18,
+                  color: ChatColors.splashBackground,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _header(SharedPost p, {required bool onDark}) => Row(
-    children: [
-      AvatarView(image: p.userImage, size: 28),
-      const SizedBox(width: AppSizes.s),
-      Expanded(
-        child: Text(
-          p.userName,
-          overflow: TextOverflow.ellipsis,
-          style: onDark
-              ? AppTextStyles.onDark.copyWith(fontWeight: FontWeight.w600)
-              : AppTextStyles.username,
-        ),
-      ),
-    ],
-  );
+class _ReelThumb extends StatefulWidget {
+  final String fileName;
+  const _ReelThumb({required this.fileName});
 
-  // ▶ REEL: заминаи сиёҳ, ном дар боло, видео дар мобайн (бе буридан), ▶, 🎬.
-  Widget _reel(SharedPost p) => AspectRatio(
-    aspectRatio: 9 / 16,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        if (ApiConfig.isVideo(p.firstFile) || !looksLikeImage(p.firstFile))
-          VideoView(
-            key: ValueKey(p.firstFile),
-            file: p.firstFile,
-            fit: BoxFit.contain,
-            muted: true,
-            interactive: false,
-          )
-        else
-          MediaView(file: p.firstFile, fit: BoxFit.contain),
-        Positioned(
-          left: AppSizes.s,
-          right: AppSizes.s,
-          top: AppSizes.s,
-          child: _header(p, onDark: true),
-        ),
-        Center(
-          child: Icon(
-            Icons.play_arrow_rounded,
-            size: 56,
-            color: AppColors.onDark.withValues(alpha: 0.70),
-          ),
-        ),
-        const Positioned(
-          left: AppSizes.s,
-          bottom: AppSizes.s,
-          child: Icon(Icons.smart_display_outlined, color: AppColors.onDark),
-        ),
-      ],
-    ),
-  );
+  @override
+  State<_ReelThumb> createState() => _ReelThumbState();
+}
 
-  // ▶ ПОСТ: сарлавҳа, сурат, «ном матн».
-  Widget _post(SharedPost p) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(AppSizes.m),
-        child: _header(p, onDark: false),
-      ),
-      AspectRatio(
-        aspectRatio: 4 / 5,
-        child: MediaView(file: p.firstFile, interactive: false),
-      ),
-      if (p.content.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.all(AppSizes.m),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${p.userName} ', style: AppTextStyles.username),
-                TextSpan(text: p.content, style: AppTextStyles.body),
-              ],
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-    ],
+class _ReelThumbState extends State<_ReelThumb> {
+  late final VideoPlayerController _v = VideoPlayerController.networkUrl(
+    Uri.parse(ApiEndpoints.file(widget.fileName)),
   );
+  bool _ready = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _v.setVolume(0);
+    _v
+        .initialize()
+        .then((_) {
+          if (mounted) setState(() => _ready = true);
+        })
+        .catchError((_) {
+          if (mounted) setState(() => _failed = true);
+        });
+  }
+
+  @override
+  void dispose() {
+    _v.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) {
+      return const Center(
+        child: Icon(Icons.videocam_off_outlined, color: ChatColors.hint),
+      );
+    }
+    if (!_ready) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    return FittedBox(
+      fit: BoxFit.contain,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: _v.value.size.width,
+        height: _v.value.size.height,
+        child: VideoPlayer(_v),
+      ),
+    );
+  }
 }

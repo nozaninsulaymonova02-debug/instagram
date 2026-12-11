@@ -6,6 +6,7 @@ import 'package:team3/pages/stories/widgets/story_circle.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Сатри уфуқии stories дар болои Home: аввал «Your story», баъд дигарон.
 class StoriesBarView extends StatelessWidget {
@@ -35,7 +36,7 @@ class StoriesBarView extends StatelessWidget {
             if (i == 0) {
               return StoryCircle(
                 image: vm.myAvatar,
-                label: 'Your story',
+                label: tr('Your story', 'Ваша история'),
                 labelIsSecondary: true,
                 hasStory: vm.hasMyStory,
                 showAdd: true,

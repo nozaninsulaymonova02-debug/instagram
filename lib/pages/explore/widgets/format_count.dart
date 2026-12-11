@@ -1,18 +1,5 @@
-/// Рақамҳо мисли Instagram: 864 · 7 578 · 434 тыс. · 21,1 млн.
-String formatCount(int n) {
-  if (n < 10000) return _grouped(n);
-  if (n < 1000000) return '${n ~/ 1000} тыс.';
-  final m = n / 1000000;
-  final text = m >= 100 ? m.toStringAsFixed(0) : m.toStringAsFixed(1);
-  return '${text.replaceAll('.0', '').replaceAll('.', ',')} млн';
-}
+import 'package:team3/shared/helpers/count_format.dart' as shared;
 
-String _grouped(int n) {
-  final s = n.toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write(' ');
-    buf.write(s[i]);
-  }
-  return buf.toString();
-}
+/// Рақамҳо мисли Instagram-и англисӣ: 864 · 7,578 · 434K · 21.1M.
+/// (Ҳамон қоидаи `shared/helpers/count_format.dart`, то дар ҳама ҷо якхела бошад.)
+String formatCount(int n) => shared.formatCount(n, compact: true);

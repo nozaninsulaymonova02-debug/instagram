@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:team3/pages/chat/views/chats_view.dart';
+import 'package:team3/pages/chat/views/chat_page.dart';
 import 'package:team3/pages/explore/views/explore_view.dart';
 import 'package:team3/pages/home_page/views/home_view.dart';
 import 'package:team3/pages/profile/views/profile_view.dart';
 import 'package:team3/pages/reels/views/reels_view.dart';
 import 'package:team3/pages/stories/views/stories_bar_view.dart';
+import 'package:team3/shared/api/api_client.dart';
+import 'package:team3/shared/helpers/json_reader.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
-/// Менюи поён мисли Instagram-и ҳозира: Home · Reels · Messages · Search · Profile.
+/// Менюи поёни ҳамвор мисли Instagram-и ҳозира: Home · Reels · Messages · Search · Profile.
 /// «➕» (пости нав) дар AppBar-и Home аст.
 /// Сатри stories ба Home ҳамчун `header` дода мешавад — Home stories-ро import намекунад.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, this.tabs});
+  const MainShell({super.key, this.tabs, this.initialTab = 0});
+
+  /// Таби аввал (барои тестҳо).
+  final int initialTab;
 
   /// Барои тестҳо/скриншотҳо: 5 таб (Home, Reels, Messages, Search, Profile).
   final List<Widget>? tabs;
@@ -24,67 +29,74 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
+
+  /// Расми профили ман — барои доираи таби Profile.
+  String? _myImage;
 
   static const List<Widget> _tabs = [
     HomeView(header: StoriesBarView()),
     ReelsView(),
-    ChatsView(),
+    ChatPage(),
     ExploreView(),
     ProfileView(),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.tabs == null) _loadMyImage();
+  }
+
+  Future<void> _loadMyImage() async {
+    try {
+      final data = await ApiClient.instance.get('/UserProfile/get-my-profile');
+      final image = JsonReader.string(JsonReader.map(data), const [
+        'image',
+        'avatar',
+        'userPhoto',
+      ]);
+      if (mounted && image != _myImage) setState(() => _myImage = image);
+    } catch (_) {
+      // Расм набошад — доираи холӣ мемонад.
+    }
+  }
+
+  void _select(int i) {
+    setState(() => _tab = i);
+    // Баъд аз иваз кардани расм дар Profile — доира нав мешавад.
+    if (i == 4 && widget.tabs == null) _loadMyImage();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tabs = widget.tabs ?? _tabs;
     return Scaffold(
-      // Саҳифа то поёни экран меравад, меню болои он «шино мекунад».
-      extendBody: true,
       body: IndexedStack(index: _tab, children: tabs),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: AppSizes.m),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            // Дар экрани васеъ (компютер) меню дар марказ мемонад.
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Container(
-              height: 64,
-              margin: const EdgeInsets.symmetric(horizontal: AppSizes.l),
-              padding: const EdgeInsets.all(AppSizes.s - 2),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.overlay, blurRadius: 16),
-                ],
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    Expanded(child: _tabButton(i, selected: i == _tab)),
-                ],
-              ),
+      // Менюи ҳамвор мисли Instagram — саҳифаро намепӯшонад.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _select(i),
+                      child: Center(child: _button(i, selected: i == _tab)),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// Таби интихобшуда заминаи равшантар (ҳаб) мегирад.
-  Widget _tabButton(int i, {required bool selected}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _tab = i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.inputFill : AppColors.transparent,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: Center(child: _button(i, selected: selected)),
       ),
     );
   }
@@ -101,7 +113,7 @@ class _MainShellState extends State<MainShell> {
             width: 1.5,
           ),
         ),
-        child: const AvatarView(image: null, size: 32),
+        child: AvatarView(image: _myImage, size: 28),
       );
     }
     final icon = switch (i) {
@@ -110,6 +122,6 @@ class _MainShellState extends State<MainShell> {
       2 => selected ? AppIcons.messagesActive : AppIcons.messages,
       _ => selected ? AppIcons.searchActive : AppIcons.search,
     };
-    return Icon(icon, size: AppSizes.icon + 5, color: AppColors.textPrimary);
+    return Icon(icon, size: AppSizes.icon + 3, color: AppColors.textPrimary);
   }
 }

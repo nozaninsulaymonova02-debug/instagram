@@ -59,7 +59,7 @@ class SearchUserTile extends StatelessWidget {
             ),
             if (onRemove != null)
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 20,
                   color: AppColors.textSecondary,

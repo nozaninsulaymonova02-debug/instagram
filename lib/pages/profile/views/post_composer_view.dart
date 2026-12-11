@@ -55,14 +55,14 @@ class _PostComposerViewState extends State<PostComposerView> {
     if (ok) {
       Navigator.pop(context, true);
     } else {
-      showToast(context, vm.error ?? 'Ошибка');
+      showToast(context, vm.error ?? 'Error');
     }
   }
 
   Future<void> _saveDraft(NewPostViewModel vm) async {
     await vm.saveDraft(_caption.text);
     if (!mounted) return;
-    showToast(context, 'Черновик сохранен');
+    showToast(context, 'Draft saved');
     Navigator.pop(context);
   }
 
@@ -73,9 +73,7 @@ class _PostComposerViewState extends State<PostComposerView> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.mode == CreateMode.reel
-        ? 'Новое видео Reels'
-        : 'Новая публикация';
+    final title = widget.mode == CreateMode.reel ? 'New reel' : 'New post';
     return ViewModelBuilder<NewPostViewModel>(
       create: () => NewPostViewModel(mode: widget.mode, media: widget.media),
       builder: (context, vm) => Scaffold(
@@ -99,8 +97,8 @@ class _PostComposerViewState extends State<PostComposerView> {
                 style: AppTextStyles.body.copyWith(fontSize: 16),
                 decoration: InputDecoration(
                   hintText: widget.mode == CreateMode.reel
-                      ? 'Добавьте подпись и хэштеги...'
-                      : 'Добавить подпись...',
+                      ? 'Add a caption and hashtags...'
+                      : 'Add a caption...',
                   hintStyle: AppTextStyles.secondary.copyWith(fontSize: 16),
                   filled: false,
                   counterText: '',
@@ -122,12 +120,12 @@ class _PostComposerViewState extends State<PostComposerView> {
                 children: [
                   _Chip(
                     icon: Icons.tag,
-                    label: 'Хэштеги',
+                    label: 'Hashtags',
                     onTap: () => _insert('#'),
                   ),
                   _Chip(
                     icon: Icons.alternate_email,
-                    label: 'Упомянуть',
+                    label: 'Mention',
                     onTap: () => _insert('@'),
                   ),
                 ],
@@ -135,13 +133,13 @@ class _PostComposerViewState extends State<PostComposerView> {
             ),
             _Tile(
               icon: Icons.assignment_ind_outlined,
-              title: 'Отметить людей',
+              title: 'Tag people',
               value: vm.tagged.isEmpty ? null : '${vm.tagged.length}',
               onTap: () => _openTagPeople(context, vm),
             ),
             _Tile(
               icon: Icons.location_on_outlined,
-              title: vm.location?.label ?? 'Добавить место',
+              title: vm.location?.label ?? 'Add location',
               onTap: () => _openLocations(context, vm),
               trailing: vm.location == null
                   ? null
@@ -158,18 +156,15 @@ class _PostComposerViewState extends State<PostComposerView> {
                 AppSizes.l,
               ),
               child: Text(
-                'Люди, с которыми вы поделитесь этим контентом, смогут видеть отмеченное местоположение.',
+                'People you share this content with can see the location you tag.',
                 style: AppTextStyles.secondary.copyWith(fontSize: 13),
               ),
             ),
-            const SizedBox(
-              height: 8,
-              child: ColoredBox(color: AppColors.inputFill),
-            ),
+            SizedBox(height: 8, child: ColoredBox(color: AppColors.inputFill)),
             const _Tile(
               icon: Icons.visibility_outlined,
-              title: 'Аудитория',
-              value: 'Все',
+              title: 'Audience',
+              value: 'Everyone',
             ),
             if (vm.canAlsoStory) ...[
               Padding(
@@ -180,13 +175,13 @@ class _PostComposerViewState extends State<PostComposerView> {
                   AppSizes.xs,
                 ),
                 child: Text(
-                  'Поделиться также в...',
+                  'Also share to...',
                   style: AppTextStyles.title.copyWith(fontSize: 16),
                 ),
               ),
               _Tile(
                 icon: Icons.data_usage,
-                title: 'Ваша история',
+                title: 'Your story',
                 onTap: () => vm.setAlsoStory(!vm.alsoStory),
                 trailing: Switch(
                   value: vm.alsoStory,
@@ -203,7 +198,7 @@ class _PostComposerViewState extends State<PostComposerView> {
         ),
         bottomNavigationBar: SafeArea(
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(color: AppColors.divider, width: 0.5),
               ),
@@ -212,7 +207,7 @@ class _PostComposerViewState extends State<PostComposerView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (vm.isLoading)
-                  const LinearProgressIndicator(
+                  LinearProgressIndicator(
                     minHeight: 2,
                     color: AppColors.primary,
                     backgroundColor: AppColors.inputFill,
@@ -223,7 +218,7 @@ class _PostComposerViewState extends State<PostComposerView> {
                     children: [
                       Expanded(
                         child: ProfileButton(
-                          label: 'Сохранить черновик',
+                          label: 'Save draft',
                           height: 48,
                           onTap: vm.isLoading ? null : () => _saveDraft(vm),
                         ),
@@ -231,7 +226,7 @@ class _PostComposerViewState extends State<PostComposerView> {
                       const SizedBox(width: AppSizes.m),
                       Expanded(
                         child: ProfileButton(
-                          label: vm.isLoading ? 'Публикация…' : 'Поделиться',
+                          label: vm.isLoading ? 'Sharing…' : 'Share',
                           primary: true,
                           height: 48,
                           loading: vm.isLoading,
@@ -265,14 +260,14 @@ class _PostComposerViewState extends State<PostComposerView> {
           builder: (context, _) => Column(
             children: [
               const SizedBox(height: AppSizes.l),
-              Text('Отметить людей', style: AppTextStyles.title),
+              Text('Tag people', style: AppTextStyles.title),
               const SizedBox(height: AppSizes.s),
               if (vm.peopleLoading) const LinearProgressIndicator(),
               if (!vm.peopleLoading && vm.people.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AppSizes.xl),
                   child: Text(
-                    'Подпишитесь на людей, чтобы отмечать их.',
+                    'Follow people to tag them.',
                     style: AppTextStyles.secondary,
                   ),
                 ),
@@ -300,7 +295,7 @@ class _PostComposerViewState extends State<PostComposerView> {
                 child: Padding(
                   padding: const EdgeInsets.all(AppSizes.l),
                   child: ProfileButton(
-                    label: 'Готово',
+                    label: 'Done',
                     primary: true,
                     height: 44,
                     onTap: () => Navigator.pop(context),
@@ -362,7 +357,7 @@ class _PreviewCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSizes.l),
                   ),
                   child: Text(
-                    'Предпросмотр',
+                    'Preview',
                     style: AppTextStyles.onDark.copyWith(fontSize: 13),
                   ),
                 ),
@@ -477,7 +472,7 @@ class _Tile extends StatelessWidget {
           if (value != null) Text(value!, style: AppTextStyles.secondary),
           ?trailing,
           if (trailing == null && onTap != null)
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
         ],
       ),
     ),
@@ -517,7 +512,7 @@ class _LocationSheetState extends State<_LocationSheet> {
             return Column(
               children: [
                 const SizedBox(height: AppSizes.l),
-                Text('Добавить место', style: AppTextStyles.title),
+                Text('Add location', style: AppTextStyles.title),
                 Padding(
                   padding: const EdgeInsets.all(AppSizes.l),
                   child: TextField(
@@ -525,7 +520,7 @@ class _LocationSheetState extends State<_LocationSheet> {
                     autofocus: true,
                     onChanged: vm.searchLocations,
                     decoration: InputDecoration(
-                      hintText: 'Поиск',
+                      hintText: 'Search',
                       prefixIcon: const Icon(Icons.search),
                       isDense: true,
                       fillColor: AppColors.inputFill,
@@ -547,14 +542,14 @@ class _LocationSheetState extends State<_LocationSheet> {
                       if (q.isNotEmpty)
                         ListTile(
                           leading: const Icon(Icons.add_location_alt_outlined),
-                          title: Text('Добавить «$q»'),
+                          title: Text('Add «$q»'),
                           onTap: () async {
                             final ok = await vm.addLocation(q);
                             if (!context.mounted) return;
                             if (ok) {
                               Navigator.pop(context);
                             } else {
-                              showToast(context, vm.error ?? 'Ошибка');
+                              showToast(context, vm.error ?? 'Error');
                             }
                           },
                         ),

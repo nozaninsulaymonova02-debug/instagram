@@ -15,6 +15,7 @@ import 'package:team3/shared/helpers/time_ago.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Пост + шарҳҳо. Аргумент: `postId` (int).
 /// Агар пост нест шавад, бо `pop(true)` мепӯшад — Home лентаро нав мекунад.
@@ -31,7 +32,7 @@ class PostDetailsView extends StatelessWidget {
       builder: (context, vm) {
         final post = vm.post;
         return Scaffold(
-          appBar: AppBar(title: const Text('Post')),
+          appBar: AppBar(title: Text(tr('Post', 'Публикация'))),
           body: StateView(
             viewModel: vm,
             isEmpty: post == null,
@@ -69,17 +70,23 @@ class PostDetailsView extends StatelessWidget {
                               _Info(vm: vm),
                               const Divider(height: AppSizes.xl),
                               if (vm.comments.isEmpty)
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.all(AppSizes.xl),
                                   child: Column(
                                     children: [
                                       Text(
-                                        'No comments yet',
+                                        tr(
+                                          'No comments yet',
+                                          'Комментариев пока нет',
+                                        ),
                                         style: AppTextStyles.title,
                                       ),
                                       SizedBox(height: AppSizes.xs),
                                       Text(
-                                        'Start the conversation.',
+                                        tr(
+                                          'Start the conversation.',
+                                          'Начните переписку.',
+                                        ),
                                         style: AppTextStyles.secondary,
                                       ),
                                     ],
@@ -129,7 +136,7 @@ class PostDetailsView extends StatelessWidget {
         child: ListTile(
           leading: const Icon(AppIcons.delete, color: AppColors.error),
           title: Text(
-            'Delete',
+            tr('Delete', 'Удалить'),
             style: AppTextStyles.body.copyWith(color: AppColors.error),
           ),
           onTap: () => Navigator.pop(sheet, true),
@@ -140,7 +147,7 @@ class PostDetailsView extends StatelessWidget {
 
     final sure = await _confirm(
       context,
-      'Delete post?',
+      tr('Delete post?', 'Удалить публикацию?'),
       'Ин пост бар намегардад.',
     );
     if (!sure || !context.mounted) return;
@@ -157,7 +164,11 @@ class PostDetailsView extends StatelessWidget {
     PostDetailsViewModel vm,
     CommentModel c,
   ) async {
-    if (await _confirm(context, 'Delete comment?', c.text)) {
+    if (await _confirm(
+      context,
+      tr('Delete comment?', 'Удалить комментарий?'),
+      c.text,
+    )) {
       await vm.deleteComment(c);
     }
   }
@@ -171,12 +182,12 @@ class PostDetailsView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: Text('Cancel', style: AppTextStyles.body),
+            child: Text(tr('Cancel', 'Отмена'), style: AppTextStyles.body),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(
-              'Delete',
+              tr('Delete', 'Удалить'),
               style: AppTextStyles.link.copyWith(color: AppColors.error),
             ),
           ),

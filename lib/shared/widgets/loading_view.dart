@@ -5,7 +5,7 @@ class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
     child: CircularProgressIndicator(
       strokeWidth: 2,
       color: AppColors.textSecondary,

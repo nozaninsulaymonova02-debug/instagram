@@ -97,7 +97,7 @@ class ContentGridView extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 if (source == ContentSource.saved)
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         AppSizes.l,

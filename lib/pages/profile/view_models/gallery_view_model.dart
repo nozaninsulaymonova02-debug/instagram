@@ -25,9 +25,9 @@ class GalleryViewModel extends BaseViewModel {
   bool get canMultiSelect => mode == CreateMode.post;
 
   String get title => switch (mode) {
-    CreateMode.reel => 'Новое видео Reels',
-    CreateMode.post => 'Новая публикация',
-    CreateMode.story => 'Добавить в историю',
+    CreateMode.reel => 'New reel',
+    CreateMode.post => 'New post',
+    CreateMode.story => 'Add to story',
   };
 
   Future<void> load() async {

@@ -32,7 +32,7 @@ class HighlightViewModel extends BaseViewModel {
       ...list,
       HighlightModel(
         id: DateTime.now().millisecondsSinceEpoch,
-        title: title.trim().isEmpty ? 'Актуальное' : title.trim(),
+        title: title.trim().isEmpty ? 'Highlights' : title.trim(),
         files: [for (final s in selected) s.file],
       ),
     ]);

@@ -92,7 +92,7 @@ class _Broken extends StatelessWidget {
   const _Broken();
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(
+  Widget build(BuildContext context) => ColoredBox(
     color: AppColors.inputFill,
     child: Center(
       child: Icon(Icons.broken_image_outlined, color: AppColors.textSecondary),

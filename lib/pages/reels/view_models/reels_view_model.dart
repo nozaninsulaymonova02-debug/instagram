@@ -1,11 +1,15 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
+import 'package:team3/pages/reels/services/comment_like_storage.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
 
 class ReelsViewModel extends BaseViewModel {
-  ReelsViewModel({ReelsService? service})
+  ReelsViewModel({ReelsService? service, this.initialPostId})
     : _service = service ?? ReelsService();
+
+  /// Аз Home омада бошем — аз ҳамин видео сар мекунем.
+  final int? initialPostId;
 
   final ReelsService _service;
 
@@ -46,21 +50,60 @@ class ReelsViewModel extends BaseViewModel {
     final results = await Future.wait<Object>([
       _service.getReels(page: _page, pageSize: pageSize),
       RepostStorage.ids(),
+      _likes.likedIds(),
     ]);
     final items = results[0] as List<ReelModel>;
     _reposted = results[1] as Set<int>;
+    _likedComments = results[2] as Set<int>;
     reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
-    _markViewed(0);
+    await _jumpToInitial();
+    _markViewed(current);
   });
+
+  /// Видеои Home-ро меёбем; дар рӯйхат набошад — аз сервер гирифта, аввал мегузорем.
+  Future<void> _jumpToInitial() async {
+    final id = initialPostId;
+    if (id == null) return;
+    final index = reels.indexWhere((r) => r.id == id);
+    if (index >= 0) {
+      current = index;
+      return;
+    }
+    try {
+      final post = await _service.getPost(id);
+      if (post.video.isNotEmpty) reels = [post, ...reels];
+    } catch (_) {
+      // Наёфт — аз аввали Reels.
+    }
+    current = 0;
+  }
 
   /// id-и reel-ҳое, ки ман repost кардаам.
   Set<int> _reposted = {};
 
   List<ReelModel> _withReposts(Iterable<ReelModel> items) => [
-    for (final r in items) r..isReposted = _reposted.contains(r.id),
+    for (final r in items)
+      r
+        ..isReposted = _reposted.contains(r.id)
+        ..comments.forEach((c) => c.isLiked = _likedComments.contains(c.id)),
   ];
+
+  final CommentLikeStorage _likes = CommentLikeStorage();
+
+  /// id-и шарҳҳое, ки ман like кардаам.
+  Set<int> _likedComments = {};
+
+  /// ❤ дар шарҳ — пахши дубора бекор мекунад.
+  Future<void> toggleCommentLike(ReelCommentModel comment) async {
+    comment.isLiked = !comment.isLiked;
+    update();
+    // Шарҳи навам ҳанӯз id надорад (0) — танҳо дар экран.
+    if (comment.id != 0) {
+      await _likes.setLiked(comment.id, comment.isLiked);
+    }
+  }
 
   /// 🔁 — ҳар reel танҳо як бор; пахши дубора repost-ро бекор мекунад.
   /// Дар таби 🔁-и профил нишон дода мешавад.
@@ -83,7 +126,10 @@ class ReelsViewModel extends BaseViewModel {
     _loadingMore = true;
     try {
       final items = await _service.getReels(page: _page, pageSize: pageSize);
-      reels = [...reels, ..._withReposts(items.where((r) => r.video.isNotEmpty))];
+      reels = [
+        ...reels,
+        ..._withReposts(items.where((r) => r.video.isNotEmpty)),
+      ];
       hasMore = items.length == pageSize;
       _page++;
       update();
@@ -142,8 +188,9 @@ class ReelsViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> toggleFollow(ReelModel reel) async {
-    if (reel.userId.isEmpty) return;
+  /// Хато бошад — матни хаторо бармегардонад (барои SnackBar), вагарна null.
+  Future<String?> toggleFollow(ReelModel reel) async {
+    if (reel.userId.isEmpty) return 'Follow: userId is empty';
     final was = reel.isFollowing;
     _setFollowing(reel.userId, !was);
     try {
@@ -152,9 +199,11 @@ class ReelsViewModel extends BaseViewModel {
       } else {
         await _service.follow(reel.userId);
       }
-    } catch (_) {
+    } catch (e) {
       _setFollowing(reel.userId, was);
+      return 'Follow: $e';
     }
+    return null;
   }
 
   /// Ҳамаи reel-ҳои ҳамин муаллиф якбора иваз мешаванд.
@@ -176,7 +225,7 @@ class ReelsViewModel extends BaseViewModel {
       0,
       ReelCommentModel(
         id: 0,
-        userName: 'Вы',
+        userName: 'You',
         userImage: '',
         text: value,
         date: DateTime.now(),

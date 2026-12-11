@@ -109,28 +109,28 @@ class LinksPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Ссылки',
+    title: 'Links',
     builder: (context) => ListView(
       children: [
         _Tile(
           icon: Icons.add_link,
-          title: 'Добавить внешнюю ссылку',
+          title: 'Add external link',
           onTap: () => _openField(
             context,
-            title: 'Добавить ссылку',
+            title: 'Add link',
             hint: 'URL',
             save: (v) => vm.addLink(_normalizeUrl(v)),
           ),
         ),
         const Divider(),
         if (vm.extras.links.isEmpty)
-          const _Hint('Добавленные ссылки появятся в вашем профиле.'),
+          const _Hint('Links you add will appear on your profile.'),
         for (final link in vm.extras.links)
           _Tile(
             icon: Icons.link,
             title: link,
             trailing: IconButton(
-              icon: const Icon(Icons.close, color: AppColors.textSecondary),
+              icon: Icon(Icons.close, color: AppColors.textSecondary),
               onPressed: () => vm.removeLink(link),
             ),
           ),
@@ -149,20 +149,20 @@ class BannersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Баннеры',
+    title: 'Banners',
     builder: (context) {
       final e = vm.extras;
       return ListView(
         children: [
           const _Hint(
-            'Баннеры показываются под биографией. Добавьте контакты, ссылки и не только.',
+            'Banners appear under your bio. Add contacts, links and more.',
           ),
           _Tile(
             icon: Icons.contact_phone_outlined,
-            title: 'Контактная информация',
+            title: 'Contact info',
             subtitle: e.hasContact
                 ? [e.phone, e.email].where((s) => s.isNotEmpty).join(' · ')
-                : 'Добавить',
+                : 'Add',
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
@@ -171,8 +171,8 @@ class BannersPage extends StatelessWidget {
           ),
           _Tile(
             icon: Icons.link,
-            title: 'Ссылки',
-            subtitle: e.links.isEmpty ? 'Добавить' : '${e.links.length}',
+            title: 'Links',
+            subtitle: e.links.isEmpty ? 'Add' : '${e.links.length}',
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
@@ -195,15 +195,15 @@ class ContactPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Способы связи',
+    title: 'Contact options',
     builder: (context) {
       final e = vm.extras;
       return ListView(
         children: [
           _Tile(
             icon: Icons.phone_outlined,
-            title: 'Телефон',
-            subtitle: e.phone.isEmpty ? 'Добавить номер телефона' : e.phone,
+            title: 'Phone',
+            subtitle: e.phone.isEmpty ? 'Add phone number' : e.phone,
             trailing: e.phone.isEmpty
                 ? const Icon(Icons.chevron_right)
                 : IconButton(
@@ -212,7 +212,7 @@ class ContactPage extends StatelessWidget {
                   ),
             onTap: () => _openField(
               context,
-              title: 'Телефон',
+              title: 'Phone',
               initial: e.phone,
               hint: '+992 ...',
               save: (v) => vm.saveExtras(vm.extras.copyWith(phone: v.trim())),
@@ -220,8 +220,8 @@ class ContactPage extends StatelessWidget {
           ),
           _Tile(
             icon: Icons.mail_outline,
-            title: 'Эл. адрес',
-            subtitle: e.email.isEmpty ? 'Добавить эл. адрес' : e.email,
+            title: 'Email',
+            subtitle: e.email.isEmpty ? 'Add email' : e.email,
             trailing: e.email.isEmpty
                 ? const Icon(Icons.chevron_right)
                 : IconButton(
@@ -230,14 +230,14 @@ class ContactPage extends StatelessWidget {
                   ),
             onTap: () => _openField(
               context,
-              title: 'Эл. адрес',
+              title: 'Email',
               initial: e.email,
               hint: 'name@example.com',
               save: (v) => vm.saveExtras(vm.extras.copyWith(email: v.trim())),
             ),
           ),
           const _Hint(
-            'Люди смогут связаться с вами через кнопку «Контактная информация» в профиле.',
+            'People can contact you with the «Contact» button on your profile.',
           ),
         ],
       );
@@ -253,27 +253,27 @@ class CategoryPage extends StatelessWidget {
   final EditProfileViewModel vm;
 
   static const categories = [
-    'Геймер',
-    'Блогер',
-    'Музыкант/группа',
-    'Фотограф',
-    'Художник',
-    'Спортсмен',
-    'Предприниматель',
-    'Цифровой автор',
-    'Личный блог',
+    'Gamer',
+    'Blogger',
+    'Musician/band',
+    'Photographer',
+    'Artist',
+    'Athlete',
+    'Entrepreneur',
+    'Digital creator',
+    'Personal blog',
   ];
 
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Категория',
+    title: 'Category',
     builder: (context) => ListView(
       children: [
         for (final c in ['', ...categories])
           ListTile(
             title: Text(
-              c.isEmpty ? 'Без категории' : c,
+              c.isEmpty ? 'No category' : c,
               style: AppTextStyles.body.copyWith(fontSize: 16),
             ),
             trailing: Icon(
@@ -301,21 +301,21 @@ class DisplayPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Показ в профиле',
+    title: 'Profile display',
     builder: (context) {
       final e = vm.extras;
       return ListView(
         children: [
           SwitchListTile.adaptive(
-            title: const Text('Показывать категорию'),
-            subtitle: Text(e.category.isEmpty ? 'Нет' : e.category),
+            title: const Text('Display category'),
+            subtitle: Text(e.category.isEmpty ? 'None' : e.category),
             value: e.showCategory,
             onChanged: (v) => vm.saveExtras(e.copyWith(showCategory: v)),
             activeTrackColor: AppColors.textPrimary,
           ),
           ListTile(
-            title: const Text('Показывать контактную информацию'),
-            subtitle: Text(e.hasContact ? 'Телефон, эл. адрес' : 'Нет'),
+            title: const Text('Display contact info'),
+            subtitle: Text(e.hasContact ? 'Phone, email' : 'None'),
             trailing: InstaToggle(
               value: e.showContact,
               onChanged: (v) => vm.saveExtras(e.copyWith(showContact: v)),
@@ -350,26 +350,26 @@ class _GridOrderPageState extends State<GridOrderPage> {
     final vm = widget.vm;
     return _VmPage(
       vm: vm,
-      title: 'Порядок публикаций',
+      title: 'Post order',
       action: TextButton(
         onPressed: () async {
           await vm.saveOrder();
           if (!context.mounted) return;
-          showToast(context, 'Порядок сохранён');
+          showToast(context, 'Order saved');
           Navigator.pop(context);
         },
-        child: Text('Готово', style: AppTextStyles.link.copyWith(fontSize: 16)),
+        child: Text('Done', style: AppTextStyles.link.copyWith(fontSize: 16)),
       ),
       builder: (context) {
         if (vm.isLoading && vm.posts.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
         if (vm.posts.isEmpty) {
-          return const _Hint('У вас пока нет публикаций.');
+          return const _Hint('You have no posts yet.');
         }
         return Column(
           children: [
-            const _Hint('Удерживайте и перетаскивайте публикации.'),
+            const _Hint('Hold and drag posts.'),
             Expanded(
               child: ReorderableListView.builder(
                 itemCount: vm.posts.length,
@@ -385,11 +385,11 @@ class _GridOrderPageState extends State<GridOrderPage> {
                         child: MediaThumb(file: p.image),
                       ),
                     ),
-                    title: Text('Публикация ${i + 1}'),
+                    title: Text('Post ${i + 1}'),
                     subtitle: Text(
                       p.isVideo
-                          ? 'Видео'
-                          : (p.isCarousel ? 'Карусель' : 'Фото'),
+                          ? 'Video'
+                          : (p.isCarousel ? 'Carousel' : 'Photo'),
                       style: AppTextStyles.secondary,
                     ),
                     trailing: const Icon(Icons.drag_handle),

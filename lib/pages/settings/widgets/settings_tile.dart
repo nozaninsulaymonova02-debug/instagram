@@ -67,7 +67,7 @@ class SettingsTile extends StatelessWidget {
             trailing!,
           ] else if (chevron && onTap != null) ...[
             const SizedBox(width: AppSizes.xs),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
           ],
         ],
       ),
@@ -102,7 +102,7 @@ class SettingsGap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 8, child: ColoredBox(color: AppColors.inputFill));
+      SizedBox(height: 8, child: ColoredBox(color: AppColors.inputFill));
 }
 
 /// Матни хурди тавзеҳ дар поёни гурӯҳ.
@@ -178,7 +178,7 @@ class SettingsSearchField extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: 'Поиск',
-        prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+        prefixIcon: Icon(Icons.search, color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.inputFill,
         isDense: true,

@@ -15,11 +15,15 @@ class PostImages extends StatefulWidget {
     required this.images,
     required this.onDoubleTap,
     this.onPageChanged,
+    this.onVideoTap,
   });
 
   final List<String> images;
   final VoidCallback onDoubleTap;
   final ValueChanged<int>? onPageChanged;
+
+  /// Зарба ба видео — кушодан дар Reels.
+  final VoidCallback? onVideoTap;
 
   @override
   State<PostImages> createState() => _PostImagesState();
@@ -64,7 +68,8 @@ class _PostImagesState extends State<PostImages>
                   setState(() => _index = i);
                   widget.onPageChanged?.call(i);
                 },
-                itemBuilder: (_, i) => MediaView(file: images[i]),
+                itemBuilder: (_, i) =>
+                    MediaView(file: images[i], onVideoTap: widget.onVideoTap),
               ),
             if (images.length > 1)
               Positioned(

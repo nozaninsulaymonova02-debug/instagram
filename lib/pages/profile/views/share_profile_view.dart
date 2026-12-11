@@ -19,7 +19,7 @@ class ShareProfileView extends StatelessWidget {
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: '@$userName'));
-    if (context.mounted) showToast(context, 'Ссылка скопирована');
+    if (context.mounted) showToast(context, 'Link copied');
   }
 
   @override
@@ -36,7 +36,7 @@ class ShareProfileView extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                'Чтобы подписаться на вас, друзьям достаточно найти ваше имя пользователя.',
+                'Friends can follow you by finding your username.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.body,
               ),
@@ -81,12 +81,12 @@ class ShareProfileView extends StatelessWidget {
                   children: [
                     _Action(
                       icon: Icons.share_outlined,
-                      label: 'Поделиться профилем',
+                      label: 'Share profile',
                       onTap: () => _copy(context),
                     ),
                     _Action(
                       icon: Icons.link,
-                      label: 'Копировать ссылку',
+                      label: 'Copy link',
                       onTap: () => _copy(context),
                     ),
                   ],

@@ -57,10 +57,7 @@ class RecentSearchesView extends StatelessWidget {
                   ),
                   title: Text(item.text, style: AppTextStyles.body),
                   trailing: IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      color: AppColors.textSecondary,
-                    ),
+                    icon: Icon(Icons.close, color: AppColors.textSecondary),
                     onPressed: () => vm.remove(item),
                   ),
                 ),

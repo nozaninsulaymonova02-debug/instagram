@@ -16,14 +16,21 @@ class ReelsService {
     return JsonReader.list(data).map(ReelModel.fromJson).toList();
   }
 
+  /// GET /Post/get-post-by-id?id= — як пост (вақте аз Home кушода мешавад).
+  Future<ReelModel> getPost(int id) async => ReelModel.fromJson(
+    JsonReader.map(await _api.get('/Post/get-post-by-id', query: {'id': id})),
+  );
+
   /// POST /Post/add-post — form-data: Content + видео дар майдони `Images`.
   /// Пости видеоӣ дар /Post/get-reels ҳамчун reel меояд.
+  /// Видео калон аст — 20 сонияи оддӣ кам аст, бинобар ин то 5 дақиқа интизор.
   Future<void> addReel({required ApiFile video, String? content}) =>
       _api.multipart(
         'POST',
         '/Post/add-post',
         fields: {'Content': content},
         files: [video],
+        timeout: const Duration(minutes: 5),
       );
 
   /// POST /Post/like-post?postId=

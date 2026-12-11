@@ -23,9 +23,9 @@ class EditProfileView extends StatelessWidget {
   final ProfileModel? profile;
 
   static const _localNote =
-      'Сохраняется на этом устройстве и показывается в вашем профиле. '
-      'Сервер этого приложения пока не поддерживает смену этого поля, '
-      'поэтому другие люди будут видеть прежнее значение.';
+      'Saved on this device and shown on your profile. '
+      'This app\'s server can\'t change this field yet, '
+      'so other people will still see the old value.';
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class EditProfileView extends StatelessWidget {
             if (!didPop) Navigator.pop(context, vm.changed);
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('Редактировать профиль')),
+            appBar: AppBar(title: const Text('Edit profile')),
             body: StateView(
               viewModel: vm,
               isEmpty: p == null,
@@ -61,7 +61,7 @@ class EditProfileView extends StatelessWidget {
                               child: Container(
                                 width: 86,
                                 height: 86,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: AppColors.textSecondary,
                                 ),
@@ -79,7 +79,7 @@ class EditProfileView extends StatelessWidget {
                           child: GestureDetector(
                             onTap: () => _photo(context, vm),
                             child: Text(
-                              'Изменить фото или аватар',
+                              'Edit picture or avatar',
                               style: AppTextStyles.link.copyWith(fontSize: 15),
                             ),
                           ),
@@ -87,11 +87,11 @@ class EditProfileView extends StatelessWidget {
                         const SizedBox(height: AppSizes.xl),
                         _pad(
                           _Box(
-                            label: 'Имя',
+                            label: 'Name',
                             value: vm.name,
                             onTap: () => _field(
                               context,
-                              title: 'Имя',
+                              title: 'Name',
                               initial: vm.name,
                               note: _localNote,
                               maxLength: 64,
@@ -102,11 +102,11 @@ class EditProfileView extends StatelessWidget {
                         ),
                         _pad(
                           _Box(
-                            label: 'Имя пользователя',
+                            label: 'Username',
                             value: vm.userName,
                             onTap: () => _field(
                               context,
-                              title: 'Имя пользователя',
+                              title: 'Username',
                               initial: vm.userName,
                               note: _localNote,
                               maxLength: 30,
@@ -123,13 +123,13 @@ class EditProfileView extends StatelessWidget {
                         ),
                         _pad(
                           _Box(
-                            label: 'Местоимения',
+                            label: 'Pronouns',
                             value: e.pronouns,
                             onTap: () => _field(
                               context,
-                              title: 'Местоимения',
+                              title: 'Pronouns',
                               initial: e.pronouns,
-                              hint: 'например, он/его',
+                              hint: 'e.g. he/him',
                               maxLength: 30,
                               save: (v) =>
                                   vm.saveExtras(e.copyWith(pronouns: v.trim())),
@@ -138,20 +138,20 @@ class EditProfileView extends StatelessWidget {
                         ),
                         _pad(
                           _Box(
-                            label: 'Биография',
+                            label: 'Bio',
                             value: p.about,
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => EditFieldView(
-                                  title: 'Биография',
+                                  title: 'Bio',
                                   initial: p.about,
                                   maxLength: 150,
                                   multiline: true,
                                   onSave: (v) async {
                                     final ok = await vm.saveAbout(v);
                                     if (!ok && context.mounted) {
-                                      showToast(context, vm.error ?? 'Ошибка');
+                                      showToast(context, vm.error ?? 'Error');
                                     }
                                     return ok;
                                   },
@@ -161,35 +161,33 @@ class EditProfileView extends StatelessWidget {
                           ),
                         ),
                         _Row(
-                          title: 'Ссылки',
+                          title: 'Links',
                           value: e.links.isEmpty
-                              ? 'Добавить ссылку'
+                              ? 'Add link'
                               : '${e.links.length}',
                           onTap: () => _push(context, LinksPage(vm: vm)),
                         ),
                         _Row(
-                          title: 'Баннеры',
-                          subtitle: 'Добавьте контакты, ссылки и не только.',
+                          title: 'Banners',
+                          subtitle: 'Add contacts, links and more.',
                           value: e.bannerCount == 0 ? null : '${e.bannerCount}',
                           onTap: () => _push(context, BannersPage(vm: vm)),
                         ),
                         _pad(
                           _Box(
-                            label: 'Пол',
-                            value: vm.gender == Gender.male
-                                ? 'Мужской'
-                                : 'Женский',
+                            label: 'Gender',
+                            value: vm.gender == Gender.male ? 'Male' : 'Female',
                             trailing: Icons.keyboard_arrow_down,
                             onTap: () => _gender(context, vm),
                           ),
                         ),
                         _Row(
-                          title: 'Изменить порядок публикаций в сетке',
+                          title: 'Change the order of posts in the grid',
                           onTap: () => _push(context, GridOrderPage(vm: vm)),
                         ),
                         _Row(
-                          title: 'Профиль, сгенерированный ИИ',
-                          subtitle: 'Добавьте эту метку, если в вашем профиле есть персона, сгенерированная ИИ.',
+                          title: 'AI-generated profile',
+                          subtitle: 'Add this label if your profile has an AI-generated persona.',
                           more: true,
                           onTap: () =>
                               vm.saveExtras(e.copyWith(aiLabel: !e.aiLabel)),
@@ -200,42 +198,40 @@ class EditProfileView extends StatelessWidget {
                           ),
                         ),
                         const Divider(),
-                        _Row(title: 'Общедоступная информация о компании'),
+                        _Row(title: 'Public business information'),
                         _Row(
-                          title: 'Категория',
-                          value: e.category.isEmpty ? 'Нет' : e.category,
+                          title: 'Category',
+                          value: e.category.isEmpty ? 'None' : e.category,
                           chevron: true,
                           onTap: () => _push(context, CategoryPage(vm: vm)),
                         ),
                         _Row(
-                          title: 'Способы связи',
+                          title: 'Contact options',
                           value: e.phone.isNotEmpty
-                              ? 'Телефон'
-                              : (e.email.isNotEmpty ? 'Эл. почта' : 'Нет'),
+                              ? 'Phone'
+                              : (e.email.isNotEmpty ? 'Email' : 'None'),
                           chevron: true,
                           onTap: () => _push(context, ContactPage(vm: vm)),
                         ),
                         _Row(
-                          title: 'Показ в профиле',
+                          title: 'Profile display',
                           value: e.showCategory && e.showContact
-                              ? 'Показана вся информация'
-                              : 'Скрыто частично',
+                              ? 'All info displayed'
+                              : 'Partly hidden',
                           chevron: true,
                           onTap: () => _push(context, DisplayPage(vm: vm)),
                         ),
                         const Divider(),
                         _Link(
-                          text: 'Настройки личной информации',
+                          text: 'Personal information settings',
                           onTap: () =>
                               Navigator.pushNamed(context, AppRoutes.settings),
                         ),
                         const Divider(),
                         _Link(
-                          text: 'Подтвердите компанию',
-                          onTap: () => showToast(
-                            context,
-                            'Заявка на подтверждение отправлена',
-                          ),
+                          text: 'Verify your business',
+                          onTap: () =>
+                              showToast(context, 'Verification request sent'),
                         ),
                         const Divider(),
                         const SizedBox(height: AppSizes.xxl),
@@ -285,22 +281,22 @@ class EditProfileView extends StatelessWidget {
         (!vm.imageDeleted && (vm.profile?.image ?? '').isNotEmpty);
     final action = await showInstaSheet<String>(
       context,
-      title: 'Изменить фото профиля',
+      title: 'Change profile photo',
       items: [
         const SheetItem(
           value: 'gallery',
-          title: 'Новое фото из галереи',
+          title: 'New photo from gallery',
           icon: Icons.photo_library_outlined,
         ),
         const SheetItem(
           value: 'camera',
-          title: 'Сделать фото',
+          title: 'Take photo',
           icon: Icons.camera_alt_outlined,
         ),
         if (hasImage)
           const SheetItem(
             value: 'delete',
-            title: 'Удалить текущее фото',
+            title: 'Remove current photo',
             icon: Icons.delete_outline,
             danger: true,
           ),
@@ -322,8 +318,8 @@ class EditProfileView extends StatelessWidget {
       showToast(
         context,
         ok
-            ? 'Фото профиля обновлено'
-            : 'Не удалось обновить фото: ${vm.error ?? 'ошибка сервера'}',
+            ? 'Profile photo updated'
+            : 'Could not update photo: ${vm.error ?? 'server error'}',
       );
     }
   }
@@ -331,15 +327,15 @@ class EditProfileView extends StatelessWidget {
   Future<void> _gender(BuildContext context, EditProfileViewModel vm) async {
     final value = await showInstaSheet<Gender>(
       context,
-      title: 'Пол',
+      title: 'Gender',
       items: const [
-        SheetItem(value: Gender.male, title: 'Мужской'),
-        SheetItem(value: Gender.female, title: 'Женский'),
+        SheetItem(value: Gender.male, title: 'Male'),
+        SheetItem(value: Gender.female, title: 'Female'),
       ],
     );
     if (value == null || value == vm.gender) return;
     final ok = await vm.setGender(value);
-    if (!ok && context.mounted) showToast(context, vm.error ?? 'Ошибка');
+    if (!ok && context.mounted) showToast(context, vm.error ?? 'Error');
   }
 }
 
@@ -399,7 +395,7 @@ class _Box extends StatelessWidget {
       color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: AppColors.divider),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -485,7 +481,7 @@ class _Row extends StatelessWidget {
                   ),
                 if (more)
                   Text(
-                    'Подробнее',
+                    'Learn more',
                     style: AppTextStyles.secondary.copyWith(
                       fontSize: 13,
                       color: AppColors.link,
@@ -507,7 +503,7 @@ class _Row extends StatelessWidget {
           ],
           ?trailing,
           if (chevron)
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
         ],
       ),
     ),
