@@ -6,11 +6,8 @@ import 'package:team3/shared/helpers/json_reader.dart';
 class NewPostService {
   final ApiClient _api = ApiClient.instance;
 
-  /// Видео калон аст — 20 сонияи оддӣ кифоя нест.
-  static const Duration _upload = Duration(minutes: 5);
-
   /// POST /Post/add-post — form-data: Title, Content, Images (ҳатмӣ, якчанд файл).
-  /// Ҳар файл бояд `field: 'Images'` дошта бошад. Reels ҳам ҳамин хел — бо файли видео.
+  /// Ҳар файл бояд `field: 'Images'` дошта бошад.
   Future<void> addPost({
     required List<ApiFile> images,
     String? title,
@@ -20,15 +17,6 @@ class NewPostService {
     '/Post/add-post',
     fields: {'Title': title, 'Content': content},
     files: images,
-    timeout: _upload,
-  );
-
-  /// POST /Story/AddStories — form-data `Image` («Ваша история»).
-  Future<void> addStory(ApiFile image) => _api.multipart(
-    'POST',
-    '/Story/AddStories',
-    files: [image],
-    timeout: _upload,
   );
 
   /// GET /Location/get-Locations (L-и калон!)
@@ -40,7 +28,7 @@ class NewPostService {
     return JsonReader.list(data).map(LocationModel.fromJson).toList();
   }
 
-  /// POST /Location/add-Location — JSON { city, state, zipCode, country } (ҳама ҳатмӣ).
+  /// POST /Location/add-Location — JSON { city, state, zipCode, country }
   Future<void> addLocation(LocationModel location) => _api.post(
     '/Location/add-Location',
     body: {
@@ -50,4 +38,6 @@ class NewPostService {
       'country': location.country,
     },
   );
+
+  // Location: get-Location-by-id, update-Location, delete-Location — агар лозим шавад, ҳамин ҷо илова кунед.
 }

@@ -27,14 +27,6 @@ class UnsendAction extends MessageAction {
   const UnsendAction();
 }
 
-class ReplyAction extends MessageAction {
-  const ReplyAction();
-}
-
-class ForwardAction extends MessageAction {
-  const ForwardAction();
-}
-
 // ▶ Реаксияҳои зуд.
 const List<String> quickReactions = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
@@ -85,16 +77,6 @@ Future<MessageAction?> showMessageActions(
             ),
           ),
           const Divider(height: 1, color: AppColors.divider),
-          ListTile(
-            leading: const Icon(Icons.reply),
-            title: const Text('Ҷавоб додан', style: AppTextStyles.body),
-            onTap: () => Navigator.pop(context, const ReplyAction()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.send_outlined),
-            title: const Text('Фиристодан ба…', style: AppTextStyles.body),
-            onTap: () => Navigator.pop(context, const ForwardAction()),
-          ),
           if (hasText)
             ListTile(
               leading: const Icon(Icons.copy_outlined),

@@ -38,53 +38,29 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final tabs = widget.tabs ?? _tabs;
     return Scaffold(
-      // Саҳифа то поёни экран меравад, меню болои он «шино мекунад».
-      extendBody: true,
       body: IndexedStack(index: _tab, children: tabs),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: AppSizes.m),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            // Дар экрани васеъ (компютер) меню дар марказ мемонад.
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Container(
-              height: 64,
-              margin: const EdgeInsets.symmetric(horizontal: AppSizes.l),
-              padding: const EdgeInsets.all(AppSizes.s - 2),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.overlay, blurRadius: 16),
-                ],
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    Expanded(child: _tabButton(i, selected: i == _tab)),
-                ],
-              ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
+        ),
+        child: SafeArea(
+          child: SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _tab = i),
+                      child: Center(child: _button(i, selected: i == _tab)),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// Таби интихобшуда заминаи равшантар (ҳаб) мегирад.
-  Widget _tabButton(int i, {required bool selected}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _tab = i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.inputFill : AppColors.transparent,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: Center(child: _button(i, selected: selected)),
       ),
     );
   }
@@ -101,7 +77,7 @@ class _MainShellState extends State<MainShell> {
             width: 1.5,
           ),
         ),
-        child: const AvatarView(image: null, size: 32),
+        child: const AvatarView(image: null, size: 26),
       );
     }
     final icon = switch (i) {
@@ -110,6 +86,6 @@ class _MainShellState extends State<MainShell> {
       2 => selected ? AppIcons.messagesActive : AppIcons.messages,
       _ => selected ? AppIcons.searchActive : AppIcons.search,
     };
-    return Icon(icon, size: AppSizes.icon + 5, color: AppColors.textPrimary);
+    return Icon(icon, size: AppSizes.icon + 3, color: AppColors.textPrimary);
   }
 }

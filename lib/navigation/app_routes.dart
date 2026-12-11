@@ -1,9 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/main_shell.dart';
-import 'package:team3/pages/chat/view_models/chats_view_model.dart';
-import 'package:team3/pages/chat/views/instants_view.dart';
-import 'package:team3/pages/chat/views/shared_post_view.dart';
 import 'package:team3/pages/chat/views/chat_room_view.dart';
 import 'package:team3/pages/chat/views/chats_view.dart';
 import 'package:team3/pages/home_page/views/post_details_view.dart';
@@ -30,13 +26,6 @@ class AppRoutes {
   static const String profile = '/profile'; // arguments: String userId
   static const String newPost = '/new-post';
   static const String settings = '/settings';
-  static const String sharedPost =
-      '/shared-post'; // arguments: (postId:, reel:, chatId:)
-  static const String instants = '/instants'; // arguments: ChatsViewModel
-  static const String instantsArchive =
-      '/instants/archive'; // arguments: ChatsViewModel
-  static const String instantCompose =
-      '/instants/compose'; // arguments: (vm:, bytes:, name:)
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final args = settings.arguments;
@@ -51,21 +40,6 @@ class AppRoutes {
       profile => ProfileView(userId: args as String?),
       newPost => const NewPostView(),
       AppRoutes.settings => const SettingsView(),
-      sharedPost => switch (args) {
-        (:int postId, :bool reel, :int chatId) => SharedPostView(
-          postId: postId,
-          reel: reel,
-          chatId: chatId,
-        ),
-        _ => const LoginView(),
-      },
-      instants => InstantsView(vm: args as ChatsViewModel),
-      instantsArchive => InstantsArchiveView(vm: args as ChatsViewModel),
-      instantCompose => switch (args) {
-        (:Uint8List bytes, :String name, :ChatsViewModel vm) =>
-          InstantComposeView(vm: vm, bytes: bytes, name: name),
-        _ => const LoginView(),
-      },
       _ => const LoginView(),
     };
     return MaterialPageRoute(builder: (_) => page, settings: settings);

@@ -1,7 +1,5 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/shared/api/api_client.dart';
-import 'package:team3/shared/api/api_exception.dart';
-import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 
 class ReelsService {
@@ -15,16 +13,6 @@ class ReelsService {
     );
     return JsonReader.list(data).map(ReelModel.fromJson).toList();
   }
-
-  /// POST /Post/add-post — form-data: Content + видео дар майдони `Images`.
-  /// Пости видеоӣ дар /Post/get-reels ҳамчун reel меояд.
-  Future<void> addReel({required ApiFile video, String? content}) =>
-      _api.multipart(
-        'POST',
-        '/Post/add-post',
-        fields: {'Content': content},
-        files: [video],
-      );
 
   /// POST /Post/like-post?postId=
   Future<void> like(int postId) =>
@@ -43,33 +31,4 @@ class ReelsService {
   /// POST /Post/add-post-favorite — JSON { postId }
   Future<void> addFavorite(int postId) =>
       _api.post('/Post/add-post-favorite', body: {'postId': postId});
-
-  // Тугмаи «Подписаться» дар reel. Қоидаи 6: ҳар саҳифа методи худро дорад.
-
-  /// POST /FollowingRelationShip/add-following-relation-ship?followingUserId=
-  Future<void> follow(String userId) => _successInErrors(
-    () => _api.post(
-      '/FollowingRelationShip/add-following-relation-ship',
-      query: {'followingUserId': userId},
-    ),
-  );
-
-  /// DELETE /FollowingRelationShip/delete-following-relation-ship?followingUserId=
-  Future<void> unfollow(String userId) => _successInErrors(
-    () => _api.delete(
-      '/FollowingRelationShip/delete-following-relation-ship',
-      query: {'followingUserId': userId},
-    ),
-  );
-
-  /// Сервер ҳангоми follow/unfollow муваффақиятро дар `errors` мефиристад:
-  /// `{"data": false, "errors": ["success followed"], "statusCode": 200}`.
-  /// ApiClient инро хато меҳисобад — мо «success»-ро муваффақият мешуморем.
-  Future<void> _successInErrors(Future<dynamic> Function() call) async {
-    try {
-      await call();
-    } on ApiException catch (e) {
-      if (!e.message.toLowerCase().contains('success')) rethrow;
-    }
-  }
 }

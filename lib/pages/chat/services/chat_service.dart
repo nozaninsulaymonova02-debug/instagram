@@ -1,15 +1,13 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: ҲАМАИ ДАРХОСТҲОИ ЧАТ БА СЕРВЕР.
 // getChats, getMessages, createChat, sendMessage (матн/файл),
-// deleteMessage («massageId»!), deleteChat, searchUsers, downloadFile (forward).
+// deleteMessage («massageId»!), deleteChat, searchUsers.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
-import 'package:flutter/services.dart';
 import 'package:team3/pages/chat/models/chat_model.dart';
 import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/shared/api/api_client.dart';
-import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -17,19 +15,6 @@ import 'package:team3/shared/token/token_storage.dart';
 /// Ҳамаи endpoint-ҳои Chat + ҷустуҷӯи корбар барои чати нав.
 class ChatService {
   final ApiClient _api = ApiClient.instance;
-
-  // ▶ ФАЙЛИ СЕРВЕР → байтҳо (барои forward-и сурат). Хато → null.
-  //   NetworkAssetBundle — бе package:http (қоидаи гурӯҳ).
-  Future<Uint8List?> downloadFile(String fileName) async {
-    final url = ApiConfig.imageUrl(fileName);
-    if (url.isEmpty) return null;
-    try {
-      final data = await NetworkAssetBundle(Uri.parse(url)).load(url);
-      return data.buffer.asUint8List();
-    } on Object {
-      return null;
-    }
-  }
 
   /// GET /Chat/get-chats
   Future<List<ChatModel>> getChats() async {

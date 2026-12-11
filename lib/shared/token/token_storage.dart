@@ -7,89 +7,33 @@ class TokenStorage {
   TokenStorage._();
 
   static const String _key = 'auth_token';
-  static const String _accountsKey = 'auth_accounts';
   static String? _token;
-
-  /// Ҳамаи аккаунтҳое, ки дар ин телефон ворид шудаанд (token-ҳо).
-  static List<String> _accounts = [];
 
   static String? get token => _token;
 
   static bool get isLoggedIn => _token != null && _token!.isNotEmpty;
 
-  /// Аккаунтҳои воридшуда: (userId, userName, token). Ҳозира — аввал.
-  static List<({String userId, String userName, String token})> get accounts {
-    final list = [
-      for (final t in _accounts)
-        (
-          userId: _claimOf(t, _idKeys),
-          userName: _claimOf(t, _nameKeys),
-          token: t,
-        ),
-    ];
-    list.sort(
-      (a, b) => (b.token == _token ? 1 : 0) - (a.token == _token ? 1 : 0),
-    );
-    return list;
-  }
-
   /// Дар `main()` пеш аз `runApp` даъват мешавад.
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString(_key);
-    _accounts = prefs.getStringList(_accountsKey) ?? [];
-    final t = _token;
-    if (t != null && t.isNotEmpty && !_accounts.contains(t)) {
-      _accounts.add(t);
-    }
   }
 
-  /// Пас аз login: аккаунт ҳозира мешавад ва ба рӯйхат илова мешавад.
-  /// Агар ҳамин корбар аллакай бошад — token-и кӯҳнааш иваз мешавад
-  /// (як аккаунт ду бор дар рӯйхат намеояд).
   static Future<void> save(String token) async {
-    final id = _claimOf(token, _idKeys);
-    _accounts
-      ..removeWhere(
-        (t) => t == token || (id.isNotEmpty && _claimOf(t, _idKeys) == id),
-      )
-      ..add(token);
     _token = token;
-    await _persist();
-  }
-
-  /// Гузариш ба аккаунти дигари воридшуда.
-  static Future<void> switchTo(String token) async {
-    if (!_accounts.contains(token)) return;
-    _token = token;
-    await _persist();
-  }
-
-  /// Logout: аккаунти ҳозира аз рӯйхат хориҷ мешавад. Агар аккаунти дигар
-  /// монда бошад, ба он мегузарем ва `true` бармегардад.
-  static Future<bool> clear() async {
-    _accounts.remove(_token);
-    _token = _accounts.isEmpty ? null : _accounts.last;
-    await _persist();
-    return _token != null;
-  }
-
-  static Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
-    final t = _token;
-    if (t == null) {
-      await prefs.remove(_key);
-    } else {
-      await prefs.setString(_key, t);
-    }
-    await prefs.setStringList(_accountsKey, _accounts);
+    await prefs.setString(_key, token);
+  }
+
+  static Future<void> clear() async {
+    _token = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
   }
 
   /// Маълумоти дохили token (payload). Барои дидан: jwt.io.
-  static Map<String, dynamic> get claims => _claimsOf(_token);
-
-  static Map<String, dynamic> _claimsOf(String? token) {
-    final parts = (token ?? '').split('.');
+  static Map<String, dynamic> get claims {
+    final parts = (_token ?? '').split('.');
     if (parts.length != 3) return const {};
     try {
       final payload = utf8.decode(
@@ -103,27 +47,23 @@ class TokenStorage {
   }
 
   /// Id-и корбари ҳозира (барои `UserId`, `get-user-stories/{userId}` ва ғ.).
-  static String get userId => _claimOf(_token, _idKeys);
-
-  static String get userName => _claimOf(_token, _nameKeys);
-
-  static const _idKeys = [
+  static String get userId => _claim(const [
     'sid',
     'nameid',
     'sub',
     'userId',
     'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
-  ];
+  ]);
 
-  static const _nameKeys = [
+  static String get userName => _claim(const [
     'name',
     'unique_name',
     'userName',
     'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name',
-  ];
+  ]);
 
-  static String _claimOf(String? token, List<String> keys) {
-    final map = _claimsOf(token);
+  static String _claim(List<String> keys) {
+    final map = claims;
     for (final key in keys) {
       final value = map[key];
       if (value != null && value.toString().isNotEmpty) return value.toString();

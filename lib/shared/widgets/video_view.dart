@@ -76,16 +76,10 @@ class _VideoViewState extends State<VideoView> {
     super.dispose();
   }
 
-  /// Аввал play/pause (async), баъд setState — дар дохили setState Future набошад.
-  Future<void> _togglePlay() async {
+  void _togglePlay() {
     final c = _controller;
     if (c == null) return;
-    if (c.value.isPlaying) {
-      await c.pause();
-    } else {
-      await c.play();
-    }
-    if (mounted) setState(() {});
+    setState(() => c.value.isPlaying ? c.pause() : c.play());
   }
 
   void _toggleMute() {

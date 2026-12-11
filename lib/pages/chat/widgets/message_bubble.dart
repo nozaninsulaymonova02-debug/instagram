@@ -1,13 +1,10 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: ҲУБОБИ ПАЁМ (матн ё сурат) + реаксияҳо дар поён.
 // TimeDivider — сатри сана/вақт байни паёмҳо.
-// Болои ҳубоб: «Фиристодашуда» (forward) ва иқтибоси ҷавоб (reply).
-// TypingBubble — «•••» вақте ҳамсуҳбат менависад.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
-import 'package:team3/pages/chat/widgets/shared_post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -26,11 +23,7 @@ class MessageBubble extends StatelessWidget {
     required this.reactions,
     required this.onLongPress,
     required this.onImageTap,
-    this.chatId = 0,
   });
-
-  /// Барои корти пост/reel (ҷавоб аз саҳифаи пурра ба ҳамин чат).
-  final int chatId;
 
   final MessageModel message;
   final bool mine;
@@ -55,80 +48,14 @@ class MessageBubble extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          // ▶ «Фиристодашуда» (forward) дар болои ҳубоб.
-          if (m.isForwarded)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2, left: 4, right: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.shortcut,
-                    size: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    mine ? 'Шумо фиристодед' : 'Фиристодашуда',
-                    style: AppTextStyles.caption,
-                  ),
-                ],
-              ),
-            ),
-          // ▶ Иқтибоси ҷавоб (reply) дар болои ҳубоб.
-          if (m.replyTo != null)
-            Container(
-              constraints: BoxConstraints(maxWidth: maxW),
-              margin: const EdgeInsets.only(bottom: 2),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.m,
-                vertical: AppSizes.s,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.inputFill,
-                borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                border: const Border(
-                  left: BorderSide(color: AppColors.textSecondary, width: 3),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    m.replyTo!.user.isEmpty
-                        ? 'Ҷавоб'
-                        : 'Ҷавоб ба ${m.replyTo!.user}',
-                    style: AppTextStyles.caption,
-                  ),
-                  Text(
-                    m.replyTo!.quote,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.secondary,
-                  ),
-                ],
-              ),
-            ),
-          // ▶ Пост / reel-и фиристодашуда → корт.
-          if (m.isShare)
-            SharedPostCard(
-              postId: m.sharePostId!,
-              reel: m.shareIsReel,
-              chatId: chatId,
-              onLongPress: onLongPress,
-            )
-          else if (m.hasFile && m.isImage)
+          if (m.hasFile && m.isImage)
             GestureDetector(
               onTap: onImageTap,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                // Бе буридан: сурат бо таносуби аслии худ (дароз — дароз).
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: maxW,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-                  ),
-                  child: NetworkImageView(image: m.file, fit: BoxFit.contain),
+                  constraints: BoxConstraints(maxWidth: maxW, maxHeight: 300),
+                  child: NetworkImageView(image: m.file),
                 ),
               ),
             )
@@ -154,12 +81,12 @@ class MessageBubble extends StatelessWidget {
                 ],
               ),
             ),
-          if (m.body.isNotEmpty && !m.isShare) ...[
+          if (m.text.isNotEmpty) ...[
             if (m.hasFile) const SizedBox(height: AppSizes.xs),
             _box(
               maxW,
               Text(
-                m.body,
+                m.text,
                 style: mine ? AppTextStyles.onDark : AppTextStyles.body,
               ),
             ),
@@ -262,81 +189,6 @@ class TimeDivider extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSizes.m),
       child: Center(child: Text(text, style: AppTextStyles.caption)),
-    );
-  }
-}
-
-// ▶ «•••» — ҳамсуҳбат менависад (се нуқтаи ҷаҳанда).
-class TypingBubble extends StatefulWidget {
-  const TypingBubble({super.key, required this.image});
-
-  final String? image;
-
-  @override
-  State<TypingBubble> createState() => _TypingBubbleState();
-}
-
-class _TypingBubbleState extends State<TypingBubble>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _a = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _a.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          AvatarView(image: widget.image, size: 28),
-          const SizedBox(width: AppSizes.s),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.l,
-              vertical: AppSizes.m,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.bubbleOther,
-              borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
-            ),
-            child: AnimatedBuilder(
-              animation: _a,
-              builder: (_, _) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Transform.translate(
-                      offset: Offset(
-                        0,
-                        -3 *
-                            (((_a.value * 3 - i) % 3) < 1
-                                ? 1 - ((_a.value * 3 - i) % 3 - 0.5).abs() * 2
-                                : 0),
-                      ),
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: const BoxDecoration(
-                          color: AppColors.textSecondary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

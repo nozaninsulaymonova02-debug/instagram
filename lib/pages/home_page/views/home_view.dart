@@ -9,7 +9,6 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
-import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/error_view.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 
@@ -133,7 +132,7 @@ class _HomeViewState extends State<HomeView> {
             onSave: () => vm.toggleFavorite(post),
             onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
-            onShare: () => showShareSheet(context, postId: post.id),
+            onShare: () => Navigator.pushNamed(context, AppRoutes.chats),
           );
         },
       ),

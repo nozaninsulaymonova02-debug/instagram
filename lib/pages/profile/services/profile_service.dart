@@ -1,13 +1,10 @@
 import 'package:team3/pages/profile/models/follow_user_model.dart';
-import 'package:team3/pages/profile/models/highlight_model.dart';
 import 'package:team3/pages/profile/models/profile_model.dart';
 import 'package:team3/pages/profile/models/profile_post_model.dart';
-import 'package:team3/pages/profile/models/update_profile_model.dart';
 import 'package:team3/shared/api/api_client.dart';
-import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 
-/// UserProfile + FollowingRelationShip + постҳои корбар + story-и нав.
+/// UserProfile (хондан) + FollowingRelationShip + постҳои корбар.
 class ProfileService {
   final ApiClient _api = ApiClient.instance;
 
@@ -48,9 +45,20 @@ class ProfileService {
       JsonReader.list(
         await _api.get(
           '/Post/get-posts',
-          query: {'UserId': userId, 'PageSize': 100},
+          query: {'UserId': userId, 'PageSize': 50},
         ),
       ).map(ProfilePostModel.fromJson).toList();
+
+  /// GET /UserProfile/get-post-favorites — «Saved».
+  Future<List<ProfilePostModel>> getFavorites({
+    int page = 1,
+    int pageSize = 30,
+  }) async => JsonReader.list(
+    await _api.get(
+      '/UserProfile/get-post-favorites',
+      query: {'PageNumber': page, 'PageSize': pageSize},
+    ),
+  ).map(ProfilePostModel.fromJson).toList();
 
   /// POST /FollowingRelationShip/add-following-relation-ship?followingUserId=
   Future<void> follow(String userId) => _api.post(
@@ -81,39 +89,4 @@ class ProfileService {
           query: {'UserId': userId},
         ),
       ).map(FollowUserModel.fromJson).toList();
-
-  /// PUT /UserProfile/update-user-profile — JSON { about, gender }
-  Future<void> updateProfile(UpdateProfileModel model) =>
-      _api.put('/UserProfile/update-user-profile', body: model.toJson());
-
-  /// PUT /UserProfile/update-user-image-profile — form-data, майдон `imageFile`.
-  Future<void> updateImage(ApiFile image) => _api.multipart(
-    'PUT',
-    '/UserProfile/update-user-image-profile',
-    files: [image],
-    timeout: const Duration(minutes: 2),
-  );
-
-  /// DELETE /UserProfile/delete-user-image-profile
-  Future<void> deleteImage() =>
-      _api.delete('/UserProfile/delete-user-image-profile');
-
-  /// POST /Story/AddStories — form-data `Image` (тугмаи «+» дар avatar ва «История»).
-  Future<void> addStory(ApiFile image) => _api.multipart(
-    'POST',
-    '/Story/AddStories',
-    files: [image],
-    timeout: const Duration(minutes: 5),
-  );
-
-  /// GET /Story/get-my-stories — барои «Актуальное».
-  Future<List<ProfileStoryModel>> getMyStories() async {
-    final data = await _api.get('/Story/get-my-stories');
-    final map = JsonReader.map(data);
-    final list = map.containsKey('stories') ? map['stories'] : data;
-    return JsonReader.list(list)
-        .map(ProfileStoryModel.fromJson)
-        .where((s) => s.file.isNotEmpty)
-        .toList();
-  }
 }

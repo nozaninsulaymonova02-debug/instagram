@@ -2,8 +2,6 @@
 // Вазифа: ЯК ПАЁМ (/Chat/get-chat-by-id).
 // Реаксия = паёми махсуси «💟react:<id>:<emoji>» (isReaction, reactionTarget, reactionEmoji).
 // isImage — сурат аз рӯи васеъшавии файл; preview() — матн барои рӯйхати чатҳо.
-// Маркерҳои пинҳон: «⌨typing» (менависад), «👁seen:<id>» (дида шуд).
-// Reply: «↪ #<id> user: иқтибос\nматн»; Forward: «⏩fwd\nматн»; body — матни тоза.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:team3/shared/helpers/json_reader.dart';
@@ -56,137 +54,6 @@ class MessageModel {
   // ▶ Ин паём реаксия аст?
   bool get isReaction => text.startsWith(reactionMark);
 
-  // ----- ПОСТ / REEL, КИ БА ЧАТ ФИРИСТОДА ШУД -----
-  // Матн: «🔗share:<post|reel>:<postId>» — дар чат ҳамчун корт нишон дода мешавад.
-  static const String shareMark = '🔗share:';
-
-  static String encodeShare({required bool reel, required int postId}) =>
-      '$shareMark${reel ? 'reel' : 'post'}:$postId';
-
-  // ▶ Ин паём пост/reel-и фиристодашуда аст?
-  bool get isShare => text.startsWith(shareMark) && sharePostId != null;
-
-  bool get shareIsReel => text.startsWith('${shareMark}reel:');
-
-  int? get sharePostId {
-    if (!text.startsWith(shareMark)) return null;
-    return int.tryParse(text.split(':').last.trim());
-  }
-
-  // ----- INSTANT (сурати лаҳзаина, 24 соат) -----
-  // Матн: «📸instant:<groupId>:<caption>» + файл. Як instant ба ҳамаи
-  // ҳамсуҳбатон фиристода мешавад; groupId онҳоро дар архив якҷоя мекунад.
-  static const String instantMark = '📸instant:';
-  static const Duration instantLife = Duration(hours: 24);
-
-  static String encodeInstant(String groupId, String caption) =>
-      '$instantMark$groupId:${caption.trim()}';
-
-  // ▶ Ин паём instant аст?
-  bool get isInstant => text.startsWith(instantMark);
-
-  String get instantGroup {
-    if (!isInstant) return '';
-    final rest = text.substring(instantMark.length);
-    final i = rest.indexOf(':');
-    return i < 0 ? rest : rest.substring(0, i);
-  }
-
-  String get instantCaption {
-    if (!isInstant) return '';
-    final rest = text.substring(instantMark.length);
-    final i = rest.indexOf(':');
-    return i < 0 ? '' : rest.substring(i + 1);
-  }
-
-  /// Instant ҳанӯз зинда аст (камтар аз 24 соат)?
-  bool get instantAlive =>
-      sentAt == null || DateTime.now().difference(sentAt!) < instantLife;
-
-  // ----- «МЕНАВИСАД…» ВА «ДИДА ШУД» -----
-  // API инро надорад, бинобар ин паёмҳои пинҳон фиристода мешаванд
-  // (дар чат ҳамчун ҳубоб нишон дода намешаванд):
-  //  «⌨typing»        — ман ҳоло менависам (пас нест карда мешавад);
-  //  «👁seen:<msgId>» — ман то ҳамин паём дидам.
-  static const String typingMark = '⌨typing';
-  static const String seenMark = '👁seen:';
-
-  static String encodeSeen(int messageId) => '$seenMark$messageId';
-
-  // Клавиатура/сервер метавонад «️» (вариант-селектор) илова кунад.
-  String get _plain => text.replaceAll('️', '').trim();
-
-  // ▶ Маркери «менависад»?
-  bool get isTyping => _plain.startsWith(typingMark);
-
-  // ▶ Маркери «дида шуд»?
-  bool get isSeen => _plain.startsWith(seenMark);
-
-  /// То кадом паём дида шуд.
-  int? get seenTarget =>
-      isSeen ? int.tryParse(_plain.substring(seenMark.length).trim()) : null;
-
-  /// Паёми хизматии пинҳон (typing / seen).
-  bool get isSignal => isTyping || isSeen;
-
-  // ----- ҶАВОБ (REPLY) -----
-  // Сатри аввал: «↪ #<id> <userName>: <иқтибос>», баъд матни ҷавоб.
-  static const String replyMark = '↪ ';
-
-  // ▶ Матни ҷавоб бо иқтибос.
-  static String encodeReply(MessageModel to, String text) {
-    final q = to.body.isNotEmpty
-        ? to.body
-        : to.preview(mine: false).replaceFirst('Шумо: ', '');
-    final one = q.replaceAll('\n', ' ');
-    final short = one.length > 60 ? '${one.substring(0, 60)}…' : one;
-    return '$replyMark#${to.id} ${to.userName}: $short\n$text';
-  }
-
-  // ▶ Ин паём ҷавоб аст?
-  bool get isReply => text.startsWith(replyMark) && text.contains('\n');
-
-  /// Иқтибос: (id-и паёми аслӣ, муаллиф, матн).
-  ({int? id, String user, String quote})? get replyTo {
-    if (!isReply) return null;
-    var line = _firstLine.substring(replyMark.length);
-    int? id;
-    if (line.startsWith('#')) {
-      final sp = line.indexOf(' ');
-      if (sp > 1) {
-        id = int.tryParse(line.substring(1, sp));
-        line = line.substring(sp + 1);
-      }
-    }
-    final i = line.indexOf(': ');
-    return i < 0
-        ? (id: id, user: '', quote: line)
-        : (id: id, user: line.substring(0, i), quote: line.substring(i + 2));
-  }
-
-  // ----- ФИРИСТОДАШУДА (FORWARD) -----
-  // Сатри аввал «⏩fwd», баъд матни аслӣ. Болои ҳубоб: «Фиристодашуда».
-  static const String forwardMark = '⏩fwd';
-
-  static String encodeForward(String body) =>
-      body.isEmpty ? forwardMark : '$forwardMark\n$body';
-
-  // ▶ Ин паём forward аст?
-  bool get isForwarded => text.startsWith(forwardMark);
-
-  String get _firstLine =>
-      text.contains('\n') ? text.substring(0, text.indexOf('\n')) : text;
-
-  String get _afterFirstLine =>
-      text.contains('\n') ? text.substring(text.indexOf('\n') + 1) : '';
-
-  // ▶ МАТНИ ТОЗА (бе аломатҳои reply / forward).
-  String get body {
-    if (isForwarded) return _afterFirstLine;
-    if (isReply) return _afterFirstLine;
-    return text;
-  }
-
   /// Ба кадом паём реаксия гузошта шуд.
   int? get reactionTarget {
     if (!isReaction) return null;
@@ -203,21 +70,18 @@ class MessageModel {
 
   bool get hasFile => file.isNotEmpty;
 
-  /// Дар чат танҳо сурат фиристода мешавад, вале сервер номро ба GUID иваз
-  /// мекунад (баъзан бе `.jpg`). Бинобар ин ҳар файл сурат ҳисоб мешавад,
-  /// магар он ки васеъшавиаш аниқ видео/ҳуҷҷат бошад.
+  /// Сурат аз рӯи васеъшавии файл.
   // ▶ Файл сурат аст?
   bool get isImage {
-    final f = file.toLowerCase().split('?').first;
-    final slash = f.lastIndexOf('/');
-    final name = slash < 0 ? f : f.substring(slash + 1);
-    final dot = name.lastIndexOf('.');
-    if (dot < 0) return true;
-    return !const {
-      'mp4', 'mov', 'm4v', 'webm', '3gp', 'avi', 'mkv', //
-      'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
-      'txt', 'zip', 'rar', '7z', 'apk', 'mp3', 'wav', 'ogg', 'm4a',
-    }.contains(name.substring(dot + 1));
+    final f = file.toLowerCase();
+    return const [
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.gif',
+      '.webp',
+      '.bmp',
+    ].any(f.endsWith);
   }
 
   /// Матн барои рӯйхати чатҳо.
@@ -229,11 +93,9 @@ class MessageModel {
           ? 'Шумо $reactionEmoji гузоштед'
           : 'Ба паёми шумо $reactionEmoji гузошт';
     }
-    if (isInstant) return '${who}Instant 📸';
-    if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
-    if (hasFile && body.isEmpty) {
+    if (hasFile && text.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';
     }
-    return '$who$body';
+    return '$who$text';
   }
 }

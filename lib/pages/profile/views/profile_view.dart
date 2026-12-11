@@ -1,28 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:team3/navigation/app_routes.dart';
-import 'package:team3/pages/profile/models/highlight_model.dart';
-import 'package:team3/pages/profile/models/picked_media_model.dart';
-import 'package:team3/pages/profile/models/profile_model.dart';
 import 'package:team3/pages/profile/view_models/profile_view_model.dart';
-import 'package:team3/pages/profile/views/dashboard_view.dart';
-import 'package:team3/pages/profile/views/edit_profile_view.dart';
-import 'package:team3/pages/profile/views/follow_list_view.dart';
-import 'package:team3/pages/profile/views/highlight_view.dart';
-import 'package:team3/pages/profile/views/new_post_view.dart';
-import 'package:team3/pages/profile/views/promote_view.dart';
-import 'package:team3/pages/profile/views/share_profile_view.dart';
-import 'package:team3/pages/profile/widgets/insta_sheet.dart';
-import 'package:team3/pages/profile/widgets/media_picker.dart';
-import 'package:team3/pages/profile/widgets/profile_button.dart';
-import 'package:team3/pages/profile/widgets/profile_grid.dart';
-import 'package:team3/pages/profile/widgets/profile_header.dart';
-import 'package:team3/pages/profile/widgets/profile_tabs.dart';
-import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
-import 'package:team3/shared/widgets/loading_view.dart';
+import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/widgets/network_image_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
 /// Аргумент: `userId` (String) ё null — профили худам.
@@ -36,503 +19,115 @@ class ProfileView extends StatelessWidget {
     return ViewModelBuilder<ProfileViewModel>(
       create: () => ProfileViewModel(userId),
       onReady: (vm) => vm.load(),
-      builder: (context, vm) => _ProfileScaffold(vm: vm),
+      builder: (context, vm) {
+        final p = vm.profile;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(p?.userName ?? ''),
+            actions: [
+              if (vm.isMine) ...[
+                IconButton(
+                  icon: const Icon(Icons.add_box_outlined),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.newPost),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.menu),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.settings),
+                ),
+              ],
+            ],
+          ),
+          body: StateView(
+            viewModel: vm,
+            isEmpty: p == null,
+            onRetry: vm.load,
+            child: RefreshIndicator(
+              onRefresh: vm.load,
+              child: ListView(
+                children: [
+                  if (p != null)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSizes.l),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              AvatarView(
+                                image: p.image,
+                                size: AppSizes.avatarProfile,
+                              ),
+                              Expanded(child: _Counter('posts', p.postCount)),
+                              Expanded(
+                                child: _Counter(
+                                  'followers',
+                                  p.subscribersCount,
+                                ),
+                              ),
+                              Expanded(
+                                child: _Counter(
+                                  'following',
+                                  p.subscriptionsCount,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSizes.m),
+                          Text(p.fullName, style: AppTextStyles.username),
+                          Text(p.about, style: AppTextStyles.body),
+                          const SizedBox(height: AppSizes.m),
+                          if (!vm.isMine)
+                            ElevatedButton(
+                              onPressed: vm.toggleFollow,
+                              child: Text(
+                                vm.isFollowing ? 'Following' : 'Follow',
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: AppSizes.xs / 2,
+                          crossAxisSpacing: AppSizes.xs / 2,
+                        ),
+                    itemCount: vm.posts.length,
+                    itemBuilder: (context, i) => GestureDetector(
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.postDetails,
+                        arguments: vm.posts[i].id,
+                      ),
+                      child: NetworkImageView(image: vm.posts[i].image),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-class _ProfileScaffold extends StatelessWidget {
-  const _ProfileScaffold({required this.vm});
+class _Counter extends StatelessWidget {
+  const _Counter(this.label, this.value);
 
-  final ProfileViewModel vm;
-
-  bool _canPop(BuildContext context) => ModalRoute.of(context)?.canPop ?? false;
-
-  /// «+» — менюи «Создать»: Видео Reels · Публикация · История · Instants ·
-  /// Актуальное · Объявление — мисли Instagram.
-  Future<void> _openCreate(BuildContext context) async {
-    final item = await showInstaSheet<String>(
-      context,
-      title: 'Создать',
-      items: const [
-        SheetItem(
-          value: 'reel',
-          title: 'Видео Reels',
-          icon: Icons.slow_motion_video_outlined,
-        ),
-        SheetItem(value: 'post', title: 'Публикация', icon: Icons.grid_on),
-        SheetItem(
-          value: 'story',
-          title: 'История',
-          icon: Icons.add_circle_outline,
-        ),
-        SheetItem(
-          value: 'instants',
-          title: 'Instants',
-          icon: Icons.flash_on_outlined,
-        ),
-        SheetItem(
-          value: 'highlight',
-          title: 'Актуальное',
-          icon: Icons.favorite_border,
-        ),
-        SheetItem(
-          value: 'ad',
-          title: 'Объявление',
-          icon: Icons.campaign_outlined,
-        ),
-      ],
-    );
-    if (!context.mounted || item == null) return;
-    switch (item) {
-      case 'reel':
-        await _openNewPost(context, CreateMode.reel);
-      case 'post':
-        await _openNewPost(context, CreateMode.post);
-      case 'story':
-        await _openNewPost(context, CreateMode.story);
-      case 'instants':
-        await _instants(context);
-      case 'highlight':
-        await _newHighlight(context);
-      case 'ad':
-        final done = await Navigator.push<bool>(
-          context,
-          MaterialPageRoute(builder: (_) => const PromoteView()),
-        );
-        if (done == true) vm.loadLocal();
-    }
-  }
-
-  /// «Instants» — расм аз камера фавран ба история.
-  Future<void> _instants(BuildContext context) async {
-    final file = await MediaPicker.image('Image', camera: true);
-    if (file == null || !context.mounted) return;
-    showToast(context, 'Публикация…');
-    final ok = await vm.addStory(file);
-    if (context.mounted) {
-      showToast(
-        context,
-        ok ? 'Instants опубликован' : (vm.error ?? 'Не удалось опубликовать'),
-      );
-    }
-  }
-
-  Future<void> _newHighlight(BuildContext context) async {
-    final done = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => const HighlightCreateView()),
-    );
-    if (done == true) vm.loadLocal();
-  }
-
-  Future<void> _deleteHighlight(BuildContext context, HighlightModel h) async {
-    final delete = await showInstaSheet<bool>(
-      context,
-      title: h.title,
-      items: const [
-        SheetItem(
-          value: true,
-          title: 'Удалить из актуального',
-          icon: Icons.delete_outline,
-          danger: true,
-        ),
-      ],
-    );
-    if (delete == true) await vm.deleteHighlight(h);
-  }
-
-  Future<void> _showContact(BuildContext context) async {
-    final e = vm.extras;
-    final value = await showInstaSheet<String>(
-      context,
-      title: 'Контактная информация',
-      items: [
-        if (e.phone.isNotEmpty)
-          SheetItem(value: e.phone, title: e.phone, icon: Icons.phone_outlined),
-        if (e.email.isNotEmpty)
-          SheetItem(value: e.email, title: e.email, icon: Icons.mail_outline),
-      ],
-    );
-    if (value == null) return;
-    await Clipboard.setData(ClipboardData(text: value));
-    if (context.mounted) showToast(context, 'Скопировано');
-  }
-
-  Future<void> _openNewPost(BuildContext context, CreateMode mode) async {
-    final posted = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => NewPostView(mode: mode)),
-    );
-    if (posted == true) {
-      vm.load();
-      if (context.mounted) {
-        showToast(context, switch (mode) {
-          CreateMode.reel => 'Видео Reels опубликовано',
-          CreateMode.post => 'Публикация опубликована',
-          CreateMode.story => 'История опубликована',
-        });
-      }
-    }
-  }
-
-  Future<void> _openAccounts(BuildContext context, ProfileModel p) async {
-    final add = await showInstaSheet<bool>(
-      context,
-      items: [
-        SheetItem(value: false, title: p.userName, icon: Icons.check_circle),
-        const SheetItem(
-          value: true,
-          title: 'Добавить аккаунт Instagram',
-          icon: Icons.add,
-        ),
-      ],
-    );
-    if (add == true && context.mounted) {
-      Navigator.pushNamed(context, AppRoutes.login);
-    }
-  }
-
-  Future<void> _openOtherMenu(BuildContext context, ProfileModel p) async {
-    final copy = await showInstaSheet<bool>(
-      context,
-      items: const [
-        SheetItem(
-          value: true,
-          title: 'Копировать имя пользователя',
-          icon: Icons.link,
-        ),
-      ],
-    );
-    if (copy == true) {
-      await Clipboard.setData(ClipboardData(text: '@${p.userName}'));
-      if (context.mounted) showToast(context, 'Скопировано');
-    }
-  }
-
-  Future<void> _openFollowList(BuildContext context, int tab) async {
-    final p = vm.profile;
-    if (p == null) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => FollowListView(
-          userId: p.userId,
-          userName: p.userName,
-          initialTab: tab,
-          followersCount: p.subscribersCount,
-          followingCount: p.subscriptionsCount,
-        ),
-      ),
-    );
-    vm.load();
-  }
-
-  Future<void> _openEdit(BuildContext context) async {
-    final changed = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => EditProfileView(profile: vm.profile)),
-    );
-    if (changed == true) {
-      vm.imageChanged();
-      vm.load();
-    }
-  }
-
-  Future<void> _toggleFollow(BuildContext context) async {
-    final ok = await vm.toggleFollow();
-    if (!ok && context.mounted && vm.error != null) {
-      showToast(context, vm.error!);
-    }
-  }
+  final String label;
+  final int value;
 
   @override
-  Widget build(BuildContext context) {
-    final p = vm.profile;
-    final canPop = _canPop(context);
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: canPop
-            ? const BackButton()
-            : (vm.isMine
-                  ? IconButton(
-                      icon: const Icon(Icons.add, size: 30),
-                      onPressed: () => _openCreate(context),
-                    )
-                  : null),
-        centerTitle: vm.isMine && !canPop,
-        title: GestureDetector(
-          onTap: p == null || !vm.isMine
-              ? null
-              : () => _openAccounts(context, p),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  vm.displayUserName,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title.copyWith(fontSize: 20),
-                ),
-              ),
-              if (vm.isMine && p != null)
-                const Icon(Icons.keyboard_arrow_down, size: 22),
-            ],
-          ),
-        ),
-        actions: [
-          if (vm.isMine)
-            IconButton(
-              icon: const Icon(Icons.menu, size: 28),
-              onPressed: () async {
-                await Navigator.pushNamed(context, AppRoutes.settings);
-                vm.load();
-              },
-            )
-          else if (p != null)
-            IconButton(
-              icon: const Icon(Icons.more_horiz),
-              onPressed: () => _openOtherMenu(context, p),
-            ),
-        ],
-      ),
-      body: StateView(
-        viewModel: vm,
-        isEmpty: p == null,
-        onRetry: vm.load,
-        child: p == null
-            ? const SizedBox.shrink()
-            : RefreshIndicator(
-                onRefresh: vm.load,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: ProfileHeader(
-                        profile: p,
-                        avatar: vm.avatar,
-                        postCount: vm.postCount,
-                        isMine: vm.isMine,
-                        aboutExpanded: vm.aboutExpanded,
-                        onExpandAbout: vm.expandAbout,
-                        onFollowers: () => _openFollowList(context, 0),
-                        onFollowing: () => _openFollowList(context, 1),
-                        onAddStory: () =>
-                            _openNewPost(context, CreateMode.story),
-                        displayName: vm.displayName,
-                        extras: vm.extras,
-                        highlights: vm.highlights,
-                        onHighlight: (h) => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => HighlightPlayerView(highlight: h),
-                          ),
-                        ),
-                        onHighlightLongPress: vm.isMine
-                            ? (h) => _deleteHighlight(context, h)
-                            : null,
-                        onNewHighlight: vm.isMine && vm.highlights.isNotEmpty
-                            ? () => _newHighlight(context)
-                            : null,
-                        onContact: () => _showContact(context),
-                        onAddBanner: () => _openEdit(context),
-                      ),
-                    ),
-                    if (vm.isMine)
-                      SliverToBoxAdapter(child: _dashboardCard(context, p)),
-                    SliverToBoxAdapter(child: _buttons(context, p)),
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: AppSizes.s),
-                    ),
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: ProfileTabsDelegate(
-                        selected: vm.tab,
-                        onTap: vm.selectTab,
-                      ),
-                    ),
-                    ..._content(context),
-                  ],
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget _buttons(BuildContext context, ProfileModel p) {
-    final List<Widget> children = vm.isMine
-        ? [
-            Expanded(
-              child: ProfileButton(
-                label: 'Редактировать профиль',
-                onTap: () => _openEdit(context),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: ProfileButton(
-                label: 'Поделиться профилем',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ShareProfileView(userName: p.userName, image: p.image),
-                  ),
-                ),
-              ),
-            ),
-          ]
-        : [
-            Expanded(
-              child: ProfileButton(
-                label: vm.isFollowing ? 'Подписки' : 'Подписаться',
-                icon: vm.isFollowing ? Icons.keyboard_arrow_down : null,
-                primary: !vm.isFollowing,
-                loading: vm.isLoading,
-                onTap: () => _toggleFollow(context),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: ProfileButton(
-                label: 'Сообщение',
-                onTap: () => Navigator.pushNamed(context, AppRoutes.chats),
-              ),
-            ),
-          ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.s, AppSizes.l, 0),
-      child: Row(children: children),
-    );
-  }
-
-  Widget _dashboardCard(BuildContext context, ProfileModel p) => Padding(
-    padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.m, AppSizes.l, 0),
-    child: Material(
-      color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(AppSizes.radius),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DashboardView(
-              followers: p.subscribersCount,
-              following: p.subscriptionsCount,
-              posts: vm.postCount,
-              reels: vm.reels.length,
-              promotions: vm.promotions,
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.l,
-            vertical: AppSizes.m,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Ваша панель',
-                style: AppTextStyles.username.copyWith(fontSize: 15),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.north_east,
-                    size: 14,
-                    color: AppColors.success,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                  Text(
-                    '${p.subscribersCount} подписчиков · ${vm.postCount} публикаций',
-                    style: AppTextStyles.caption.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text('$value', style: AppTextStyles.count),
+      Text(label, style: AppTextStyles.body),
+    ],
   );
-
-  List<Widget> _content(BuildContext context) {
-    final posts = vm.visiblePosts;
-    if (posts.isNotEmpty) {
-      return [
-        ProfileGrid(
-          posts: posts,
-          onTap: (post) => Navigator.pushNamed(
-            context,
-            AppRoutes.postDetails,
-            arguments: post.id,
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxl)),
-      ];
-    }
-    if (vm.isLoading) {
-      return const [
-        SliverToBoxAdapter(child: SizedBox(height: 200, child: LoadingView())),
-      ];
-    }
-    final mine = vm.isMine;
-    final empty = switch (vm.tab) {
-      ProfileTab.posts => ProfileEmptyTab(
-        icon: Icons.camera_alt_outlined,
-        title: mine ? 'Поделитесь фото и видео' : 'Публикаций пока нет',
-        subtitle: mine
-            ? 'Когда вы поделитесь фото и видео, они появятся в вашем профиле.'
-            : null,
-      ),
-      ProfileTab.reels => ProfileEmptyTab(
-        icon: Icons.slow_motion_video_outlined,
-        title: mine ? 'Создайте первое видео Reels' : 'Видео Reels пока нет',
-      ),
-      ProfileTab.reposts => ProfileEmptyTab(
-        icon: Icons.repeat,
-        title: 'Репостов пока нет',
-        subtitle: mine
-            ? 'Здесь будут публикации и видео Reels, которыми вы поделились.'
-            : null,
-      ),
-      ProfileTab.tagged => ProfileEmptyTab(
-        icon: Icons.assignment_ind_outlined,
-        title: mine ? 'Фото и видео с вами' : 'Отметок пока нет',
-        subtitle: mine
-            ? 'Здесь появятся фото и видео, на которых вас отметили.'
-            : null,
-      ),
-    };
-    return [
-      SliverToBoxAdapter(
-        child: Column(
-          children: [
-            empty,
-            if (mine &&
-                vm.tab != ProfileTab.tagged &&
-                vm.tab != ProfileTab.reposts)
-              TextButton(
-                onPressed: () => _openNewPost(
-                  context,
-                  vm.tab == ProfileTab.reels
-                      ? CreateMode.reel
-                      : CreateMode.post,
-                ),
-                child: Text(
-                  vm.tab == ProfileTab.reels
-                      ? 'Создать видео Reels'
-                      : 'Поделитесь первым фото',
-                ),
-              ),
-          ],
-        ),
-      ),
-    ];
-  }
 }

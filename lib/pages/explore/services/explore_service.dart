@@ -24,7 +24,7 @@ class ExploreService {
   Future<List<SearchUserModel>> searchUsers(String userName) async {
     final data = await _api.get(
       '/User/get-users',
-      query: {'UserName': userName, 'PageNumber': 1, 'PageSize': 30},
+      query: {'UserName': userName, 'PageSize': 30},
     );
     return JsonReader.list(data).map(SearchUserModel.fromJson).toList();
   }
@@ -56,9 +56,9 @@ class ExploreService {
   );
 
   /// GET /User/get-user-search-histories
-  Future<List<UserHistoryModel>> getUserSearchHistories() async {
+  Future<List<SearchHistoryModel>> getUserSearchHistories() async {
     final data = await _api.get('/User/get-user-search-histories');
-    return JsonReader.list(data).map(UserHistoryModel.fromJson).toList();
+    return JsonReader.list(data).map(SearchHistoryModel.fromJson).toList();
   }
 
   /// DELETE /User/delete-user-search-history?id=

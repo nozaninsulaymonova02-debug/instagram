@@ -2,8 +2,7 @@
 // Вазифа: САҲИФАИ ЯК ЧАТ.
 // Боло: аватар + ном (→ профил). Мобайн: паёмҳо (нав — поён), сана байни онҳо.
 // Поён: 📷 камера · «Паём...» · 🖼 сурат ё «Фиристодан».
-// Пахши дароз ба паём → реаксия / ҷавоб / фиристодан ба… / нусха / бекор кардан.
-// «•••» вақте ӯ менависад; «Дида шуд» зери охирин паёми ман; сатри «Ҷавоб ба …».
+// Пахши дароз ба паём → реаксия / нусха / бекор кардан.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:flutter/material.dart';
@@ -12,7 +11,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/pages/chat/view_models/chat_room_view_model.dart';
-import 'package:team3/pages/chat/widgets/forward_sheet.dart';
 import 'package:team3/pages/chat/widgets/message_actions_sheet.dart';
 import 'package:team3/pages/chat/widgets/message_bubble.dart';
 import 'package:team3/shared/api/api_file.dart';
@@ -76,30 +74,15 @@ class _ChatRoomViewState extends State<ChatRoomView> {
     final action = await showMessageActions(
       context,
       mine: mine,
-      hasText: m.body.isNotEmpty,
+      hasText: m.text.isNotEmpty,
       myReaction: vm.reactionsOn(m.id)[vm.myId]?.$1,
     );
     if (!mounted || action == null) return;
     switch (action) {
       case ReactAction(:final emoji):
         await vm.react(m, emoji);
-      case ReplyAction():
-        vm.setReply(m);
-      case ForwardAction():
-        final ids = await showForwardSheet(context, vm.chatsForForward());
-        if (ids == null || ids.isEmpty || !mounted) return;
-        final ok = await vm.forward(m, ids);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                ok ? 'Ба ${ids.length} чат фиристода шуд' : 'Фиристода нашуд',
-              ),
-            ),
-          );
-        }
       case CopyAction():
-        await Clipboard.setData(ClipboardData(text: m.body));
+        await Clipboard.setData(ClipboardData(text: m.text));
         if (mounted) {
           ScaffoldMessenger.of(context)
               .showSnackBar(const SnackBar(content: Text('Нусха гирифта шуд')));
@@ -159,11 +142,6 @@ class _ChatRoomViewState extends State<ChatRoomView> {
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
         final list = vm.messages;
-        // Охирин паёми ман — зери он «Дида шуд».
-        var lastMineId = -1;
-        for (final m in list) {
-          if (vm.isMine(m)) lastMineId = m.id;
-        }
         final partner = vm.partner;
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -212,15 +190,8 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                       horizontal: AppSizes.m,
                       vertical: AppSizes.s,
                     ),
-                    itemCount: list.length + (vm.theyTyping ? 1 : 0),
+                    itemCount: list.length,
                     itemBuilder: (context, index) {
-                      // ▶ «•••» — ҳамсуҳбат менависад (дар поёнтарин ҷо).
-                      if (vm.theyTyping) {
-                        if (index == 0) {
-                          return TypingBubble(image: partner?.userImage);
-                        }
-                        index--;
-                      }
                       final i = list.length - 1 - index;
                       final m = list[i];
                       final prev = i > 0 ? list[i - 1] : null;
@@ -243,20 +214,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                             ],
                             onLongPress: () => _onLongPress(vm, m),
                             onImageTap: () => _openImage(m),
-                            chatId: vm.chatId,
                           ),
-                          // ▶ «Дида шуд» зери охирин паёми ман.
-                          if (mine && m.id == lastMineId && vm.seenUpTo >= m.id)
-                            const Align(
-                              alignment: Alignment.centerRight,
-                              child: Padding(
-                                padding: EdgeInsets.only(right: 4, top: 2),
-                                child: Text(
-                                  'Дида шуд',
-                                  style: AppTextStyles.caption,
-                                ),
-                              ),
-                            ),
                         ],
                       );
                     },
@@ -274,55 +232,11 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                   ),
                 ),
               if (vm.sending) const LinearProgressIndicator(minHeight: 2),
-              if (vm.replyingTo != null) _replyBar(vm),
               _composer(vm),
             ],
           ),
         );
       },
-    );
-  }
-
-  // ▶ Сатри «Ҷавоб ба …» болои майдони навиштан (✕ — бекор).
-  Widget _replyBar(ChatRoomViewModel vm) {
-    final to = vm.replyingTo!;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(AppSizes.s, AppSizes.s, AppSizes.s, 0),
-      padding: const EdgeInsets.only(left: AppSizes.m),
-      decoration: BoxDecoration(
-        color: AppColors.inputFill,
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.reply, size: 18, color: AppColors.textSecondary),
-          const SizedBox(width: AppSizes.s),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vm.isMine(to)
-                      ? 'Ҷавоб ба худатон'
-                      : 'Ҷавоб ба ${to.userName}',
-                  style: AppTextStyles.username,
-                ),
-                Text(
-                  to.preview(mine: false),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.secondary,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Бекор',
-            icon: const Icon(Icons.close, size: 18),
-            onPressed: () => vm.setReply(null),
-          ),
-        ],
-      ),
     );
   }
 
@@ -366,7 +280,6 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                 minLines: 1,
                 maxLines: 5,
                 textInputAction: TextInputAction.send,
-                onChanged: vm.onTyping,
                 onSubmitted: (_) => _sendText(vm),
                 decoration: const InputDecoration(
                   hintText: 'Паём...',
