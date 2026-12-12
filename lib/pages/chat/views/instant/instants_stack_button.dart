@@ -15,6 +15,7 @@ import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/views/instant/instants_feed_page.dart';
 import 'package:team3/pages/chat/views/instant/instants_pager_page.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class InstantsStackButton extends StatelessWidget {
   const InstantsStackButton({super.key});
@@ -37,7 +38,7 @@ class InstantsStackButton extends StatelessWidget {
         // Акси навтарин — корти болоӣ (охирин дар Stack).
         final images = items.reversed.map((e) => e.message.file).toList();
         return Tooltip(
-          message: 'Аксҳои фаврӣ',
+          message: tr('Instant photos', 'Моментальные фото'),
           child: GestureDetector(
             // Акси дӯстон ҳаст → рост ба дидан (swipe); нест → саҳифаи
             // "Аксҳои фаврӣ" (акси нав, архив).

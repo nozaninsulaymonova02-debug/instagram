@@ -46,6 +46,7 @@ import 'package:team3/pages/chat/widgets/message_bubble.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/widgets/story_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ ЧАТ (як ҳамсуҳбат).
 class ChatRoomView extends StatefulWidget {
@@ -556,7 +557,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
       final f = await _picker.pickMedia();
       if (f != null) await _sendFile(f);
     } catch (e) {
-      if (mounted) showSnack(context, 'Файл интихоб нашуд: $e', error: true);
+      if (mounted)
+        showSnack(
+          context,
+          tr('Could not pick a file: $e', 'Не удалось выбрать файл: $e'),
+          error: true,
+        );
     }
   }
 
@@ -599,33 +605,38 @@ class _ChatRoomViewState extends State<ChatRoomView>
               item(
                 Icons.bookmark_border,
                 ChatColors.textPrimary,
-                'Сабтшудаҳо',
+                tr('Saved', 'Сохранённое'),
                 _sendSaved,
               ),
               item(
                 Icons.place_outlined,
                 ChatColors.error,
-                'Ҷойгиршавӣ',
+                tr('Location', 'Местоположение'),
                 _sendLocation,
               ),
               item(
                 Icons.brush_outlined,
                 ChatColors.primary,
-                'Расм кашидан',
+                tr('Draw', 'Рисовать'),
                 _sendDrawing,
               ),
               if (_hasCamera)
-                item(Icons.bolt, ChatColors.link, 'Акси фаврӣ', _takePhoto),
+                item(
+                  Icons.bolt,
+                  ChatColors.link,
+                  tr('Instant photo', 'Моментальное фото'),
+                  _takePhoto,
+                ),
               item(
                 Icons.photo_camera_outlined,
                 ChatColors.textPrimary,
-                'Сурат бо камера',
+                tr('Take a photo', 'Снять фото'),
                 _cameraPhoto,
               ),
               item(
                 Icons.photo_library_outlined,
                 ChatColors.success,
-                'Сурат ё видео аз галерея',
+                tr('Photo or video from gallery', 'Фото или видео из галереи'),
                 _pickGallery,
               ),
               item(
@@ -667,7 +678,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
       );
       if (f != null) await _sendFile(f);
     } catch (e) {
-      if (mounted) showSnack(context, 'Камера кушода нашуд: $e', error: true);
+      if (mounted)
+        showSnack(
+          context,
+          tr('Could not open the camera: $e', 'Не удалось открыть камеру: $e'),
+          error: true,
+        );
     }
   }
 
@@ -732,8 +748,14 @@ class _ChatRoomViewState extends State<ChatRoomView>
         showSnack(
           context,
           kIsWeb
-              ? 'Ба микрофон иҷозат нест — дар браузер 🔒 → Микрофон → Иҷозат'
-              : 'Ба микрофон иҷозат нест — дар танзимоти телефон иҷозат диҳед',
+              ? tr(
+                  'No microphone access — in the browser 🔒 → Microphone → Allow',
+                  'Нет доступа к микрофону — в браузере 🔒 → Микрофон → Разрешить',
+                )
+              : tr(
+                  'No microphone access — allow it in phone settings',
+                  'Нет доступа к микрофону — разрешите в настройках телефона',
+                ),
           error: true,
         );
       }
@@ -755,7 +777,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
       await _recorder.start(RecordConfig(encoder: encoder), path: path);
     } catch (e) {
       if (mounted) {
-        showSnack(context, 'Микрофон кор накард: $e', error: true);
+        showSnack(
+          context,
+          tr('Microphone failed: $e', 'Микрофон не сработал: $e'),
+          error: true,
+        );
       }
       return;
     }
@@ -776,7 +802,14 @@ class _ChatRoomViewState extends State<ChatRoomView>
     if (!send || path == null) return;
     if (_recDuration < const Duration(seconds: 1)) {
       if (mounted) {
-        showSnack(context, 'Паёми овозӣ хеле кӯтоҳ аст', error: true);
+        showSnack(
+          context,
+          tr(
+            'Voice message is too short',
+            'Голосовое сообщение слишком короткое',
+          ),
+          error: true,
+        );
       }
       return;
     }
@@ -822,20 +855,27 @@ class _ChatRoomViewState extends State<ChatRoomView>
         showSnack(
           context,
           ok == 0
-              ? 'Фиристода нашуд'
+              ? tr('Not sent', 'Не отправлено')
               : to.length == 1
-              ? 'Ба ${_c.nameFor(to.first)} фиристода шуд'
-              : 'Ба $ok чат фиристода шуд',
+              ? tr(
+                  'Sent to ${_c.nameFor(to.first)}',
+                  'Отправлено: ${_c.nameFor(to.first)}',
+                )
+              : tr('Sent to $ok chats', 'Отправлено в чаты: $ok'),
           error: ok == 0,
         );
       case MessageAction.copy:
-        showSnack(context, 'Нусха бардошта шуд');
+        showSnack(context, tr('Copied', 'Скопировано'));
       case MessageAction.save:
-        showSnack(context, 'Боргирӣ...');
+        showSnack(context, tr('Downloading...', 'Загрузка...'));
         final bytes = await _service.downloadFile(m.file!);
         if (!mounted) return;
         if (bytes == null) {
-          showSnack(context, 'Файл дастрас нест', error: true);
+          showSnack(
+            context,
+            tr('File not available', 'Файл недоступен'),
+            error: true,
+          );
           return;
         }
         try {
@@ -845,7 +885,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
           );
           if (mounted) showSnack(context, msg);
         } catch (e) {
-          if (mounted) showSnack(context, 'Захира нашуд: $e', error: true);
+          if (mounted)
+            showSnack(
+              context,
+              tr('Could not save: $e', 'Не удалось сохранить: $e'),
+              error: true,
+            );
         }
       case MessageAction.pin:
         await _c.pinMessage(widget.chat.chatId, m.messageId);
@@ -936,7 +981,10 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   children: [
                     Expanded(
                       child: Text(
-                        'Ба ${_c.nameFor(widget.chat)}',
+                        tr(
+                          'To ${_c.nameFor(widget.chat)}',
+                          'Кому: ${_c.nameFor(widget.chat)}',
+                        ),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -944,7 +992,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Бекор',
+                      tooltip: tr('Cancel', 'Отмена'),
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.pop(ctx, false),
                     ),
@@ -1005,8 +1053,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const Text(
-                      'Реаксияҳо',
+                    Text(
+                      tr('Reactions', 'Реакции'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -1016,7 +1064,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                     Positioned(
                       left: 4,
                       child: IconButton(
-                        tooltip: 'Пӯшидан',
+                        tooltip: tr('Close', 'Закрыть'),
                         icon: const Icon(Icons.close, size: 28),
                         onPressed: () => Navigator.pop(ctx),
                       ),
@@ -1044,7 +1092,9 @@ class _ChatRoomViewState extends State<ChatRoomView>
                         ),
                         title: Text(
                           u == _c.myId
-                              ? (_c.myUserName.isEmpty ? 'Шумо' : _c.myUserName)
+                              ? (_c.myUserName.isEmpty
+                                    ? tr('You', 'Вы')
+                                    : _c.myUserName)
                               : widget.chat.other.userName,
                           style: const TextStyle(
                             color: ChatColors.textPrimary,
@@ -1052,8 +1102,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
                           ),
                         ),
                         subtitle: u == _c.myId
-                            ? const Text(
-                                'Барои нест кардан пахш кунед',
+                            ? Text(
+                                tr('Tap to remove', 'Нажмите, чтобы удалить'),
                                 style: TextStyle(
                                   color: ChatColors.textSecondary,
                                 ),
@@ -1090,12 +1140,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(24, 24, 24, 20),
               child: Column(
                 children: [
                   Text(
-                    'Фиристодани паёмро бекор кунем?',
+                    tr('Unsend message?', 'Отменить отправку сообщения?'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: ChatColors.textPrimary,
@@ -1105,8 +1155,10 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Паём барои ҳамаи иштирокчиён нест мешавад, вале шояд '
-                    'касе онро аллакай дида бошад.',
+                    tr(
+                      'This will remove the message for everyone, but people may have already seen it.',
+                      'Сообщение будет удалено для всех, но его могли уже увидеть.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: ChatColors.textSecondary,
@@ -1118,13 +1170,16 @@ class _ChatRoomViewState extends State<ChatRoomView>
             ),
             const Divider(height: 1, color: ChatColors.divider),
             _dialogButton(
-              'Бекор кардани фиристодан',
+              tr('Unsend', 'Отменить отправку'),
               () => Navigator.pop(ctx, true),
               color: ChatColors.error,
               bold: true,
             ),
             const Divider(height: 1, color: ChatColors.divider),
-            _dialogButton('Бекор', () => Navigator.pop(ctx, false)),
+            _dialogButton(
+              tr('Cancel', 'Отмена'),
+              () => Navigator.pop(ctx, false),
+            ),
           ],
         ),
       ),
@@ -1163,15 +1218,18 @@ class _ChatRoomViewState extends State<ChatRoomView>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Сервери занг'),
+        title: Text(tr('Call server', 'Сервер звонков')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               call.localServer
-                  ? '📡 Пайваст аст'
-                  : 'Пайваст нест — занг тавассути чат меравад',
+                  ? tr('📡 Connected', '📡 Подключено')
+                  : tr(
+                      'Not connected — calls go through chat',
+                      'Не подключено — звонки идут через чат',
+                    ),
               style: TextStyle(
                 color: call.localServer
                     ? ChatColors.success
@@ -1181,13 +1239,19 @@ class _ChatRoomViewState extends State<ChatRoomView>
             const SizedBox(height: 12),
             TextField(
               controller: c,
-              decoration: const InputDecoration(
-                hintText: 'IP-и компютер, масалан 192.168.1.5',
+              decoration: InputDecoration(
+                hintText: tr(
+                  'Computer IP, e.g. 192.168.1.5',
+                  'IP компьютера, например 192.168.1.5',
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Дар компютер: dart run tool/call_server.dart',
+            Text(
+              tr(
+                'On the computer: dart run tool/call_server.dart',
+                'На компьютере: dart run tool/call_server.dart',
+              ),
               style: TextStyle(color: ChatColors.hint, fontSize: 12),
             ),
           ],
@@ -1195,11 +1259,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Бекор'),
+            child: Text(tr('Cancel', 'Отмена')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, c.text),
-            child: const Text('Сабт'),
+            child: Text(tr('Save', 'Сохранить')),
           ),
         ],
       ),
@@ -1209,7 +1273,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
     if (mounted) {
       showSnack(
         context,
-        call.localServer ? '📡 Ба сервери занг пайваст шуд' : 'Пайваст нашуд',
+        call.localServer
+            ? tr(
+                '📡 Connected to the call server',
+                '📡 Подключено к серверу звонков',
+              )
+            : tr('Could not connect', 'Не удалось подключиться'),
         error: !call.localServer,
       );
     }
@@ -1230,7 +1299,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
     // Пас аз занг: сабаб (масалан «Ҷавоб надод», «Пайваст нашуд: …»).
     final s = CallController.instance.status;
     if (mounted && s.isNotEmpty && !CallController.instance.busy) {
-      showSnack(context, s, error: s.startsWith('Пайваст нашуд'));
+      showSnack(
+        context,
+        s,
+        error: s.startsWith(tr('Could not connect', 'Не удалось подключиться')),
+      );
     }
   }
 
@@ -1376,18 +1449,21 @@ class _ChatRoomViewState extends State<ChatRoomView>
           GestureDetector(
             onLongPress: _callServerSettings,
             child: IconButton(
-              tooltip: 'Занг (пахши дароз — сервери занг)',
+              tooltip: tr(
+                'Call (long press — call server)',
+                'Звонок (долгое нажатие — сервер звонков)',
+              ),
               icon: const Icon(Icons.call_outlined),
               onPressed: () => _call(false),
             ),
           ),
           IconButton(
-            tooltip: 'Видеозанг',
+            tooltip: tr('Video call', 'Видеозвонок'),
             icon: const Icon(Icons.videocam_outlined),
             onPressed: () => _call(true),
           ),
           IconButton(
-            tooltip: 'Маълумот',
+            tooltip: tr('Details', 'Информация'),
             icon: Icon(_showInfo ? Icons.info : Icons.info_outline),
             onPressed: _openInfo,
           ),
@@ -1479,11 +1555,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
             ),
           ),
         if (seen)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 16, 4),
               child: Text(
-                'Дида шуд',
+                tr('Seen', 'Просмотрено'),
                 textAlign: TextAlign.right,
                 style: TextStyle(color: ChatColors.textSecondary, fontSize: 12),
               ),
@@ -1506,16 +1582,23 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   prev == null || m.date.difference(prev.date).inMinutes >= 60;
               // Паёми "мавзӯъ иваз шуд" — сатри хурд дар мобайн.
               if (m.isTheme || m.isBackground) {
-                final who = m.userId == _c.myId ? 'Шумо' : m.userName;
-                final what = m.isTheme ? 'мавзӯъро' : 'фонро';
+                final who = m.userId == _c.myId ? tr('You', 'Вы') : m.userName;
                 final label = m.isTheme
                     ? ChatTheme.byName(m.themeName).label
                     : ChatBackground.byName(m.backgroundName).label;
-                final suffix = m.userId == _c.myId ? 'ед' : '';
+                final text = m.isTheme
+                    ? tr(
+                        '$who changed the theme to «$label»',
+                        '$who: тема изменена на «$label»',
+                      )
+                    : tr(
+                        '$who changed the background to «$label»',
+                        '$who: фон изменён на «$label»',
+                      );
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(
-                    '$who $what ба «$label» иваз кард$suffix',
+                    text,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: ChatColors.textSecondary,
@@ -1598,7 +1681,10 @@ class _ChatRoomViewState extends State<ChatRoomView>
         child: Column(
           children: [
             Text(
-              '$name мехоҳад ба шумо паём фиристад.',
+              tr(
+                '$name wants to send you a message.',
+                '$name хочет отправить вам сообщение.',
+              ),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: ChatColors.textPrimary,
@@ -1606,8 +1692,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Ҷавоб нависед ё «Қабул»-ро пахш кунед — чат ба «Паёмҳо» мегузарад.',
+            Text(
+              tr(
+                'Reply or tap «Accept» — the chat moves to «Messages».',
+                'Ответьте или нажмите «Принять» — чат перейдёт в «Сообщения».',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
             ),
@@ -1617,8 +1706,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 Expanded(
                   child: TextButton(
                     onPressed: () => _c.toggleBlock(widget.chat.chatId),
-                    child: const Text(
-                      'Блок',
+                    child: Text(
+                      tr('Block', 'Заблокировать'),
                       style: TextStyle(color: ChatColors.error),
                     ),
                   ),
@@ -1634,8 +1723,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
                         Navigator.of(context).maybePop();
                       }
                     },
-                    child: const Text(
-                      'Нест кардан',
+                    child: Text(
+                      tr('Delete', 'Удалить'),
                       style: TextStyle(color: ChatColors.error),
                     ),
                   ),
@@ -1643,8 +1732,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 Expanded(
                   child: TextButton(
                     onPressed: () => _c.acceptRequest(widget.chat.chatId),
-                    child: const Text(
-                      'Қабул',
+                    child: Text(
+                      tr('Accept', 'Принять'),
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -1665,13 +1754,13 @@ class _ChatRoomViewState extends State<ChatRoomView>
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const Text(
-              'Шумо ин корбарро блок кардед.',
+            Text(
+              tr('You blocked this account.', 'Вы заблокировали этот аккаунт.'),
               style: TextStyle(color: ChatColors.textSecondary),
             ),
             TextButton(
               onPressed: () => _c.toggleBlock(widget.chat.chatId),
-              child: const Text('Блокро бардоштан'),
+              child: Text(tr('Unblock', 'Разблокировать')),
             ),
           ],
         ),
@@ -1714,7 +1803,9 @@ class _ChatRoomViewState extends State<ChatRoomView>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  mine ? 'Ҷавоб ба худатон' : 'Ҷавоб ба ${r.userName}',
+                  mine
+                      ? tr('Replying to yourself', 'Ответ себе')
+                      : tr('Replying to ${r.userName}', 'Ответ ${r.userName}'),
                   style: const TextStyle(
                     color: ChatColors.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -1802,7 +1893,9 @@ class _ChatRoomViewState extends State<ChatRoomView>
               onChanged: _onInputChanged,
               style: const TextStyle(color: ChatColors.textPrimary),
               decoration: InputDecoration(
-                hintText: _hasCamera ? 'Паём...' : 'Паём нависед...',
+                hintText: _hasCamera
+                    ? tr('Message...', 'Сообщение...')
+                    : tr('Message...', 'Напишите сообщение...'),
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -1830,17 +1923,17 @@ class _ChatRoomViewState extends State<ChatRoomView>
             )
           else ...[
             IconButton(
-              tooltip: 'Паёми овозӣ',
+              tooltip: tr('Voice message', 'Голосовое сообщение'),
               icon: const Icon(Icons.mic_none),
               onPressed: _startRecording,
             ),
             IconButton(
-              tooltip: 'Сурат ё видео',
+              tooltip: tr('Photo or video', 'Фото или видео'),
               icon: const Icon(Icons.image_outlined),
               onPressed: _pickGallery,
             ),
             IconButton(
-              tooltip: 'Стикер',
+              tooltip: tr('Sticker', 'Стикер'),
               icon: const Icon(Icons.sticky_note_2_outlined),
               onPressed: () async {
                 // Стикер = як emoji-и калон ҳамчун паёми алоҳида.
@@ -1854,7 +1947,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
             ),
             if (_hasCamera)
               IconButton(
-                tooltip: 'Бештар',
+                tooltip: tr('More', 'Ещё'),
                 icon: const Icon(Icons.add_circle_outline),
                 onPressed: _showMore,
               ),
@@ -1877,7 +1970,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Бекор',
+            tooltip: tr('Cancel', 'Отмена'),
             icon: const Icon(Icons.delete_outline, color: ChatColors.white),
             onPressed: () => _stopRecording(send: false),
           ),
@@ -1892,7 +1985,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
           ),
           const Spacer(),
           IconButton(
-            tooltip: 'Фиристодан',
+            tooltip: tr('Send', 'Отправить'),
             icon: const Icon(Icons.send, color: ChatColors.white),
             onPressed: () => _stopRecording(send: true),
           ),
@@ -1948,8 +2041,8 @@ class _EmptyChat extends StatelessWidget {
       child: Column(
         children: [
           _ProfileHeader(user: user),
-          const Text(
-            'Аввалин паёмро фиристед 👋',
+          Text(
+            tr('Send the first message 👋', 'Отправьте первое сообщение 👋'),
             style: TextStyle(color: ChatColors.textSecondary),
           ),
         ],
@@ -1995,7 +2088,7 @@ class _ProfileHeader extends StatelessWidget {
             // TODO(Rajabali): вақте саҳифаи профил тайёр шавад — профили user.id.
             onPressed: () => showSnack(
               context,
-              'Профили @${user.userName} — саҳифаи профилро Rajabali месозад',
+              tr('Profile @${user.userName}', 'Профиль @${user.userName}'),
             ),
             style: FilledButton.styleFrom(
               backgroundColor: ChatColors.tonalButton,
@@ -2004,8 +2097,8 @@ class _ProfileHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text(
-              'Дидани профил',
+            child: Text(
+              tr('View profile', 'Смотреть профиль'),
               style: TextStyle(
                 color: ChatColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -2099,7 +2192,7 @@ class _SendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Фиристодан',
+    message: tr('Send', 'Отправить'),
     child: Material(
       color: ChatColors.transparent,
       shape: const CircleBorder(),

@@ -12,6 +12,7 @@ import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Варақро мекушояд; пости интихобшударо бармегардонад.
 /// Пости сабтшударо интихоб мекунад ва [SharedRef] бармегардонад.
@@ -78,10 +79,10 @@ class _SavedSheetState extends State<_SavedSheet> {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'Сабтшудаҳо',
+            tr('Saved', 'Сохранённое'),
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
         ),
@@ -102,12 +103,14 @@ class _SavedSheetState extends State<_SavedSheet> {
               }
               final posts = snap.data!.where((p) => _id(p) != null).toList();
               if (posts.isEmpty) {
-                return const Center(
+                return Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Text(
-                      'Шумо ҳанӯз ягон пост сабт накардаед.\n'
-                      'Дар лента 🔖-ро пахш кунед.',
+                      tr(
+                        "You haven't saved any posts yet.\nTap 🔖 in the feed.",
+                        'Вы ещё ничего не сохранили.\nНажмите 🔖 в ленте.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: ChatColors.textSecondary),
                     ),

@@ -46,7 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('😂'), findsOneWidget);
-    expect(find.text('Ҷавоб додан'), findsOneWidget);
+    expect(find.text('Reply'), findsOneWidget);
     // Emoji болои паём аст.
     expect(
       tester.getCenter(find.text('😂')).dy,
@@ -63,7 +63,7 @@ void main() {
     final (_, actions) = await pump(tester, mine: true);
     await tester.longPress(find.text('Салом'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Бекор кардани фиристодан'));
+    await tester.tap(find.text('Unsend'));
     await tester.pumpAndSettle();
     expect(actions, [MessageAction.unsend]);
   });

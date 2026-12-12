@@ -3,6 +3,8 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: МОДЕЛҲОИ ЧАТ (маълумот аз сервер → объектҳои Dart).
 // ChatUser — корбар; ChatItem — як чат; ChatMessage — як паём;
+import 'package:team3/shared/i18n/app_language.dart';
+
 // SharedType/SharedRef — пост/reels/ҳикояи мубодилашуда.
 // Backend reply/instant/share/location надорад, бинобар ин онҳо дар сатри аввали
 // матни паём бо аломатҳо навишта мешаванд: "↪", "⚡instant", "🔗", "📍loc:".
@@ -72,14 +74,20 @@ class ChatItem {
 
 // ▶ НАВЪИ ПАЁМ: матн, сурат, видео, овоз, файл.
 enum MessageKind {
-  text('Паём'),
-  image('📷 Сурат'),
-  video('🎬 Видео'),
-  voice('🎤 Паёми овозӣ'),
-  file('📎 Файл');
+  text,
+  image,
+  video,
+  voice,
+  file;
 
-  final String label;
-  const MessageKind(this.label);
+  // Бо забони интихобшуда (Танзимот → Забон).
+  String get label => switch (this) {
+    text => tr('Message', 'Сообщение'),
+    image => tr('📷 Photo', '📷 Фото'),
+    video => tr('🎬 Video', '🎬 Видео'),
+    voice => tr('🎤 Voice message', '🎤 Голосовое сообщение'),
+    file => tr('📎 File', '📎 Файл'),
+  };
 }
 
 // ▶ ЯК ПАЁМ аз сервер.
@@ -323,11 +331,15 @@ class ChatMessage {
     final p = callParts;
     final video = p.length > 2 && p[2] == 'v';
     if (isCallStart) {
-      return video ? '🎥 Видеозанг сар шуд' : '📞 Занги овозӣ сар шуд';
+      return video
+          ? tr('🎥 Video call started', '🎥 Видеозвонок начат')
+          : tr('📞 Audio call started', '📞 Аудиозвонок начат');
     }
     final secs = p.length > 3 ? int.tryParse(p[3]) ?? 0 : 0;
-    final name = video ? 'Видеозанг' : 'Занги овозӣ';
-    if (secs <= 0) return '📞 $name · бепосух';
+    final name = video
+        ? tr('Video call', 'Видеозвонок')
+        : tr('Audio call', 'Аудиозвонок');
+    if (secs <= 0) return tr('📞 $name · missed', '📞 $name · пропущен');
     final mm = (secs ~/ 60).toString();
     final ss = (secs % 60).toString().padLeft(2, '0');
     return '📞 $name · $mm:$ss';
@@ -475,18 +487,21 @@ class ChatMessage {
   /// Матни кӯтоҳ барои рӯйхати чатҳо.
   String get preview {
     if (isCallLog) return callLogText;
-    if (isTheme) return '🎨 Мавзӯи чат иваз шуд';
-    if (isBackground) return '🖼 Фони чат иваз шуд';
+    if (isTheme) return tr('🎨 Chat theme changed', '🎨 Тема чата изменена');
+    if (isBackground)
+      return tr('🖼 Chat background changed', '🖼 Фон чата изменён');
     final r = reaction;
     if (r != null) {
-      return r.emoji.isEmpty ? 'Реаксия бекор шуд' : 'Реаксия ${r.emoji}';
+      return r.emoji.isEmpty
+          ? tr('Reaction removed', 'Реакция удалена')
+          : tr('Reaction ${r.emoji}', 'Реакция ${r.emoji}');
     }
-    if (isInstant) return '⚡ Акси фаврӣ';
+    if (isInstant) return tr('⚡ Instant photo', '⚡ Моментальное фото');
     final s = sharedRef;
     if (s != null) {
-      return '${s.type.label}${s.owner.isEmpty ? '' : ' аз @${s.owner}'}';
+      return '${s.type.label}${s.owner.isEmpty ? '' : ' ${tr('from', 'от')} @${s.owner}'}';
     }
-    if (isLocation) return '📍 Ҷойгиршавӣ';
+    if (isLocation) return tr('📍 Location', '📍 Местоположение');
     return body.isNotEmpty ? body : kind.label;
   }
 
@@ -495,38 +510,58 @@ class ChatMessage {
   String activity({required bool mine}) {
     if (isCallLog) return callLogText;
     if (isTheme) {
-      return mine ? 'Шумо мавзӯи чатро иваз кардед' : 'Мавзӯи чатро иваз кард';
+      return mine
+          ? tr('You changed the chat theme', 'Вы изменили тему чата')
+          : tr('Changed the chat theme', 'Изменил(а) тему чата');
     }
     if (isBackground) {
-      return mine ? 'Шумо фони чатро иваз кардед' : 'Фони чатро иваз кард';
+      return mine
+          ? tr('You changed the chat background', 'Вы изменили фон чата')
+          : tr('Changed the chat background', 'Изменил(а) фон чата');
     }
     final r = reaction;
     if (r != null) {
       if (r.emoji.isEmpty) {
-        return mine ? 'Шумо реаксияро бекор кардед' : 'Реаксияро бекор кард';
+        return mine
+            ? tr('You removed a reaction', 'Вы удалили реакцию')
+            : tr('Removed a reaction', 'Удалил(а) реакцию');
       }
       return mine
-          ? 'Шумо ба паём ${r.emoji} гузоштед'
-          : 'Ба паёми шумо ${r.emoji} гузошт';
+          ? tr(
+              'You reacted ${r.emoji} to a message',
+              'Вы отреагировали ${r.emoji} на сообщение',
+            )
+          : tr(
+              'Reacted ${r.emoji} to your message',
+              'Отреагировал(а) ${r.emoji} на ваше сообщение',
+            );
     }
-    if (mine) return 'Шумо: $preview';
-    if (isInstant) return '⚡ Акси фаврӣ фиристод';
+    if (mine) return tr('You: $preview', 'Вы: $preview');
+    if (isInstant)
+      return tr('⚡ Sent an instant photo', '⚡ Отправил(а) моментальное фото');
     final s = sharedRef;
     if (s != null) {
       return switch (s.type) {
-        SharedType.post => 'Пост фиристод',
-        SharedType.reel => 'Reels фиристод',
-        SharedType.story => 'Ҳикоя фиристод',
+        SharedType.post => tr('Sent a post', 'Отправил(а) публикацию'),
+        SharedType.reel => tr('Sent a reel', 'Отправил(а) Reels'),
+        SharedType.story => tr('Sent a story', 'Отправил(а) историю'),
       };
     }
-    if (isLocation) return 'Ҷойгиршавӣ фиристод';
-    if (isReply) return 'Ба паёми шумо ҷавоб дод: $body';
+    if (isLocation) return tr('Sent a location', 'Отправил(а) местоположение');
+    if (isReply)
+      return tr(
+        'Replied to your message: $body',
+        'Ответил(а) на ваше сообщение: $body',
+      );
     if (body.isEmpty) {
       return switch (kind) {
-        MessageKind.image => 'Сурат фиристод',
-        MessageKind.video => 'Видео фиристод',
-        MessageKind.voice => 'Паёми овозӣ фиристод',
-        MessageKind.file => 'Файл фиристод',
+        MessageKind.image => tr('Sent a photo', 'Отправил(а) фото'),
+        MessageKind.video => tr('Sent a video', 'Отправил(а) видео'),
+        MessageKind.voice => tr(
+          'Sent a voice message',
+          'Отправил(а) голосовое сообщение',
+        ),
+        MessageKind.file => tr('Sent a file', 'Отправил(а) файл'),
         MessageKind.text => preview,
       };
     }
@@ -570,12 +605,15 @@ class ChatMessage {
 
 // ▶ Навъи мубодила: пост, reels, ҳикоя.
 enum SharedType {
-  post('📷 Пост'),
-  reel('🎬 Reels'),
-  story('📖 Ҳикоя');
+  post,
+  reel,
+  story;
 
-  final String label;
-  const SharedType(this.label);
+  String get label => switch (this) {
+    post => tr('📷 Post', '📷 Публикация'),
+    reel => '🎬 Reels',
+    story => tr('📖 Story', '📖 История'),
+  };
 }
 
 // ▶ Истинод ба пост/reels/ҳикоя (навъ, id, соҳиб).

@@ -23,6 +23,7 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/models/story_item.dart';
 import 'package:team3/pages/chat/services/web_notifier.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ChatController extends ChangeNotifier {
   ChatController._();
@@ -483,7 +484,12 @@ class ChatController extends ChangeNotifier {
     final what = activityOf(chatId, fresh.first);
     WebNotifier.show(
       name,
-      fresh.length == 1 ? what : '${fresh.length} паёми нав · $what',
+      fresh.length == 1
+          ? what
+          : tr(
+              '${fresh.length} new messages · $what',
+              'Новых сообщений: ${fresh.length} · $what',
+            ),
       tag: 'chat-$chatId',
     );
   }
@@ -792,8 +798,14 @@ class ChatController extends ChangeNotifier {
       for (final x in _msgCache[chatId] ?? const <ChatMessage>[]) {
         if (x.messageId == r.target && x.isInstant) {
           return mine
-              ? 'Шумо ба акси фаврӣ ${r.emoji} гузоштед'
-              : 'Ба акси фаврии шумо ${r.emoji} гузошт';
+              ? tr(
+                  'You reacted ${r.emoji} to an instant photo',
+                  'Вы отреагировали ${r.emoji} на моментальное фото',
+                )
+              : tr(
+                  'Reacted ${r.emoji} to your instant photo',
+                  'Отреагировал(а) ${r.emoji} на ваше моментальное фото',
+                );
         }
       }
     }

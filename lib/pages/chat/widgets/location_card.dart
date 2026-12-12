@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class LocationCard extends StatelessWidget {
   final double lat;
@@ -65,7 +66,7 @@ class LocationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      label.isEmpty ? 'Ҷойгиршавӣ' : label,
+                      label.isEmpty ? tr('Location', 'Местоположение') : label,
                       style: const TextStyle(
                         color: ChatColors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -73,7 +74,10 @@ class LocationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · Кушодан дар харита',
+                      tr(
+                        '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · Open in Maps',
+                        '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · Открыть на карте',
+                      ),
                       style: const TextStyle(
                         color: ChatColors.link,
                         fontSize: 12,

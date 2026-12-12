@@ -11,6 +11,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Камераро мекушояд; акси гирифташударо бармегардонад (ё null).
 Future<XFile?> openCameraCapture(BuildContext context) => Navigator.of(context)
@@ -42,13 +43,16 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
     try {
       _cams = await availableCameras();
       if (_cams.isEmpty) {
-        setState(() => _error = 'Камера ёфт нашуд');
+        setState(() => _error = tr('No camera found', 'Камера не найдена'));
         return;
       }
       await _open(0);
     } catch (e) {
       setState(
-        () => _error = 'Камера кушода нашуд. Иҷозатро дар браузер санҷед.\n$e',
+        () => _error = tr(
+          'Could not open the camera. Check the browser permission.\n$e',
+          'Не удалось открыть камеру. Проверьте разрешение в браузере.\n$e',
+        ),
       );
     }
   }
@@ -76,7 +80,13 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
       });
     } catch (e) {
       await c.dispose();
-      if (mounted) setState(() => _error = 'Камера кушода нашуд: $e');
+      if (mounted)
+        setState(
+          () => _error = tr(
+            'Could not open the camera: $e',
+            'Не удалось открыть камеру: $e',
+          ),
+        );
     }
   }
 
@@ -89,7 +99,13 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
       final f = await c.takePicture();
       if (mounted) setState(() => _shot = f);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Акс гирифта нашуд: $e');
+      if (mounted)
+        setState(
+          () => _error = tr(
+            'Could not take a photo: $e',
+            'Не удалось сделать фото: $e',
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,7 +124,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
       backgroundColor: ChatColors.black,
       appBar: AppBar(
         backgroundColor: ChatColors.black,
-        title: const Text('Камера'),
+        title: Text(tr('Camera', 'Камера')),
       ),
       body: Column(
         children: [
@@ -153,8 +169,8 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                             Icons.refresh,
                             color: ChatColors.white,
                           ),
-                          label: const Text(
-                            'Аз нав',
+                          label: Text(
+                            tr('Retake', 'Переснять'),
                             style: TextStyle(color: ChatColors.white),
                           ),
                         ),
@@ -165,8 +181,8 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                             shape: const StadiumBorder(),
                           ),
                           icon: const Icon(Icons.send, color: ChatColors.white),
-                          label: const Text(
-                            'Фиристодан',
+                          label: Text(
+                            tr('Send', 'Отправить'),
                             style: TextStyle(color: ChatColors.white),
                           ),
                         ),
@@ -205,7 +221,10 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                           width: 56,
                           child: _cams.length > 1
                               ? IconButton(
-                                  tooltip: 'Камераи дигар',
+                                  tooltip: tr(
+                                    'Switch camera',
+                                    'Сменить камеру',
+                                  ),
                                   icon: const Icon(
                                     Icons.cameraswitch_outlined,
                                     color: ChatColors.white,

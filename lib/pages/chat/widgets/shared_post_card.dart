@@ -27,6 +27,7 @@ import 'package:team3/pages/chat/widgets/share_sheet.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class SharedPostCard extends StatefulWidget {
   final SharedRef ref;
@@ -112,7 +113,9 @@ class _SharedPostCardState extends State<SharedPostCard> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                story ? 'Ҳикоя дастрас нест' : 'Паём дастрас нест',
+                story
+                    ? tr('Story unavailable', 'История недоступна')
+                    : tr('Message unavailable', 'Сообщение недоступно'),
                 style: const TextStyle(
                   color: ChatColors.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -121,8 +124,14 @@ class _SharedPostCardState extends State<SharedPostCard> {
               const SizedBox(height: 4),
               Text(
                 story
-                    ? 'Мӯҳлати ҳикоя гузашт ё он нест карда шуд.'
-                    : 'Шояд соҳиби ин контент онро нест ё пинҳон карда бошад.',
+                    ? tr(
+                        'This story has expired or was deleted.',
+                        'История истекла или была удалена.',
+                      )
+                    : tr(
+                        'The owner may have deleted or hidden this content.',
+                        'Возможно, владелец удалил или скрыл этот контент.',
+                      ),
                 style: const TextStyle(
                   color: ChatColors.textSecondary,
                   fontSize: 13,
@@ -169,13 +178,13 @@ class _SharedPostCardState extends State<SharedPostCard> {
       children: [
         _sideButton(
           icon: Icons.send_outlined,
-          tooltip: 'Фиристодан',
+          tooltip: tr('Send', 'Отправить'),
           onTap: () => showShareSheet(context, widget.ref),
         ),
         const SizedBox(height: 10),
         _sideButton(
           icon: Icons.content_cut_rounded,
-          tooltip: 'Сохтан (ба ҳикояи худ)',
+          tooltip: tr('Create (to your story)', 'Создать (в свою историю)'),
           onTap: () => _toStory(c),
         ),
       ],
@@ -218,7 +227,9 @@ class _SharedPostCardState extends State<SharedPostCard> {
     if (!mounted) return;
     showSnack(
       context,
-      res.isSuccess ? 'Ба ҳикояи шумо гузошта шуд' : res.errorMessage,
+      res.isSuccess
+          ? tr('Added to your story', 'Добавлено в вашу историю')
+          : res.errorMessage,
       error: !res.isSuccess,
     );
   }

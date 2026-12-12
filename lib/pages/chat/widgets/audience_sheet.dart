@@ -14,6 +14,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Варақро мекушояд.
 Future<Audience?> showAudienceSheet(BuildContext context, Audience current) {
@@ -70,14 +71,14 @@ class _AudienceSheetState extends State<_AudienceSheet> {
               children: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Бекор',
+                  child: Text(
+                    tr('Cancel', 'Отмена'),
                     style: TextStyle(color: ChatColors.textPrimary),
                   ),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Бо кӣ мубодила кунем?',
+                    tr('Who can see it?', 'Кто может видеть?'),
                     style: TextStyle(
                       color: ChatColors.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -93,9 +94,12 @@ class _AudienceSheetState extends State<_AudienceSheet> {
             Audience.friends,
             icon: Icons.group,
             color: ChatColors.primary,
-            title: 'Дӯстон',
-            subtitle: const Text(
-              'Обунаҳо, обуначиён ва ҳамсуҳбатон',
+            title: tr('Friends', 'Друзья'),
+            subtitle: Text(
+              tr(
+                'Followers, following and chats',
+                'Подписчики, подписки и собеседники',
+              ),
               style: TextStyle(color: ChatColors.textSecondary),
             ),
           ),
@@ -103,14 +107,17 @@ class _AudienceSheetState extends State<_AudienceSheet> {
             Audience.closeFriends,
             icon: Icons.star,
             color: ChatColors.success,
-            title: 'Дӯстони наздик',
+            title: tr('Close friends', 'Близкие друзья'),
             subtitle: GestureDetector(
               onTap: _editCloseFriends,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '${_c.closeFriends.length} корбар',
+                    tr(
+                      '${_c.closeFriends.length} people',
+                      '${_c.closeFriends.length} чел.',
+                    ),
                     style: const TextStyle(color: ChatColors.textSecondary),
                   ),
                   const Icon(
@@ -132,12 +139,12 @@ class _AudienceSheetState extends State<_AudienceSheet> {
               backgroundColor: ChatColors.tonalButton,
               child: Icon(Icons.add, color: ChatColors.textPrimary),
             ),
-            title: const Text(
-              'Таҳрири дӯстони наздик',
+            title: Text(
+              tr('Edit close friends', 'Изменить близких друзей'),
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: const Text(
-              'Аз рӯйхати дӯстон интихоб кунед',
+            subtitle: Text(
+              tr('Choose from your friends', 'Выберите из списка друзей'),
               style: TextStyle(color: ChatColors.textSecondary),
             ),
             trailing: const Icon(Icons.chevron_right),
@@ -204,16 +211,19 @@ class _CloseFriendsDialogState extends State<_CloseFriendsDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: ChatColors.surface,
-      title: const Text('Дӯстони наздик'),
+      title: Text(tr('Close friends', 'Близкие друзья')),
       content: SizedBox(
         width: 360,
         height: 400,
         child: _friends == null
             ? const Center(child: CircularProgressIndicator())
             : _friends!.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
-                  'Ҳанӯз касе нест.\n(Ба касе нависед ё обуна шавед.)',
+                  tr(
+                    'No one yet.\n(Message someone or follow people.)',
+                    'Пока никого.\n(Напишите кому-нибудь или подпишитесь.)',
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: ChatColors.textSecondary),
                 ),
@@ -241,14 +251,14 @@ class _CloseFriendsDialogState extends State<_CloseFriendsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Бекор'),
+          child: Text(tr('Cancel', 'Отмена')),
         ),
         TextButton(
           onPressed: () async {
             await _c.saveCloseFriends(_selected);
             if (context.mounted) Navigator.pop(context);
           },
-          child: const Text('Сабт'),
+          child: Text(tr('Save', 'Сохранить')),
         ),
       ],
     );

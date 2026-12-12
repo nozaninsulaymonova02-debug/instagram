@@ -1,3 +1,5 @@
+import 'package:team3/shared/i18n/app_language.dart';
+
 // Соҳиб: Nozanin (Team Lead). Ҳамаи команда истифода мебарад, вале танҳо Team Lead тағйир медиҳад.
 /// Шакли умумии ҷавоби сервер:
 ///   оддӣ:          { data, errors, statusCode }
@@ -28,8 +30,9 @@ class ApiResponse<T> {
   bool get hasNextPage =>
       pageNumber != null && totalPage != null && pageNumber! < totalPage!;
 
-  String get errorMessage =>
-      errors.isNotEmpty ? errors.join('\n') : 'Хатогии номаълум';
+  String get errorMessage => errors.isNotEmpty
+      ? errors.join('\n')
+      : tr('Unknown error', 'Неизвестная ошибка');
 
   factory ApiResponse.fromJson(
     Map<String, dynamic> json, [

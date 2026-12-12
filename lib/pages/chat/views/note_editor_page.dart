@@ -21,6 +21,7 @@ import 'package:team3/pages/chat/widgets/audience_sheet.dart';
 import 'package:team3/pages/chat/widgets/emoji_picker.dart';
 import 'package:team3/pages/chat/widgets/music_picker.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Кушодан: компютер — диалог, телефон — саҳифа.
 Future<void> openNoteEditor(BuildContext context) {
@@ -91,14 +92,14 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
           if (current != null)
             TextButton(
               onPressed: () => Navigator.pop(ctx, ''),
-              child: const Text(
-                'Нест кардан',
+              child: Text(
+                tr('Delete', 'Удалить'),
                 style: TextStyle(color: ChatColors.error),
               ),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('Хуб'),
+            child: Text(tr('OK', 'ОК')),
           ),
         ],
       ),
@@ -143,9 +144,9 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Заметкаи нав',
+                tr('New note', 'Новая заметка'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ChatColors.textPrimary,
@@ -156,7 +157,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             ),
             if (_old != null)
               IconButton(
-                tooltip: 'Нест кардан',
+                tooltip: tr('Delete', 'Удалить'),
                 icon: const Icon(Icons.delete_outline, color: ChatColors.error),
                 onPressed: _delete,
               )
@@ -205,8 +206,11 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                             fontSize: 20,
                             fontWeight: FontWeight.w500,
                           ),
-                          decoration: const InputDecoration(
-                            hintText: 'Чӣ навгонӣ?...',
+                          decoration: InputDecoration(
+                            hintText: tr(
+                              'Share a thought...',
+                              'Поделитесь мыслями...',
+                            ),
                             hintStyle: TextStyle(color: ChatColors.noteHint),
                             counterText: '',
                             border: InputBorder.none,
@@ -308,8 +312,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                         _place != null,
                         () async {
                           final r = await _askText(
-                            'Ҷой',
-                            'Масалан: Душанбе',
+                            tr('Location', 'Место'),
+                            tr('e.g. Dushanbe', 'Например: Душанбе'),
                             _place,
                           );
                           if (r != null) {
@@ -358,7 +362,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'Мубодила бо: ${_audience.label}',
+                            tr(
+                              'Shared with: ${_audience.label}',
+                              'Кто видит: ${_audience.label}',
+                            ),
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
@@ -380,8 +387,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                   ),
                   shape: const StadiumBorder(),
                 ),
-                child: const Text(
-                  'Мубодила',
+                child: Text(
+                  tr('Share', 'Поделиться'),
                   style: TextStyle(
                     color: ChatColors.white,
                     fontWeight: FontWeight.w700,

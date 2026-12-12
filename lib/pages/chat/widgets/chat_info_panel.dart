@@ -15,6 +15,7 @@ import 'package:team3/pages/chat/widgets/snack.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/story_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ChatInfoPanel extends StatelessWidget {
   final ChatItem chat;
@@ -56,10 +57,10 @@ class ChatInfoPanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Фони чат',
+                  tr('Chat background', 'Фон чата'),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -156,10 +157,10 @@ class ChatInfoPanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Мавзӯи чат',
+                  tr('Chat theme', 'Тема чата'),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -181,8 +182,8 @@ class ChatInfoPanel extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: t.bubble(BorderRadius.circular(14)),
-                      child: const Text(
-                        'Салом! 👋',
+                      child: Text(
+                        tr('Hi! 👋', 'Привет! 👋'),
                         style: TextStyle(color: ChatColors.white, fontSize: 13),
                       ),
                     ),
@@ -222,7 +223,7 @@ class ChatInfoPanel extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Лақаб'),
+        title: Text(tr('Nickname', 'Псевдоним')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -232,11 +233,11 @@ class ChatInfoPanel extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, ''),
-            child: const Text('Тоза кардан'),
+            child: Text(tr('Clear', 'Очистить')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('Сабт'),
+            child: Text(tr('Save', 'Сохранить')),
           ),
         ],
       ),
@@ -251,16 +252,18 @@ class ChatInfoPanel extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Шикоят'),
-        content: const Text(
-          'Сервер ҳоло API барои шикоят надорад. '
-          'Вақте backend илова кунад, ин тугма кор мекунад.',
+        title: Text(tr('Report', 'Пожаловаться')),
+        content: Text(
+          tr(
+            'The server has no report API yet. This button will work once the backend adds it.',
+            'На сервере пока нет API для жалоб. Кнопка заработает, когда его добавят.',
+          ),
           style: TextStyle(color: ChatColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Хуб'),
+            child: Text(tr('OK', 'ОК')),
           ),
         ],
       ),
@@ -273,16 +276,16 @@ class ChatInfoPanel extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Чатро нест кунем?'),
+        title: Text(tr('Delete chat?', 'Удалить чат?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Бекор'),
+            child: Text(tr('Cancel', 'Отмена')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Нест кардан',
+            child: Text(
+              tr('Delete', 'Удалить'),
               style: TextStyle(color: ChatColors.error),
             ),
           ),
@@ -319,9 +322,9 @@ class ChatInfoPanel extends StatelessWidget {
                 child: Row(
                   children: [
                     const SizedBox(width: 16),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Маълумот',
+                        tr('Details', 'Информация'),
                         style: TextStyle(
                           color: ChatColors.textPrimary,
                           fontSize: 20,
@@ -339,7 +342,7 @@ class ChatInfoPanel extends StatelessWidget {
               const Divider(height: 1, color: ChatColors.divider),
               SwitchListTile(
                 secondary: const Icon(Icons.notifications_none),
-                title: const Text('Хомӯш кардани огоҳиҳо'),
+                title: Text(tr('Mute notifications', 'Отключить уведомления')),
                 value: muted,
                 onChanged: (_) => c.toggleMute(chat.chatId),
               ),
@@ -352,7 +355,7 @@ class ChatInfoPanel extends StatelessWidget {
                     c.themeOverride[chat.chatId] ?? currentTheme,
                   ).bubble(BorderRadius.circular(12)),
                 ),
-                title: const Text('Мавзӯъ'),
+                title: Text(tr('Theme', 'Тема')),
                 subtitle: Text(
                   ChatTheme.byName(c.themeOverride[chat.chatId] ?? currentTheme)
                       .label,
@@ -371,7 +374,7 @@ class ChatInfoPanel extends StatelessWidget {
                     border: Border.all(color: ChatColors.border),
                   ),
                 ),
-                title: const Text('Фон'),
+                title: Text(tr('Background', 'Фон')),
                 subtitle: Text(
                   _bgNow(c).label,
                   style: const TextStyle(color: ChatColors.textSecondary),
@@ -380,10 +383,10 @@ class ChatInfoPanel extends StatelessWidget {
                 onTap: () => _pickBackground(context),
               ),
               const Divider(height: 1, color: ChatColors.divider),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text(
-                  'Иштирокчиён',
+                  tr('Members', 'Участники'),
                   style: TextStyle(
                     color: ChatColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -401,23 +404,27 @@ class ChatInfoPanel extends StatelessWidget {
               const SizedBox(height: 16),
               const Divider(height: 1, color: ChatColors.divider),
               ListTile(
-                title: const Text('Лақабҳо'),
+                title: Text(tr('Nicknames', 'Псевдонимы')),
                 onTap: () => _nickname(context),
               ),
               ListTile(
-                title: Text(blocked ? 'Блокро бардоштан' : 'Блок кардан'),
+                title: Text(
+                  blocked
+                      ? tr('Unblock', 'Разблокировать')
+                      : tr('Block', 'Заблокировать'),
+                ),
                 onTap: () => c.toggleBlock(chat.chatId),
               ),
               ListTile(
-                title: const Text(
-                  'Шикоят кардан',
+                title: Text(
+                  tr('Report', 'Пожаловаться'),
                   style: TextStyle(color: ChatColors.error),
                 ),
                 onTap: () => _report(context),
               ),
               ListTile(
-                title: const Text(
-                  'Нест кардани чат',
+                title: Text(
+                  tr('Delete chat', 'Удалить чат'),
                   style: TextStyle(color: ChatColors.error),
                 ),
                 onTap: () => _delete(context),

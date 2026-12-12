@@ -18,6 +18,7 @@ import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/call_controller.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ ЭКРАНИ ЗАНГРО МЕКУШОЯД (агар аллакай кушода набошад).
 Future<void> openCallPage(BuildContext context) async {
@@ -133,7 +134,10 @@ class _CallPageState extends State<CallPage> {
                   children: [
                     if (c.state != CallState.incoming)
                       IconButton(
-                        tooltip: 'Хурд кардан (бозгашт ба чат)',
+                        tooltip: tr(
+                          'Minimize (back to chat)',
+                          'Свернуть (назад в чат)',
+                        ),
                         icon: const Icon(
                           Icons.close_fullscreen_rounded,
                           color: ChatColors.white,
@@ -162,10 +166,10 @@ class _CallPageState extends State<CallPage> {
                 ),
                 const SizedBox(height: 6),
                 if (c.localServer)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 4),
                     child: Text(
-                      '📡 сервери маҳаллӣ',
+                      tr('📡 local server', '📡 локальный сервер'),
                       style: TextStyle(color: ChatColors.success, fontSize: 12),
                     ),
                   ),
@@ -173,7 +177,9 @@ class _CallPageState extends State<CallPage> {
                   c.state == CallState.active
                       ? c.durationText
                       : c.status.isEmpty
-                      ? (c.video ? 'Видеозанг' : 'Занги овозӣ')
+                      ? (c.video
+                            ? tr('Video call', 'Видеозвонок')
+                            : tr('Audio call', 'Аудиозвонок'))
                       : c.status,
                   style: const TextStyle(
                     color: ChatColors.textSecondary,
@@ -260,14 +266,14 @@ class _CallPageState extends State<CallPage> {
       _round(
         icon: Icons.call_end_rounded,
         color: ChatColors.error,
-        label: 'Рад',
+        label: tr('Decline', 'Отклонить'),
         onTap: _call.decline,
         size: 70,
       ),
       _round(
         icon: _call.video ? Icons.videocam_rounded : Icons.call_rounded,
         color: ChatColors.success,
-        label: 'Қабул',
+        label: tr('Accept', 'Принять'),
         onTap: _call.accept,
         size: 70,
       ),
@@ -284,7 +290,7 @@ class _CallPageState extends State<CallPage> {
           icon: c.micOff ? Icons.mic_off_rounded : Icons.mic_rounded,
           color: c.micOff ? ChatColors.white : ChatColors.tonalButton,
           iconColor: c.micOff ? ChatColors.splashBackground : ChatColors.white,
-          label: c.micOff ? 'Бе овоз' : 'Микрофон',
+          label: c.micOff ? tr('Muted', 'Без звука') : tr('Mic', 'Микрофон'),
           onTap: c.toggleMic,
         ),
         if (c.video) ...[
@@ -296,13 +302,13 @@ class _CallPageState extends State<CallPage> {
             iconColor: c.camOff
                 ? ChatColors.splashBackground
                 : ChatColors.white,
-            label: 'Камера',
+            label: tr('Camera', 'Камера'),
             onTap: c.toggleCam,
           ),
           _round(
             icon: Icons.cameraswitch_rounded,
             color: ChatColors.tonalButton,
-            label: 'Иваз',
+            label: tr('Flip', 'Сменить'),
             onTap: c.switchCamera,
           ),
         ] else
@@ -314,13 +320,13 @@ class _CallPageState extends State<CallPage> {
             iconColor: c.speakerOn
                 ? ChatColors.splashBackground
                 : ChatColors.white,
-            label: 'Баландгӯяк',
+            label: tr('Speaker', 'Динамик'),
             onTap: c.toggleSpeaker,
           ),
         _round(
           icon: Icons.call_end_rounded,
           color: ChatColors.error,
-          label: 'Тамом',
+          label: tr('End', 'Завершить'),
           onTap: () => c.hangUp(),
         ),
       ],

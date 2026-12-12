@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Саҳифаро мекушояд; расмро (PNG) бармегардонад.
 /// Саҳифаи расмкашӣ. PNG-ро бармегардонад ё null.
@@ -72,17 +73,17 @@ class _DrawPageState extends State<DrawPage> {
       backgroundColor: ChatColors.background,
       appBar: AppBar(
         backgroundColor: ChatColors.background,
-        title: const Text('Расм кашидан'),
+        title: Text(tr('Draw', 'Рисовать')),
         actions: [
           IconButton(
-            tooltip: 'Бекор',
+            tooltip: tr('Cancel', 'Отмена'),
             icon: const Icon(Icons.undo),
             onPressed: _strokes.isEmpty
                 ? null
                 : () => setState(() => _strokes.removeLast()),
           ),
           IconButton(
-            tooltip: 'Тоза',
+            tooltip: tr('Clear', 'Очистить'),
             icon: const Icon(Icons.delete_outline),
             onPressed: _strokes.isEmpty
                 ? null
@@ -90,8 +91,8 @@ class _DrawPageState extends State<DrawPage> {
           ),
           TextButton(
             onPressed: _strokes.isEmpty || _saving ? null : _done,
-            child: const Text(
-              'Фиристодан',
+            child: Text(
+              tr('Send', 'Отправить'),
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

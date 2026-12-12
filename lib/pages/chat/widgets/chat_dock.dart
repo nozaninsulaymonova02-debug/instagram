@@ -19,6 +19,7 @@ import 'package:team3/pages/chat/views/chat_room_view.dart';
 import 'package:team3/pages/chat/widgets/chat_nav_icon.dart';
 import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ChatDock extends StatefulWidget {
   /// ⤢ — кушодани саҳифаи пурраи Чат (масалан, иваз кардани таб).
@@ -119,8 +120,8 @@ class _ChatDockState extends State<ChatDock> {
                 ],
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Паёмҳо',
+              Text(
+                tr('Messages', 'Сообщения'),
                 style: TextStyle(
                   color: ChatColors.textPrimary,
                   fontSize: 15,
@@ -201,9 +202,9 @@ class _ChatDockState extends State<ChatDock> {
           padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Паёмҳо',
+                  tr('Messages', 'Сообщения'),
                   style: TextStyle(
                     color: ChatColors.textPrimary,
                     fontSize: 17,
@@ -213,7 +214,7 @@ class _ChatDockState extends State<ChatDock> {
               ),
               if (widget.onOpenFull != null)
                 IconButton(
-                  tooltip: 'Кушодан дар саҳифаи пурра',
+                  tooltip: tr('Open full page', 'Открыть на всю страницу'),
                   icon: const Icon(Icons.open_in_full, size: 20),
                   onPressed: () {
                     setState(() => _open = false);
@@ -221,7 +222,7 @@ class _ChatDockState extends State<ChatDock> {
                   },
                 ),
               IconButton(
-                tooltip: 'Пӯшидан',
+                tooltip: tr('Close', 'Закрыть'),
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(() => _open = false),
               ),
@@ -233,9 +234,9 @@ class _ChatDockState extends State<ChatDock> {
           child: !_c.loadedOnce && chats.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : chats.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'Ҳанӯз паём нест',
+                    tr('No messages yet', 'Сообщений пока нет'),
                     style: TextStyle(color: ChatColors.textSecondary),
                   ),
                 )

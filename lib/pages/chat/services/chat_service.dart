@@ -16,6 +16,7 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/reel_details.dart';
 import 'package:team3/pages/chat/models/shared_content.dart';
 import 'package:team3/pages/chat/models/story_item.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ChatService {
   final _api = ApiClient.instance;
@@ -208,7 +209,10 @@ class ChatService {
     if (!m.hasFile) return sendMessage(toChatId, text: text);
     final data = bytes ?? await downloadFile(m.file!);
     if (data == null) {
-      return ApiResponse.failure('Файл дигар дастрас нест', 404);
+      return ApiResponse.failure(
+        tr('File is no longer available', 'Файл больше недоступен'),
+        404,
+      );
     }
     return sendFileBytes(toChatId, data, m.file!, text: text);
   }

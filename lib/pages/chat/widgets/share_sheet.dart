@@ -27,6 +27,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Кушодан: компютер — диалог, телефон — варақи поён.
 /// [onAddToStory] — агар дода шавад, тугмаи "Ба ҳикоя" онро даъват мекунад
@@ -155,7 +156,9 @@ class _ShareSheetState extends State<_ShareSheet> {
     Navigator.pop(context);
     showSnack(
       context,
-      error == null ? 'Фиристода шуд ($ok)' : 'Фиристода: $ok. Хато: $error',
+      error == null
+          ? tr('Sent ($ok)', 'Отправлено ($ok)')
+          : tr('Sent: $ok. Failed: $error', 'Отправлено: $ok. Ошибок: $error'),
       error: error != null,
     );
   }
@@ -185,7 +188,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             controller: _search,
             onChanged: _onSearch,
             decoration: InputDecoration(
-              hintText: 'Ҷустуҷӯ',
+              hintText: tr('Search', 'Поиск'),
               prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
               filled: true,
               fillColor: ChatColors.tonalButton,
@@ -203,9 +206,9 @@ class _ShareSheetState extends State<_ShareSheet> {
         ),
         Expanded(
           child: list.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'Касе ёфт нашуд',
+                    tr('No one found', 'Никого не найдено'),
                     style: TextStyle(color: ChatColors.textSecondary),
                   ),
                 )
@@ -269,8 +272,8 @@ class _ShareSheetState extends State<_ShareSheet> {
               children: [
                 TextField(
                   controller: _text,
-                  decoration: const InputDecoration(
-                    hintText: 'Паём нависед...',
+                  decoration: InputDecoration(
+                    hintText: tr('Message...', 'Напишите сообщение...'),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -293,8 +296,11 @@ class _ShareSheetState extends State<_ShareSheet> {
                           )
                         : Text(
                             _selected.length == 1
-                                ? 'Фиристодан'
-                                : 'Ба ҳар кас алоҳида фиристодан',
+                                ? tr('Send', 'Отправить')
+                                : tr(
+                                    'Send separately',
+                                    'Отправить по отдельности',
+                                  ),
                             style: const TextStyle(
                               color: ChatColors.white,
                               fontWeight: FontWeight.w700,
@@ -313,25 +319,42 @@ class _ShareSheetState extends State<_ShareSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _action(Icons.add_circle_outline, 'Ба ҳикоя', () {
-                    Navigator.pop(context);
-                    if (widget.onAddToStory != null) {
-                      widget.onAddToStory!();
-                    } else {
-                      showSnack(context, 'Ҳикояҳоро Nozanin месозад — ба зудӣ');
-                    }
-                  }),
-                  _action(Icons.link, 'Нусхаи пайванд', () async {
+                  _action(
+                    Icons.add_circle_outline,
+                    tr('Add to story', 'В историю'),
+                    () {
+                      Navigator.pop(context);
+                      if (widget.onAddToStory != null) {
+                        widget.onAddToStory!();
+                      } else {
+                        showSnack(context, tr('Coming soon', 'Скоро'));
+                      }
+                    },
+                  ),
+                  _action(
+                    Icons.link,
+                    tr('Copy link', 'Копировать ссылку'),
+                    () async {
+                      await Clipboard.setData(ClipboardData(text: _link));
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                      showSnack(
+                        context,
+                        tr('Link copied', 'Ссылка скопирована'),
+                      );
+                    },
+                  ),
+                  _action(Icons.ios_share, tr('Share', 'Поделиться'), () async {
                     await Clipboard.setData(ClipboardData(text: _link));
                     if (!context.mounted) return;
                     Navigator.pop(context);
-                    showSnack(context, 'Пайванд нусха шуд');
-                  }),
-                  _action(Icons.ios_share, 'Мубодила', () async {
-                    await Clipboard.setData(ClipboardData(text: _link));
-                    if (!context.mounted) return;
-                    Navigator.pop(context);
-                    showSnack(context, 'Пайванд нусха шуд — ба ҳар ҷо гузоред');
+                    showSnack(
+                      context,
+                      tr(
+                        'Link copied — paste it anywhere',
+                        'Ссылка скопирована — вставьте куда угодно',
+                      ),
+                    );
                   }),
                 ],
               ),

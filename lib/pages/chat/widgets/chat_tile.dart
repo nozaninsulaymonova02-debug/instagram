@@ -14,6 +14,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/story_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Амалҳо: pin, mute, нест кардан.
 enum _ChatAction { pin, mute, delete }
@@ -34,12 +35,15 @@ class ChatTile extends StatelessWidget {
   // ▶ Матни охирин паём.
   String _preview(ChatController c) {
     final m = c.lastMessage[chat.chatId];
-    if (m == null) return 'Паём нест';
+    if (m == null) return tr('No messages', 'Нет сообщений');
     // 2+ нахонда → шумораи дақиқ: "7 паёми нав · Сурат фиристод".
     final n = c.unread[chat.chatId] ?? 0;
     if (n >= 2) {
-      return '${n > 99 ? '99+' : '$n'} паёми нав · '
-          '${c.activityOf(chat.chatId, m)}';
+      final count = n > 99 ? '99+' : '$n';
+      return tr(
+        '$count new messages · ${c.activityOf(chat.chatId, m)}',
+        'Новых сообщений: $count · ${c.activityOf(chat.chatId, m)}',
+      );
     }
     return c.activityOf(chat.chatId, m);
   }
@@ -57,20 +61,23 @@ class ChatTile extends StatelessWidget {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: ChatColors.surface,
-            title: const Text('Чатро нест кунем?'),
+            title: Text(tr('Delete chat?', 'Удалить чат?')),
             content: Text(
-              'Чат бо ${chat.other.userName} ва ҳамаи паёмҳо нест мешаванд.',
+              tr(
+                'The chat with ${chat.other.userName} and all messages will be deleted.',
+                'Чат с ${chat.other.userName} и все сообщения будут удалены.',
+              ),
               style: const TextStyle(color: ChatColors.textSecondary),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Бекор'),
+                child: Text(tr('Cancel', 'Отмена')),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text(
-                  'Нест кардан',
+                child: Text(
+                  tr('Delete', 'Удалить'),
                   style: TextStyle(color: ChatColors.error),
                 ),
               ),
@@ -231,7 +238,7 @@ class ChatTile extends StatelessWidget {
                     maintainAnimation: true,
                     maintainState: true,
                     child: PopupMenuButton<_ChatAction>(
-                      tooltip: 'Меню',
+                      tooltip: tr('Menu', 'Меню'),
                       icon: const Icon(
                         Icons.more_horiz,
                         color: ChatColors.textSecondary,
@@ -244,19 +251,23 @@ class ChatTile extends StatelessWidget {
                       itemBuilder: (_) => [
                         _item(
                           _ChatAction.pin,
-                          isPinned ? 'Аз боло гирифтан' : 'Ба боло часпонидан',
+                          isPinned
+                              ? tr('Unpin', 'Открепить')
+                              : tr('Pin', 'Закрепить'),
                           isPinned ? Icons.push_pin : Icons.push_pin_outlined,
                         ),
                         _item(
                           _ChatAction.mute,
-                          isMuted ? 'Огоҳиро фаъол кардан' : 'Хомӯш кардан',
+                          isMuted
+                              ? tr('Unmute', 'Включить уведомления')
+                              : tr('Mute', 'Без звука'),
                           isMuted
                               ? Icons.notifications_active_outlined
                               : Icons.notifications_off_outlined,
                         ),
                         _item(
                           _ChatAction.delete,
-                          'Нест кардан',
+                          tr('Delete', 'Удалить'),
                           Icons.delete_outline,
                           color: ChatColors.error,
                         ),
@@ -304,7 +315,9 @@ class ChatTile extends StatelessWidget {
               leading: Icon(
                 isPinned ? Icons.push_pin : Icons.push_pin_outlined,
               ),
-              title: Text(isPinned ? 'Аз боло гирифтан' : 'Ба боло часпонидан'),
+              title: Text(
+                isPinned ? tr('Unpin', 'Открепить') : tr('Pin', 'Закрепить'),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _onAction(context, _ChatAction.pin);
@@ -312,7 +325,11 @@ class ChatTile extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.notifications_off_outlined),
-              title: Text(isMuted ? 'Огоҳиро фаъол кардан' : 'Хомӯш кардан'),
+              title: Text(
+                isMuted
+                    ? tr('Unmute', 'Включить уведомления')
+                    : tr('Mute', 'Без звука'),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _onAction(context, _ChatAction.mute);
@@ -323,8 +340,8 @@ class ChatTile extends StatelessWidget {
                 Icons.delete_outline,
                 color: ChatColors.error,
               ),
-              title: const Text(
-                'Нест кардан',
+              title: Text(
+                tr('Delete', 'Удалить'),
                 style: TextStyle(color: ChatColors.error),
               ),
               onTap: () {

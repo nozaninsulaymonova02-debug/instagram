@@ -18,6 +18,7 @@ import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
 import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
 import 'package:team3/pages/chat/views/instant/instant_viewer_page.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class InstantsFeedPage extends StatefulWidget {
   const InstantsFeedPage({super.key});
@@ -67,13 +68,13 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Аксҳои фаврӣ',
+        title: Text(
+          tr('Instant photos', 'Моментальные фото'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
-            tooltip: 'Аксҳои ман',
+            tooltip: tr('My photos', 'Мои фото'),
             icon: const Icon(Icons.grid_view_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const InstantArchivePage()),
@@ -86,7 +87,7 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
               backgroundColor: ChatColors.primary,
               foregroundColor: ChatColors.white,
               icon: const Icon(Icons.photo_camera),
-              label: const Text('Акси нав'),
+              label: Text(tr('New photo', 'Новое фото')),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const InstantCameraPage()),
               ),
@@ -109,8 +110,8 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                       color: ChatColors.hint,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Ҳанӯз акси фаврӣ нест',
+                    Text(
+                      tr('No instant photos yet', 'Моментальных фото пока нет'),
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -119,9 +120,14 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                     const SizedBox(height: 6),
                     Text(
                       _phone
-                          ? 'Аксҳои дӯстон дар ҳамин ҷо мемонанд.\n'
-                                'Акси худро бо тугмаи «Акси нав» гиред.'
-                          : 'Аксҳои дӯстон дар ҳамин ҷо мемонанд.',
+                          ? tr(
+                              "Your friends' photos stay here.\nTake your own with «New photo».",
+                              'Фото друзей остаются здесь.\nСделайте своё кнопкой «Новое фото».',
+                            )
+                          : tr(
+                              'Your friends\' photos stay here.',
+                              'Фото друзей остаются здесь.',
+                            ),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: ChatColors.textSecondary),
                     ),

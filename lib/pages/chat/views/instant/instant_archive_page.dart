@@ -14,6 +14,7 @@ import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_viewer.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ АРХИВ.
 class InstantArchivePage extends StatefulWidget {
@@ -60,17 +61,17 @@ class _InstantArchivePageState extends State<InstantArchivePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Аксҳои фаврии шумо',
+        title: Text(
+          tr('Your instant photos', 'Ваши моментальные фото'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
       ),
       body: _items == null
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
-                'Ҳоло акси фаврӣ нест',
+                tr('No instant photos yet', 'Моментальных фото пока нет'),
                 style: TextStyle(color: ChatColors.textSecondary),
               ),
             )
@@ -80,13 +81,18 @@ class _InstantArchivePageState extends State<InstantArchivePage> {
                 slivers: [
                   const SliverToBoxAdapter(child: _Info()),
                   ..._section(
-                    'Охирин 24 соат',
-                    'Дастрас барои дидан',
+                    tr('Last 24 hours', 'Последние 24 часа'),
+                    tr('Available to view', 'Доступно для просмотра'),
                     day,
                     items,
                   ),
-                  ..._section('Дар ҳамин ҳафта', null, week, items),
-                  ..._section('Пештар', null, older, items),
+                  ..._section(
+                    tr('This week', 'На этой неделе'),
+                    null,
+                    week,
+                    items,
+                  ),
+                  ..._section(tr('Earlier', 'Ранее'), null, older, items),
                   const SliverToBoxAdapter(child: SizedBox(height: 24)),
                 ],
               ),
@@ -168,14 +174,16 @@ class _Info extends StatelessWidget {
       color: ChatColors.surface,
       borderRadius: BorderRadius.circular(12),
     ),
-    child: const Row(
+    child: Row(
       children: [
         Icon(Icons.burst_mode_outlined, color: ChatColors.link, size: 32),
         SizedBox(width: 12),
         Expanded(
           child: Text(
-            'Ҳамаи аксҳои фаврии шумо дар ҳамин ҷо нигоҳ дошта мешаванд. '
-            'Дӯстон онҳоро ҳамеша дида метавонанд.',
+            tr(
+              'All your instant photos are kept here. Friends can always see them.',
+              'Все ваши моментальные фото хранятся здесь. Друзья всегда могут их увидеть.',
+            ),
             style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
         ),

@@ -12,6 +12,7 @@ import 'package:team3/shared/design/chat_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class VoicePlayer extends StatefulWidget {
   final String fileName;
@@ -107,8 +108,11 @@ class _VoicePlayerState extends State<VoicePlayer> {
       // Пахш → боз кӯшиш.
       return GestureDetector(
         onTap: _toggle,
-        child: const Text(
-          '🎤 Овоз кушода нашуд — пахш кунед, боз кӯшиш',
+        child: Text(
+          tr(
+            '🎤 Could not play audio — tap to retry',
+            '🎤 Не удалось воспроизвести — нажмите, чтобы повторить',
+          ),
           style: TextStyle(color: ChatColors.white70),
         ),
       );
