@@ -92,7 +92,12 @@ class StoriesBarView extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok ? 'Story илова шуд' : 'Story бор нашуд. Боз кӯшиш кунед.',
+          ok
+              ? tr('Story added', 'История добавлена')
+              : tr(
+                  'Could not upload the story. Try again.',
+                  'Не удалось загрузить историю. Попробуйте снова.',
+                ),
         ),
       ),
     );

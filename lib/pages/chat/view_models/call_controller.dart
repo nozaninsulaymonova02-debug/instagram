@@ -23,6 +23,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ ҲОЛАТИ ЗАНГ.
 enum CallState {
@@ -99,7 +100,7 @@ class CallController extends ChangeNotifier {
   // ▶ ОҒОЗИ ГӮШ ДОДАН: ҳар 3 сония занги даромадаро месанҷад.
   //   (ChatNavIcon / ChatBadgeIcon даъват мекунанд — онҳо ҳамеша дар экран.)
   void startListening() {
-    _poll ??= Timer.periodic(const Duration(seconds: 3), (_) => _check());
+    _poll ??= Timer.periodic(Duration(seconds: 3), (_) => _check());
     _connectWs();
   }
 
@@ -140,7 +141,7 @@ class CallController extends ChangeNotifier {
 
   // ▶ МАН ЗАНГ МЕЗАНАМ.
   Future<String?> start(ChatItem to, {required bool withVideo}) async {
-    if (busy) return 'Аллакай занг ҳаст';
+    if (busy) return tr('A call is already in progress', 'Звонок уже идёт');
     chat = to;
     video = withVideo;
     _iAmCaller = true;
@@ -148,7 +149,7 @@ class CallController extends ChangeNotifier {
     _handled.add(_callId);
     minimized = false;
     state = CallState.outgoing;
-    status = 'Занг мезанад…';
+    status = tr('Calling…', 'Вызов…');
     notifyListeners();
     try {
       await _setupPeer();
@@ -165,17 +166,21 @@ class CallController extends ChangeNotifier {
       );
       if (!ok) {
         await _cleanup(log: false);
-        return 'Занг фиристода нашуд';
+        return tr('Call failed', 'Не удалось позвонить');
       }
       // 45 сония ҷавоб надод → тамом.
-      _ringTimeout = Timer(const Duration(seconds: 45), () {
-        if (state == CallState.outgoing) hangUp(reason: 'Ҷавоб надод');
+      _ringTimeout = Timer(Duration(seconds: 45), () {
+        if (state == CallState.outgoing)
+          hangUp(reason: tr('No answer', 'Нет ответа'));
       });
       _fastPoll();
       return null;
     } catch (e) {
       await _cleanup(log: false);
-      return 'Камера/микрофон кушода нашуд: $e';
+      return tr(
+        'Could not open camera/microphone: $e',
+        'Не удалось открыть камеру/микрофон: $e',
+      );
     }
   }
 
@@ -184,7 +189,7 @@ class CallController extends ChangeNotifier {
     final offer = _incomingOffer;
     if (state != CallState.incoming || offer == null) return;
     state = CallState.connecting;
-    status = 'Пайваст мешавад…';
+    status = tr('Connecting…', 'Соединение…');
     notifyListeners();
     try {
       await _setupPeer();
@@ -202,7 +207,9 @@ class CallController extends ChangeNotifier {
       _fastPoll();
     } catch (e) {
       // Сабаби дақиқ дар экран (масалан: «Permission denied», SDP нодуруст).
-      await hangUp(reason: 'Пайваст нашуд: $e');
+      await hangUp(
+        reason: tr('Could not connect: $e', 'Не удалось подключиться: $e'),
+      );
     }
   }
 
@@ -214,10 +221,10 @@ class CallController extends ChangeNotifier {
   }
 
   // ▶ ТАМОМ КАРДАН (ҳар ду тараф).
-  Future<void> hangUp({String reason = 'Занг тамом шуд'}) async {
+  Future<void> hangUp({String? reason}) async {
     if (!busy) return;
     final wasActive = startedAt != null;
-    status = reason;
+    status = reason ?? tr('Call ended', 'Звонок завершён');
     await _signal('${ChatMessage.callMark}$_callId:end');
     await _cleanup(log: _iAmCaller || wasActive, deleteSignals: true);
   }
@@ -291,7 +298,7 @@ class CallController extends ChangeNotifier {
       if (s == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
         _onConnected();
       } else if (s == RTCPeerConnectionState.RTCPeerConnectionStateFailed) {
-        hangUp(reason: 'Пайваст канда шуд');
+        hangUp(reason: tr('Connection lost', 'Соединение прервано'));
       }
     };
     _pc!.onIceConnectionState = (s) {
@@ -400,7 +407,7 @@ class CallController extends ChangeNotifier {
     _incomingOffer = offer;
     minimized = false;
     state = CallState.incoming;
-    status = video ? 'Видеозанг…' : 'Занг…';
+    status = video ? tr('Video call…', 'Видеозвонок…') : tr('Call…', 'Звонок…');
     notifyListeners();
     // Агар 45 сония қабул нашавад — пинҳон.
     _ringTimeout = Timer(const Duration(seconds: 45), () {
@@ -436,7 +443,7 @@ class CallController extends ChangeNotifier {
       case 'answer':
         if (_iAmCaller && state == CallState.outgoing) {
           state = CallState.connecting;
-          status = 'Пайваст мешавад…';
+          status = tr('Connecting…', 'Соединение…');
           notifyListeners();
           final remote = jsonDecode(m.callPayload) as Map<String, dynamic>;
           await _pc?.setRemoteDescription(
@@ -445,12 +452,12 @@ class CallController extends ChangeNotifier {
         }
       case 'decline':
         if (!busy) return true;
-        status = 'Рад кард';
+        status = tr('Declined', 'Отклонено');
         await _cleanup(log: true, deleteSignals: true);
         return true;
       case 'end':
         if (!busy) return true;
-        status = 'Занг тамом шуд';
+        status = tr('Call ended', 'Звонок завершён');
         await _cleanup(deleteSignals: true);
         return true;
     }

@@ -32,6 +32,7 @@ import 'package:team3/pages/chat/widgets/share_sheet.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/reels/comments_sheet.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Кушодани плеер: openReelViewer(context, postId, message: паёми чат).
 //   [message] — паёме, ки reels-ро овард (барои ҷавоб ва реаксия).
@@ -219,7 +220,9 @@ class _ReelViewerPageState extends State<ReelViewerPage>
     } else {
       showSnack(
         context,
-        r.isFavorite ? 'Сабт шуд' : 'Аз сабтшудаҳо гирифта шуд',
+        r.isFavorite
+            ? tr('Saved', 'Сохранено')
+            : tr('Removed from saved', 'Удалено из сохранённого'),
       );
     }
   }
@@ -246,19 +249,22 @@ class _ReelViewerPageState extends State<ReelViewerPage>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Ба ҳикояи худ гузоред?'),
+        title: Text(tr('Add to your story?', 'Добавить в вашу историю?')),
         content: Text(
-          'Reels-и ${r.userName} дар ҳикояи шумо 24 соат намоён мешавад.',
+          tr(
+            '${r.userName}\'s reel will be visible in your story for 24 hours.',
+            'Reels ${r.userName} будет виден в вашей истории 24 часа.',
+          ),
           style: const TextStyle(color: ChatColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Бекор'),
+            child: Text(tr('Cancel', 'Отмена')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Гузоштан'),
+            child: Text(tr('Add', 'Добавить')),
           ),
         ],
       ),
@@ -268,7 +274,9 @@ class _ReelViewerPageState extends State<ReelViewerPage>
     if (!mounted) return;
     showSnack(
       context,
-      res.isSuccess ? 'Ба ҳикояи шумо гузошта шуд' : res.errorMessage,
+      res.isSuccess
+          ? tr('Added to your story', 'Добавлено в вашу историю')
+          : res.errorMessage,
       error: !res.isSuccess,
     );
   }
@@ -316,25 +324,31 @@ class _ReelViewerPageState extends State<ReelViewerPage>
               leading: Icon(
                 r.isFavorite ? Icons.bookmark : Icons.bookmark_border,
               ),
-              title: Text(r.isFavorite ? 'Аз сабт гирифтан' : 'Сабт кардан'),
+              title: Text(
+                r.isFavorite
+                    ? tr('Remove from saved', 'Удалить из сохранённого')
+                    : tr('Save', 'Сохранить'),
+              ),
               onTap: () => Navigator.pop(ctx, 'save'),
             ),
             ListTile(
               leading: const Icon(Icons.add_circle_outline),
-              title: const Text('Ба ҳикояи худ'),
+              title: Text(tr('Add to story', 'В свою историю')),
               onTap: () => Navigator.pop(ctx, 'repost'),
             ),
             if (r.caption.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.copy_outlined),
-                title: const Text('Нусхаи матн'),
+                title: Text(tr('Copy text', 'Копировать текст')),
                 onTap: () => Navigator.pop(ctx, 'copy'),
               ),
             ListTile(
               leading: Icon(
                 _muted ? Icons.volume_up_outlined : Icons.volume_off_outlined,
               ),
-              title: Text(_muted ? 'Бо овоз' : 'Бе овоз'),
+              title: Text(
+                _muted ? tr('Sound on', 'Со звуком') : tr('Muted', 'Без звука'),
+              ),
               onTap: () => Navigator.pop(ctx, 'mute'),
             ),
           ],
@@ -349,7 +363,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
         await _repost();
       case 'copy':
         await Clipboard.setData(ClipboardData(text: r.caption));
-        if (mounted) showSnack(context, 'Нусха гирифта шуд');
+        if (mounted) showSnack(context, tr('Copied', 'Скопировано'));
       case 'mute':
         _toggleMute();
     }
@@ -370,7 +384,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
     if (res.isSuccess) {
       _reply.clear();
       FocusScope.of(context).unfocus();
-      showSnack(context, 'Ҷавоб фиристода шуд');
+      showSnack(context, tr('Reply sent', 'Ответ отправлен'));
       _c.reloadChat(m.chatId);
     } else {
       showSnack(context, res.errorMessage, error: true);
@@ -435,11 +449,14 @@ class _ReelViewerPageState extends State<ReelViewerPage>
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      const Center(
+      Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Reels дастрас нест.\nШояд соҳибаш онро нест карда бошад.',
+            tr(
+              'Reel unavailable.\nThe owner may have deleted it.',
+              'Reels недоступен.\nВозможно, автор удалил его.',
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(color: ChatColors.textSecondary, fontSize: 15),
           ),
@@ -454,7 +471,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
     return Row(
       children: [
         IconButton(
-          tooltip: 'Бозгашт',
+          tooltip: tr('Back', 'Назад'),
           icon: const Icon(Icons.arrow_back, color: ChatColors.white, size: 28),
           onPressed: () => Navigator.pop(context),
         ),
@@ -466,7 +483,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _fromMe ? 'Шумо' : m.userName,
+                  _fromMe ? tr('You', 'Вы') : m.userName,
                   style: const TextStyle(
                     color: ChatColors.white,
                     fontWeight: FontWeight.w700,
@@ -495,7 +512,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
             ),
           ),
         IconButton(
-          tooltip: 'Ба ҳикояи худ',
+          tooltip: tr('Add to story', 'В свою историю'),
           icon: const Icon(Icons.add, color: ChatColors.white, size: 30),
           onPressed: _repost,
         ),
@@ -690,37 +707,41 @@ class _ReelViewerPageState extends State<ReelViewerPage>
           icon: r.isLiked ? Icons.favorite : Icons.favorite_border,
           color: r.isLiked ? ChatColors.error : ChatColors.white,
           label: _count(r.likeCount),
-          tooltip: r.isLiked ? 'Лайкро бекор кардан' : 'Лайк',
+          tooltip: r.isLiked
+              ? tr('Unlike', 'Убрать «Нравится»')
+              : tr('Like', 'Нравится'),
           onTap: _toggleLike,
         ),
         _actionButton(
           icon: Icons.mode_comment_outlined,
           label: _count(r.comments.length),
-          tooltip: 'Шарҳҳо',
+          tooltip: tr('Comments', 'Комментарии'),
           onTap: _openComments,
         ),
         _actionButton(
           icon: Icons.repeat_rounded,
           label: '',
-          tooltip: 'Ба ҳикояи худ (repost)',
+          tooltip: tr('Add to story (repost)', 'В свою историю (репост)'),
           onTap: _repost,
         ),
         _actionButton(
           icon: Icons.send_outlined,
           label: r.viewCount > 0 ? _count(r.viewCount) : '',
-          tooltip: 'Мубодила',
+          tooltip: tr('Share', 'Поделиться'),
           onTap: _share,
         ),
         _actionButton(
           icon: r.isFavorite ? Icons.bookmark : Icons.bookmark_border,
           label: '',
-          tooltip: r.isFavorite ? 'Аз сабт гирифтан' : 'Сабт кардан',
+          tooltip: r.isFavorite
+              ? tr('Remove from saved', 'Удалить из сохранённого')
+              : tr('Save', 'Сохранить'),
           onTap: _toggleSave,
         ),
         _actionButton(
           icon: Icons.menu_rounded,
           label: '',
-          tooltip: 'Бештар',
+          tooltip: tr('More', 'Ещё'),
           onTap: _more,
         ),
       ],
@@ -800,7 +821,9 @@ class _ReelViewerPageState extends State<ReelViewerPage>
                   ),
                 ),
                 child: Text(
-                  _following! ? 'Обуна ҳастед' : 'Обуна шудан',
+                  _following!
+                      ? tr('Following', 'Вы подписаны')
+                      : tr('Follow', 'Подписаться'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -871,7 +894,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
         children: [
           pill(
             leading: UserAvatar(image: chat?.other.image ?? '', size: 28),
-            text: 'Ба чат фиристодан',
+            text: tr('Send to chat', 'Отправить в чат'),
             onTap: _share,
           ),
           const SizedBox(width: 12),
@@ -881,7 +904,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
               color: ChatColors.white,
               size: 26,
             ),
-            text: 'Сохтан',
+            text: tr('Create', 'Создать'),
             onTap: _repost,
           ),
         ],
@@ -911,8 +934,8 @@ class _ReelViewerPageState extends State<ReelViewerPage>
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: _fromMe
-                      ? 'Ҷавоб ба худатон'
-                      : 'Ҷавоб ба ${m.userName}',
+                      ? tr('Replying to yourself', 'Ответ себе')
+                      : tr('Replying to ${m.userName}', 'Ответ ${m.userName}'),
                   hintStyle: const TextStyle(color: ChatColors.hint),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -924,8 +947,8 @@ class _ReelViewerPageState extends State<ReelViewerPage>
             if (_reply.text.trim().isNotEmpty)
               TextButton(
                 onPressed: _sending ? null : _sendReply,
-                child: const Text(
-                  'Фиристодан',
+                child: Text(
+                  tr('Send', 'Отправить'),
                   style: TextStyle(
                     color: ChatColors.link,
                     fontWeight: FontWeight.w700,
@@ -948,7 +971,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
                   ),
                 ),
               IconButton(
-                tooltip: 'Дигар emoji',
+                tooltip: tr('More emoji', 'Другие эмодзи'),
                 icon: const Icon(Icons.add, color: ChatColors.white),
                 onPressed: _moreEmoji,
               ),
@@ -961,8 +984,16 @@ class _ReelViewerPageState extends State<ReelViewerPage>
 
   // ▶ 1200 → «1,2 ҳаз».
   String _count(int n) {
-    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)} млн';
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)} ҳаз';
+    if (n >= 1000000)
+      return tr(
+        '${(n / 1000000).toStringAsFixed(1)}M',
+        '${(n / 1000000).toStringAsFixed(1)} млн',
+      );
+    if (n >= 1000)
+      return tr(
+        '${(n / 1000).toStringAsFixed(1)}K',
+        '${(n / 1000).toStringAsFixed(1)} тыс.',
+      );
     return '$n';
   }
 }

@@ -12,6 +12,7 @@ import 'package:team3/pages/chat/widgets/app_button.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Диалогро мекушояд → рӯйхати чатҳои интихобшуда (холӣ/null — бекор).
 Future<List<ChatItem>?> pickChatsToForward(
@@ -63,9 +64,9 @@ class _ForwardDialogState extends State<_ForwardDialog> {
               padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Фиристодан ба...',
+                      tr('Send to...', 'Отправить...'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: ChatColors.textPrimary,
@@ -75,7 +76,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Пӯшидан',
+                    tooltip: tr('Close', 'Закрыть'),
                     icon: const Icon(
                       Icons.close,
                       color: ChatColors.textPrimary,
@@ -91,7 +92,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
                 onChanged: (v) => setState(() => _query = v),
                 style: const TextStyle(color: ChatColors.textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Ҷустуҷӯ',
+                  hintText: tr('Search', 'Поиск'),
                   prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
                   filled: true,
                   fillColor: ChatColors.tonalButton,
@@ -106,9 +107,9 @@ class _ForwardDialogState extends State<_ForwardDialog> {
             const Divider(height: 1, color: ChatColors.divider),
             Expanded(
               child: chats.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'Чат ёфт нашуд',
+                        tr('No chats found', 'Чаты не найдены'),
                         style: TextStyle(color: ChatColors.textSecondary),
                       ),
                     )
@@ -122,8 +123,11 @@ class _ForwardDialogState extends State<_ForwardDialog> {
               padding: const EdgeInsets.all(12),
               child: AppButton(
                 text: _selected.length > 1
-                    ? 'Фиристодан (${_selected.length})'
-                    : 'Фиристодан',
+                    ? tr(
+                        'Send (${_selected.length})',
+                        'Отправить (${_selected.length})',
+                      )
+                    : tr('Send', 'Отправить'),
                 onPressed: _selected.isEmpty
                     ? null
                     : () => Navigator.pop(context, [

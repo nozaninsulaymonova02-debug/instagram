@@ -42,6 +42,14 @@ class ReelModel {
 
   /// Ман ин reel-ро repost кардаам (дар дастгоҳ, ниг. RepostStorage).
   bool isReposted = false;
+
+  /// Story-ҳои зиндаи муаллиф (24 соат) — доира дар atrofi расм.
+  Set<int> storyIds = {};
+
+  /// Ҳамаи story-ҳои муаллифро дидаам — доира хокистарӣ.
+  bool storySeen = false;
+
+  bool get hasStory => storyIds.isNotEmpty;
   final List<ReelCommentModel> comments;
 
   factory ReelModel.fromJson(Map<String, dynamic> json) {

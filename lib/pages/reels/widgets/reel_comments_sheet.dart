@@ -42,13 +42,25 @@ class ReelCommentsSheet extends StatefulWidget {
 
 class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
   bool _sending = false;
   String? _error;
 
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  /// «Ответить» → «@username » дар майдон ва клавиатура мебарояд.
+  void _reply(ReelCommentModel c) {
+    final mention = '@${c.userName} ';
+    _controller.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _focus.requestFocus();
   }
 
   Future<void> _send() async {
@@ -110,7 +122,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(vertical: AppSizes.s),
                       itemCount: comments.length,
-                      itemBuilder: (_, i) => _CommentTile(comment: comments[i]),
+                      itemBuilder: (_, i) => _CommentTile(
+                        comment: comments[i],
+                        onReply: () => _reply(comments[i]),
+                      ),
                     ),
             ),
             if (_error != null)
@@ -138,6 +153,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                     Expanded(
                       child: TextField(
                         controller: _controller,
+                        focusNode: _focus,
                         onSubmitted: (_) => _send(),
                         style: AppTextStyles.body,
                         decoration: InputDecoration(
@@ -180,9 +196,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
 }
 
 class _CommentTile extends StatelessWidget {
-  const _CommentTile({required this.comment});
+  const _CommentTile({required this.comment, required this.onReply});
 
   final ReelCommentModel comment;
+  final VoidCallback onReply;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +233,16 @@ class _CommentTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(comment.text, style: AppTextStyles.body),
+                const SizedBox(height: AppSizes.xs + 2),
+                GestureDetector(
+                  onTap: onReply,
+                  child: Text(
+                    tr('Reply', 'Ответить'),
+                    style: AppTextStyles.small.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

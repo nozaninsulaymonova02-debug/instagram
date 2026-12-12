@@ -10,12 +10,15 @@ import 'dart:convert';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Ба кӣ намоён: дӯстон ё дӯстони наздик.
 enum Audience { friends, closeFriends }
 
 extension AudienceLabel on Audience {
-  String get label => this == Audience.friends ? 'дӯстон' : 'дӯстони наздик';
+  String get label => this == Audience.friends
+      ? tr('friends', 'друзья')
+      : tr('close friends', 'близкие друзья');
 }
 
 // ▶ ЗАМЕТКА.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/pages/home_page/models/comment_model.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -76,7 +77,7 @@ class CommentTile extends StatelessWidget {
                   GestureDetector(
                     onTap: onReply,
                     child: Text(
-                      'Reply',
+                      tr('Reply', 'Ответить'),
                       style: AppTextStyles.small.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

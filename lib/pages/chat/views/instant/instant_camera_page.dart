@@ -26,6 +26,7 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/widgets/audience_sheet.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ КАМЕРА.
 class InstantCameraPage extends StatefulWidget {
@@ -90,7 +91,7 @@ class _InstantCameraPageState extends State<InstantCameraPage>
     try {
       _cameras = await availableCameras();
       if (_cameras.isEmpty) {
-        setState(() => _error = 'Камера ёфт нашуд');
+        setState(() => _error = tr('No camera found', 'Камера не найдена'));
         return;
       }
       final back = _cameras.indexWhere(
@@ -98,7 +99,12 @@ class _InstantCameraPageState extends State<InstantCameraPage>
       );
       await _open(back < 0 ? 0 : back);
     } catch (e) {
-      setState(() => _error = 'Камера кушода нашуд: $e');
+      setState(
+        () => _error = tr(
+          'Could not open the camera: $e',
+          'Не удалось открыть камеру: $e',
+        ),
+      );
     }
   }
 
@@ -119,7 +125,13 @@ class _InstantCameraPageState extends State<InstantCameraPage>
       await cam.initialize();
       await cam.setFlashMode(FlashMode.off);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Камера кушода нашуд: $e');
+      if (mounted)
+        setState(
+          () => _error = tr(
+            'Could not open the camera: $e',
+            'Не удалось открыть камеру: $e',
+          ),
+        );
       return;
     }
     if (!mounted) {
@@ -155,14 +167,23 @@ class _InstantCameraPageState extends State<InstantCameraPage>
   Future<void> _toggleTorch() async {
     final cam = _cam;
     if (cam == null || _isFront) {
-      showSnack(context, 'Дар камераи пеш фонарик нест', error: true);
+      showSnack(
+        context,
+        tr('The front camera has no flash', 'У фронтальной камеры нет вспышки'),
+        error: true,
+      );
       return;
     }
     try {
       await cam.setFlashMode(_torch ? FlashMode.off : FlashMode.torch);
       setState(() => _torch = !_torch);
     } catch (_) {
-      if (mounted) showSnack(context, 'Фонарик кор намекунад', error: true);
+      if (mounted)
+        showSnack(
+          context,
+          tr('Flash is not working', 'Вспышка не работает'),
+          error: true,
+        );
     }
   }
 
@@ -185,7 +206,7 @@ class _InstantCameraPageState extends State<InstantCameraPage>
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        showSnack(context, 'Хато: $e', error: true);
+        showSnack(context, tr('Error: $e', 'Ошибка: $e'), error: true);
       }
       return;
     }
@@ -213,8 +234,14 @@ class _InstantCameraPageState extends State<InstantCameraPage>
           showSnack(
             context,
             audience == Audience.friends
-                ? 'Ҳанӯз касе нест: ба касе нависед ё обуна шавед'
-                : 'Рӯйхати дӯстони наздик холӣ аст',
+                ? tr(
+                    'No one yet: message someone or follow people',
+                    'Пока никого: напишите кому-нибудь или подпишитесь',
+                  )
+                : tr(
+                    'Your close friends list is empty',
+                    'Список близких друзей пуст',
+                  ),
             error: true,
           );
         }
@@ -256,11 +283,15 @@ class _InstantCameraPageState extends State<InstantCameraPage>
       if (!mounted) return;
       showSnack(
         context,
-        'Акси фаврӣ ба $sent нафар фиристода шуд ⚡',
+        tr(
+          'Instant photo sent to $sent people ⚡',
+          'Моментальное фото отправлено: $sent ⚡',
+        ),
         error: sent == 0,
       );
     } catch (e) {
-      if (mounted) showSnack(context, 'Хато: $e', error: true);
+      if (mounted)
+        showSnack(context, tr('Error: $e', 'Ошибка: $e'), error: true);
     }
   }
 
@@ -287,9 +318,9 @@ class _InstantCameraPageState extends State<InstantCameraPage>
                   icon: const Icon(Icons.close, size: 28),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Акси фаврии нав',
+                    tr('New instant photo', 'Новое моментальное фото'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: ChatColors.white,
@@ -299,7 +330,7 @@ class _InstantCameraPageState extends State<InstantCameraPage>
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Таърих',
+                  tooltip: tr('History', 'История'),
                   icon: const Icon(Icons.grid_view_outlined, size: 26),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -377,8 +408,11 @@ class _InstantCameraPageState extends State<InstantCameraPage>
                                     ),
                                   ],
                                 ),
-                                decoration: const InputDecoration(
-                                  hintText: 'ИЛОВАИ ИМЗО...',
+                                decoration: InputDecoration(
+                                  hintText: tr(
+                                    'ADD A CAPTION...',
+                                    'ДОБАВЬТЕ ПОДПИСЬ...',
+                                  ),
                                   hintStyle: TextStyle(
                                     color: ChatColors.white60,
                                   ),
@@ -391,12 +425,15 @@ class _InstantCameraPageState extends State<InstantCameraPage>
                             ),
                           )
                         else
-                          const Positioned(
+                          Positioned(
                             left: 0,
                             right: 0,
                             bottom: 20,
                             child: Text(
-                              'Ду бор пахш кунед — имзо',
+                              tr(
+                                'Double tap — caption',
+                                'Нажмите дважды — подпись',
+                              ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: ChatColors.white54,
@@ -480,8 +517,8 @@ class _InstantCameraPageState extends State<InstantCameraPage>
                     const SizedBox(width: 8),
                     Text(
                       _audience == Audience.friends
-                          ? 'Дӯстон'
-                          : 'Дӯстони наздик',
+                          ? tr('Friends', 'Друзья')
+                          : tr('Close friends', 'Близкие друзья'),
                       style: const TextStyle(
                         color: ChatColors.white,
                         fontSize: 16,

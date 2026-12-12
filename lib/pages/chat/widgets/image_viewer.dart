@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Суратро дар болои ҳама нишон медиҳад.
 /// [onSave] — тугмаи ⬇ (захира кардан); null — пинҳон.
@@ -19,7 +20,7 @@ Future<void> showImageViewer(
 }) => showGeneralDialog(
   context: context,
   barrierDismissible: true,
-  barrierLabel: 'Пӯшидан',
+  barrierLabel: tr('Close', 'Закрыть'),
   barrierColor: ChatColors.splashBackground.withValues(alpha: 0.85),
   transitionDuration: const Duration(milliseconds: 180),
   pageBuilder: (ctx, _, _) => _ImageViewer(url: url, onSave: onSave),
@@ -73,10 +74,10 @@ class _ImageViewer extends StatelessWidget {
                           height: 80,
                           child: Center(child: CircularProgressIndicator()),
                         ),
-                  errorBuilder: (_, _, _) => const Padding(
+                  errorBuilder: (_, _, _) => Padding(
                     padding: EdgeInsets.all(24),
                     child: Text(
-                      'Сурат дастрас нест',
+                      tr('Photo unavailable', 'Фото недоступно'),
                       style: TextStyle(color: ChatColors.textSecondary),
                     ),
                   ),
@@ -94,7 +95,7 @@ class _ImageViewer extends StatelessWidget {
               children: [
                 if (onSave != null)
                   IconButton(
-                    tooltip: 'Захира кардан',
+                    tooltip: tr('Save', 'Сохранить'),
                     iconSize: 28,
                     icon: const Icon(
                       Icons.download_outlined,
@@ -103,7 +104,7 @@ class _ImageViewer extends StatelessWidget {
                     onPressed: onSave,
                   ),
                 IconButton(
-                  tooltip: 'Пӯшидан',
+                  tooltip: tr('Close', 'Закрыть'),
                   iconSize: 28,
                   icon: const Icon(Icons.close, color: ChatColors.white),
                   onPressed: () => Navigator.of(context).pop(),

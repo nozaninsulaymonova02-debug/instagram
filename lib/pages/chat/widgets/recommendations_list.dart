@@ -17,6 +17,7 @@ import 'package:team3/pages/chat/services/chat_local_store.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class RecommendationsList extends StatefulWidget {
   const RecommendationsList({super.key});
@@ -100,19 +101,22 @@ class _RecommendationsListState extends State<RecommendationsList> {
     }
     final visible = users.where((u) => !_dismissed.contains(u.id)).toList();
     if (visible.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.fromLTRB(24, 60, 24, 24),
         child: Column(
           children: [
             Icon(Icons.forum_outlined, size: 56, color: ChatColors.hint),
             SizedBox(height: 12),
             Text(
-              'Ҳоло паём нест',
+              tr('No messages yet', 'Сообщений пока нет'),
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             SizedBox(height: 6),
             Text(
-              'Тугмаи ✎-ро пахш кунед ва ба дӯстон паём нависед.',
+              tr(
+                'Tap ✎ to message your friends.',
+                'Нажмите ✎, чтобы написать друзьям.',
+              ),
               textAlign: TextAlign.center,
               style: TextStyle(color: ChatColors.textSecondary),
             ),
@@ -123,10 +127,10 @@ class _RecommendationsListState extends State<RecommendationsList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Text(
-            'Аккаунтҳо барои обуна',
+            tr('Accounts to follow', 'Аккаунты для подписки'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
@@ -140,7 +144,7 @@ class _RecommendationsListState extends State<RecommendationsList> {
             subtitle: Text(
               u.fullName.isNotEmpty && u.fullName != u.userName
                   ? u.fullName
-                  : 'Тавсия барои шумо',
+                  : tr('Suggested for you', 'Рекомендации для вас'),
               style: const TextStyle(color: ChatColors.textSecondary),
             ),
             onTap: () => _message(u),
@@ -163,7 +167,9 @@ class _RecommendationsListState extends State<RecommendationsList> {
                       ),
                     ),
                     child: Text(
-                      _followed.contains(u.id) ? 'Обуна ҳастед' : 'Обуна шудан',
+                      _followed.contains(u.id)
+                          ? tr('Following', 'Вы подписаны')
+                          : tr('Follow', 'Подписаться'),
                       style: const TextStyle(
                         color: ChatColors.white,
                         fontWeight: FontWeight.w600,
@@ -172,7 +178,7 @@ class _RecommendationsListState extends State<RecommendationsList> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Пинҳон кардан',
+                  tooltip: tr('Hide', 'Скрыть'),
                   icon: const Icon(
                     Icons.close,
                     size: 20,

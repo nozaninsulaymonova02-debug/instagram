@@ -1,7 +1,9 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/like_storage.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
+import 'package:team3/shared/storage/story_seen_storage.dart';
 
 class ReelsViewModel extends BaseViewModel {
   ReelsViewModel({ReelsService? service, this.initialPostId})
@@ -49,9 +51,15 @@ class ReelsViewModel extends BaseViewModel {
     final results = await Future.wait<Object>([
       _service.getReels(page: _page, pageSize: pageSize),
       RepostStorage.ids(),
+      LikeStorage.ids(),
+      _service.getStoryRings().catchError((_) => <String, Set<int>>{}),
+      StorySeenStorage.ids(),
     ]);
+    _rings = results[3] as Map<String, Set<int>>;
+    _seenStories = results[4] as Set<int>;
     final items = results[0] as List<ReelModel>;
     _reposted = results[1] as Set<int>;
+    _liked = results[2] as Set<int>;
     reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
@@ -70,7 +78,7 @@ class ReelsViewModel extends BaseViewModel {
     }
     try {
       final post = await _service.getPost(id);
-      if (post.video.isNotEmpty) reels = [post, ...reels];
+      if (post.video.isNotEmpty) reels = _withReposts([post]) + reels;
     } catch (_) {
       // Наёфт — аз аввали Reels.
     }
@@ -80,9 +88,36 @@ class ReelsViewModel extends BaseViewModel {
   /// id-и reel-ҳое, ки ман repost кардаам.
   Set<int> _reposted = {};
 
+  /// id-и reel-ҳое, ки ман like кардаам (дар дастгоҳ нигоҳ дошта мешавад).
+  Set<int> _liked = {};
+
+  /// Кӣ story-и зинда дорад ва кадом story-ҳоро дидаам.
+  Map<String, Set<int>> _rings = {};
+  Set<int> _seenStories = {};
+
+  void _applyStory(ReelModel r) {
+    r.storyIds = _rings[r.userId] ?? {};
+    r.storySeen = r.storyIds.every(_seenStories.contains);
+  }
+
+  /// Пас аз тамошои story: доира хокистарӣ мешавад (мисли Instagram).
+  Future<void> refreshStorySeen() async {
+    _seenStories = await StorySeenStorage.ids();
+    reels.forEach(_applyStory);
+    update();
+  }
+
   List<ReelModel> _withReposts(Iterable<ReelModel> items) => [
-    for (final r in items) r..isReposted = _reposted.contains(r.id),
+    for (final r in items) _prepare(r),
   ];
+
+  ReelModel _prepare(ReelModel r) {
+    r
+      ..isReposted = _reposted.contains(r.id)
+      ..isLiked = r.isLiked || _liked.contains(r.id);
+    _applyStory(r);
+    return r;
+  }
 
   /// 🔁 — ҳар reel танҳо як бор; пахши дубора repost-ро бекор мекунад.
   /// Дар таби 🔁-и профил нишон дода мешавад.
@@ -144,6 +179,8 @@ class ReelsViewModel extends BaseViewModel {
     flip();
     try {
       await _service.like(reel.id);
+      reel.isLiked ? _liked.add(reel.id) : _liked.remove(reel.id);
+      await LikeStorage.set(reel.id, reel.isLiked);
     } catch (_) {
       flip(); // сервер қабул накард — бармегардонем
     }

@@ -17,6 +17,7 @@ import 'package:team3/pages/chat/services/music_service.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/views/note_editor_page.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ ҚАТОРИ ЗАМЕТКАҲО.
 class NotesRow extends StatelessWidget {
@@ -69,7 +70,9 @@ class NotesRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    note == null ? 'Заметкаи шумо' : 'Шумо',
+                    note == null
+                        ? tr('Your note', 'Ваша заметка')
+                        : tr('You', 'Вы'),
                     style: const TextStyle(
                       color: ChatColors.textSecondary,
                       fontSize: 12,
@@ -137,8 +140,8 @@ class NotesRow extends StatelessWidget {
   String _left(NoteData n) {
     final left = n.createdAt.add(NoteData.lifetime).difference(DateTime.now());
     return left.inHours >= 1
-        ? '${left.inHours} с монд'
-        : '${left.inMinutes} дақ монд';
+        ? tr('${left.inHours}h left', 'осталось ${left.inHours} ч')
+        : tr('${left.inMinutes}m left', 'осталось ${left.inMinutes} мин');
   }
 }
 
@@ -166,8 +169,8 @@ class _Bubble extends StatelessWidget {
         ],
       ),
       child: n == null
-          ? const Text(
-              'Чӣ навгонӣ?',
+          ? Text(
+              tr('What\'s new?', 'Что нового?'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11.5, color: ChatColors.textSecondary),
             )

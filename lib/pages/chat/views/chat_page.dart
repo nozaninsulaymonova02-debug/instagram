@@ -23,6 +23,7 @@ import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/recommendations_list.dart';
 import 'package:team3/pages/chat/widgets/new_message_dialog.dart';
 import 'package:team3/pages/chat/widgets/notes_row.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ ЧАТ (таби ✈ дар bottom bar / sidebar).
 class ChatPage extends StatefulWidget {
@@ -164,7 +165,9 @@ class _ChatPageState extends State<ChatPage> {
                         children: [
                           Flexible(
                             child: Text(
-                              _showRequests ? 'Дархостҳо' : _c.myUserName,
+                              _showRequests
+                                  ? tr('Requests', 'Запросы')
+                                  : _c.myUserName,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: ChatColors.textPrimary,
@@ -184,7 +187,7 @@ class _ChatPageState extends State<ChatPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Паёми нав',
+                  tooltip: tr('New message', 'Новое сообщение'),
                   icon: const Icon(Icons.edit_square, size: 26),
                   onPressed: _newMessage,
                 ),
@@ -201,7 +204,7 @@ class _ChatPageState extends State<ChatPage> {
               onChanged: (_) => setState(() {}),
               style: const TextStyle(color: ChatColors.textPrimary),
               decoration: InputDecoration(
-                hintText: 'Ҷустуҷӯ',
+                hintText: tr('Search', 'Поиск'),
                 prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
                 suffixIcon: _search.text.isEmpty
                     ? null
@@ -242,9 +245,9 @@ class _ChatPageState extends State<ChatPage> {
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Паёмҳо',
+                      tr('Messages', 'Сообщения'),
                       style: TextStyle(
                         color: ChatColors.textPrimary,
                         fontSize: 16,
@@ -256,8 +259,11 @@ class _ChatPageState extends State<ChatPage> {
                     onPressed: () => setState(() => _showRequests = true),
                     child: Text(
                       _c.requestCount > 0
-                          ? 'Дархостҳо (${_c.requestCount})'
-                          : 'Дархостҳо',
+                          ? tr(
+                              'Requests (${_c.requestCount})',
+                              'Запросы (${_c.requestCount})',
+                            )
+                          : tr('Requests', 'Запросы'),
                       style: const TextStyle(
                         color: ChatColors.link,
                         fontWeight: FontWeight.w600,
@@ -269,12 +275,14 @@ class _ChatPageState extends State<ChatPage> {
             ),
           )
         else
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Text(
-                'Паёмҳо аз касоне, ки шумо ба онҳо обуна нестед. '
-                'Онҳо намедонанд, ки шумо паёмро дидед, то қабул накунед.',
+                tr(
+                  "Messages from people you don't follow. They won't know you've seen it until you accept.",
+                  'Сообщения от людей, на которых вы не подписаны. Они не узнают, что вы его видели, пока вы не примете запрос.',
+                ),
                 style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
               ),
             ),
@@ -303,8 +311,10 @@ class _ChatPageState extends State<ChatPage> {
             child: Center(
               child: Text(
                 q.isNotEmpty
-                    ? 'Ҳеҷ чиз ёфт нашуд'
-                    : (_showRequests ? 'Дархост нест' : 'Ҳоло паём нест'),
+                    ? tr('No results found', 'Ничего не найдено')
+                    : (_showRequests
+                          ? tr('No requests', 'Нет запросов')
+                          : tr('No messages yet', 'Сообщений пока нет')),
                 style: const TextStyle(color: ChatColors.textSecondary),
               ),
             ),
@@ -347,8 +357,8 @@ class _EmptyState extends StatelessWidget {
             child: const Icon(Icons.send_outlined, size: 44),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Паёмҳои шумо',
+          Text(
+            tr('Your messages', 'Ваши сообщения'),
             style: TextStyle(
               color: ChatColors.textPrimary,
               fontSize: 20,
@@ -356,8 +366,11 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Ба дӯстон сурат ва паёмҳои шахсӣ фиристед',
+          Text(
+            tr(
+              'Send private photos and messages to a friend',
+              'Отправляйте личные фото и сообщения друзьям',
+            ),
             style: TextStyle(color: ChatColors.textSecondary),
           ),
           const SizedBox(height: 16),
@@ -369,8 +382,8 @@ class _EmptyState extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text(
-              'Фиристодани паём',
+            child: Text(
+              tr('Send message', 'Отправить сообщение'),
               style: TextStyle(
                 color: ChatColors.white,
                 fontWeight: FontWeight.w600,

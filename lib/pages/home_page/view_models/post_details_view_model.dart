@@ -2,6 +2,7 @@ import 'package:team3/pages/home_page/models/comment_model.dart';
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/services/post_details_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/like_storage.dart';
 import 'package:team3/shared/token/token_storage.dart';
 
 class PostDetailsViewModel extends BaseViewModel {
@@ -22,7 +23,9 @@ class PostDetailsViewModel extends BaseViewModel {
 
   Future<void> load() => run(() async {
     final details = await _service.getPost(postId);
-    post = details.post;
+    final liked = await LikeStorage.ids();
+    post = details.post
+      ..isLiked = details.post.isLiked || liked.contains(postId);
     comments = details.comments;
   });
 
@@ -32,6 +35,7 @@ class PostDetailsViewModel extends BaseViewModel {
     _flipLike(p);
     try {
       await _service.likePost(p.id);
+      await LikeStorage.set(p.id, p.isLiked);
     } catch (_) {
       _flipLike(p);
     }
@@ -63,7 +67,8 @@ class PostDetailsViewModel extends BaseViewModel {
     try {
       await _service.addComment(postId, value);
       final details = await _service.getPost(postId);
-      post = details.post;
+      final wasLiked = post?.isLiked ?? false;
+      post = details.post..isLiked = details.post.isLiked || wasLiked;
       comments = details.comments;
       return true;
     } catch (_) {

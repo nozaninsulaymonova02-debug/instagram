@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/widgets/snack.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Ҷойи ҳозираро мегирад ва тасдиқ мепурсад.
 /// (lat, lng, номи ҷой) ё null.
@@ -22,7 +23,11 @@ Future<(double, double, String)?> pickCurrentLocation(
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
       if (context.mounted) {
-        showSnack(context, 'Ҷойгиршавӣ (GPS) хомӯш аст', error: true);
+        showSnack(
+          context,
+          tr('Location (GPS) is off', 'Геолокация (GPS) выключена'),
+          error: true,
+        );
       }
       return null;
     }
@@ -33,7 +38,11 @@ Future<(double, double, String)?> pickCurrentLocation(
     if (perm == LocationPermission.denied ||
         perm == LocationPermission.deniedForever) {
       if (context.mounted) {
-        showSnack(context, 'Иҷозати ҷойгиршавӣ дода нашуд', error: true);
+        showSnack(
+          context,
+          tr('Location permission denied', 'Нет разрешения на геолокацию'),
+          error: true,
+        );
       }
       return null;
     }
@@ -45,7 +54,14 @@ Future<(double, double, String)?> pickCurrentLocation(
     );
   } catch (e) {
     if (context.mounted) {
-      showSnack(context, 'Ҷойгиршавӣ муайян нашуд: $e', error: true);
+      showSnack(
+        context,
+        tr(
+          'Could not get location: $e',
+          'Не удалось определить местоположение: $e',
+        ),
+        error: true,
+      );
     }
     return null;
   }
@@ -56,7 +72,7 @@ Future<(double, double, String)?> pickCurrentLocation(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: ChatColors.surface,
-      title: const Text('Фиристодани ҷойгиршавӣ'),
+      title: Text(tr('Send location', 'Отправить местоположение')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,8 +92,11 @@ Future<(double, double, String)?> pickCurrentLocation(
           TextField(
             controller: label,
             maxLength: 40,
-            decoration: const InputDecoration(
-              hintText: 'Номи ҷой (ихтиёрӣ), масалан: Хона',
+            decoration: InputDecoration(
+              hintText: tr(
+                'Place name (optional), e.g. Home',
+                'Название места (необязательно), например: Дом',
+              ),
             ),
           ),
         ],
@@ -85,11 +104,11 @@ Future<(double, double, String)?> pickCurrentLocation(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Бекор'),
+          child: Text(tr('Cancel', 'Отмена')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Фиристодан'),
+          child: Text(tr('Send', 'Отправить')),
         ),
       ],
     ),

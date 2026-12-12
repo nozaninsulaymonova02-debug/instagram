@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/services/music_service.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Аломати "нест кардани мусиқӣ".
 const kRemoveMusic = MusicTrack(title: '');
@@ -90,23 +91,23 @@ class _MusicSheetState extends State<_MusicSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Суруди худ'),
+        title: Text(tr('Your own song', 'Своя песня')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           maxLength: 40,
-          decoration: const InputDecoration(
-            hintText: 'Номи суруд — иҷрокунанда',
+          decoration: InputDecoration(
+            hintText: tr('Song title — artist', 'Название песни — исполнитель'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Бекор'),
+            child: Text(tr('Cancel', 'Отмена')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Хуб'),
+            child: Text(tr('OK', 'ОК')),
           ),
         ],
       ),
@@ -136,7 +137,7 @@ class _MusicSheetState extends State<_MusicSheet> {
             controller: _search,
             onChanged: _onSearch,
             decoration: InputDecoration(
-              hintText: 'Ҷустуҷӯи мусиқӣ',
+              hintText: tr('Search music', 'Поиск музыки'),
               prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
               filled: true,
               fillColor: ChatColors.tonalButton,
@@ -158,10 +159,10 @@ class _MusicSheetState extends State<_MusicSheet> {
             builder: (context, playing, _) => ListView(
               children: [
                 if (_search.text.trim().isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                     child: Text(
-                      'Барои шумо',
+                      tr('For you', 'Для вас'),
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -171,10 +172,13 @@ class _MusicSheetState extends State<_MusicSheet> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_tracks.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(24),
                     child: Text(
-                      'Ҳеҷ чиз ёфт нашуд (ё интернет нест)',
+                      tr(
+                        'Nothing found (or no internet)',
+                        'Ничего не найдено (или нет интернета)',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: ChatColors.textSecondary),
                     ),
@@ -189,9 +193,9 @@ class _MusicSheetState extends State<_MusicSheet> {
                       color: ChatColors.textPrimary,
                     ),
                   ),
-                  title: const Text('Худам менависам'),
-                  subtitle: const Text(
-                    'Танҳо ном, бе аудио',
+                  title: Text(tr('Type it myself', 'Ввести вручную')),
+                  subtitle: Text(
+                    tr('Title only, no audio', 'Только название, без аудио'),
                     style: TextStyle(color: ChatColors.textSecondary),
                   ),
                   onTap: _custom,
@@ -205,8 +209,8 @@ class _MusicSheetState extends State<_MusicSheet> {
                         color: ChatColors.error,
                       ),
                     ),
-                    title: const Text(
-                      'Нест кардани мусиқӣ',
+                    title: Text(
+                      tr('Remove music', 'Удалить музыку'),
                       style: TextStyle(color: ChatColors.error),
                     ),
                     onTap: () => Navigator.pop(context, kRemoveMusic),
@@ -253,7 +257,7 @@ class _MusicSheetState extends State<_MusicSheet> {
         style: const TextStyle(color: ChatColors.textSecondary),
       ),
       trailing: IconButton(
-        tooltip: isPlaying ? 'Қатъ' : 'Гӯш кардан',
+        tooltip: isPlaying ? tr('Stop', 'Стоп') : tr('Play', 'Слушать'),
         icon: Icon(
           isPlaying ? Icons.pause_circle_filled : Icons.play_circle_outline,
           size: 32,

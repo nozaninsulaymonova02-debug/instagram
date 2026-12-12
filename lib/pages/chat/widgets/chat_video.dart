@@ -12,6 +12,7 @@ import 'package:video_player/video_player.dart';
 
 import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ ВИДЕО ДАР ҲУБОБ: кадри аввал + ▶; пахш → тамоми экран.
 class ChatVideoThumb extends StatefulWidget {
@@ -137,8 +138,8 @@ class _ChatVideoThumbState extends State<ChatVideoThumb> {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: widget.onForward,
-        child: const Tooltip(
-          message: 'Фиристодан',
+        child: Tooltip(
+          message: tr('Send', 'Отправить'),
           child: SizedBox(
             width: 40,
             height: 40,
@@ -254,8 +255,11 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
                   color: ChatColors.splashBackground,
                   alignment: Alignment.center,
                   child: _failed
-                      ? const Text(
-                          'Видео кушода нашуд',
+                      ? Text(
+                          tr(
+                            'Could not open the video',
+                            'Не удалось открыть видео',
+                          ),
                           style: TextStyle(color: ChatColors.textSecondary),
                         )
                       : !_ready
@@ -285,14 +289,14 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Пӯшидан',
+                    tooltip: tr('Close', 'Закрыть'),
                     icon: const Icon(Icons.close, color: ChatColors.white),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
                   if (widget.onSave != null)
                     IconButton(
-                      tooltip: 'Сабт кардан',
+                      tooltip: tr('Save', 'Сохранить'),
                       icon: const Icon(
                         Icons.download_rounded,
                         color: ChatColors.white,
@@ -343,7 +347,9 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
                       ),
                     ),
                     IconButton(
-                      tooltip: _muted ? 'Бо овоз' : 'Бе овоз',
+                      tooltip: _muted
+                          ? tr('Sound on', 'Со звуком')
+                          : tr('Muted', 'Без звука'),
                       icon: Icon(
                         _muted
                             ? Icons.volume_off_rounded

@@ -87,7 +87,7 @@ class ExploreViewModel extends BaseViewModel {
       // Хато grid-и мавҷударо вайрон намекунад — танҳо поён «Такрор».
       loadMoreError = e.message;
     } catch (e) {
-      loadMoreError = 'Хатогӣ: $e';
+      loadMoreError = tr('Error: $e', 'Ошибка: $e');
     } finally {
       isLoadingMore = false;
       update();

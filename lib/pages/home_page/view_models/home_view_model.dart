@@ -1,6 +1,7 @@
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/services/home_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/like_storage.dart';
 
 class HomeViewModel extends BaseViewModel {
   HomeViewModel({HomeService? service}) : _service = service ?? HomeService();
@@ -28,7 +29,8 @@ class HomeViewModel extends BaseViewModel {
       isSuggested = true;
       result = await _service.getSuggestedPosts(pageSize: pageSize);
     }
-    posts = result;
+    _liked = await LikeStorage.ids();
+    posts = _withLikes(result);
     hasMore = result.length == pageSize;
   });
 
@@ -43,7 +45,7 @@ class HomeViewModel extends BaseViewModel {
           ? await _service.getSuggestedPosts(page: next, pageSize: pageSize)
           : await _service.getFollowingPosts(page: next, pageSize: pageSize);
       final known = posts.map((p) => p.id).toSet();
-      posts.addAll(result.where((p) => !known.contains(p.id)));
+      posts.addAll(_withLikes(result.where((p) => !known.contains(p.id))));
       hasMore = result.length == pageSize;
       _page = next;
     } catch (_) {
@@ -60,10 +62,19 @@ class HomeViewModel extends BaseViewModel {
     _flipLike(post);
     try {
       await _service.likePost(post.id);
+      post.isLiked ? _liked.add(post.id) : _liked.remove(post.id);
+      await LikeStorage.set(post.id, post.isLiked);
     } catch (_) {
       _flipLike(post);
     }
   }
+
+  /// id-и постҳое, ки ман like кардаам (дар дастгоҳ нигоҳ дошта мешавад).
+  Set<int> _liked = {};
+
+  List<PostModel> _withLikes(Iterable<PostModel> items) => [
+    for (final p in items) p..isLiked = p.isLiked || _liked.contains(p.id),
+  ];
 
   /// Double-tap: танҳо like мекунад (unlike не), мисли Instagram.
   Future<void> likeByDoubleTap(PostModel post) async {

@@ -1,6 +1,6 @@
 import 'package:team3/pages/stories/models/story_model.dart';
 import 'package:team3/pages/stories/services/story_like_storage.dart';
-import 'package:team3/pages/stories/services/story_seen_storage.dart';
+import 'package:team3/shared/storage/story_seen_storage.dart';
 import 'package:team3/pages/stories/services/story_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -28,9 +28,12 @@ class StoryViewerViewModel extends BaseViewModel {
     _liked
       ..clear()
       ..addAll(await StoryLikeStorage.ids());
-    stories = isMine
-        ? await _service.getMyStories()
-        : await _service.getUserStories(userId);
+    stories =
+        (isMine
+                ? await _service.getMyStories()
+                : await _service.getUserStories(userId))
+            .where((s) => s.isActive)
+            .toList();
     index = 0;
     _markViewed();
   });

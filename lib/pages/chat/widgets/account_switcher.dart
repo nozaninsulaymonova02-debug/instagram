@@ -4,6 +4,7 @@ import 'package:team3/shared/design/chat_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/shared/token/token_storage.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 Future<void> showAccountSwitcher(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -33,7 +34,7 @@ Future<void> showAccountSwitcher(BuildContext context) {
             ),
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.add)),
-            title: const Text('Илова кардани аккаунт'),
+            title: Text(tr('Add account', 'Добавить аккаунт')),
             onTap: () {
               Navigator.pop(sheet);
               Navigator.of(context).pushNamed(AppRoutes.login);

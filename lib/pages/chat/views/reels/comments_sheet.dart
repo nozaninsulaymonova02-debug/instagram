@@ -16,6 +16,7 @@ import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/reel_details.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Варақро мекушояд. Пас аз пӯшидан r.comments навсозӣ шудааст.
 Future<void> showCommentsSheet(BuildContext context, ReelDetails r) {
@@ -87,16 +88,16 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ChatColors.surface,
-        title: const Text('Шарҳро нест кунем?'),
+        title: Text(tr('Delete comment?', 'Удалить комментарий?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Бекор'),
+            child: Text(tr('Cancel', 'Отмена')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Нест кардан',
+            child: Text(
+              tr('Delete', 'Удалить'),
               style: TextStyle(color: ChatColors.error),
             ),
           ),
@@ -129,10 +130,10 @@ class _CommentsSheetState extends State<_CommentsSheet> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-              'Шарҳҳо',
+              tr('Comments', 'Комментарии'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
@@ -140,12 +141,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
           // Рӯйхат
           Expanded(
             child: _comments.isEmpty
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Ҳоло шарҳ нест',
+                          tr('No comments yet', 'Комментариев пока нет'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -153,7 +154,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Аввалин шуда шарҳ нависед.',
+                          tr('Start the conversation.', 'Начните переписку.'),
                           style: TextStyle(color: ChatColors.textSecondary),
                         ),
                       ],
@@ -198,7 +199,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         ),
                         trailing: mine
                             ? IconButton(
-                                tooltip: 'Нест кардан',
+                                tooltip: tr('Delete', 'Удалить'),
                                 icon: const Icon(
                                   Icons.delete_outline,
                                   size: 20,
@@ -227,7 +228,10 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
                       decoration: InputDecoration(
-                        hintText: 'Шарҳ илова кунед...',
+                        hintText: tr(
+                          'Add a comment...',
+                          'Добавьте комментарий...',
+                        ),
                         isDense: true,
                         filled: true,
                         fillColor: ChatColors.tonalButton,
@@ -250,8 +254,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         )
                       : TextButton(
                           onPressed: _send,
-                          child: const Text(
-                            'Фиристодан',
+                          child: Text(
+                            tr('Send', 'Отправить'),
                             style: TextStyle(
                               color: ChatColors.link,
                               fontWeight: FontWeight.w700,

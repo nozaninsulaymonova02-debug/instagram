@@ -5,6 +5,7 @@ import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/pages/reels/view_models/reels_view_model.dart';
 import 'package:team3/shared/helpers/video_sound.dart';
+import 'package:team3/shared/storage/story_seen_storage.dart';
 
 ReelModel _reel(int id) => ReelModel(
   id: id,
@@ -35,6 +36,15 @@ class _FakeReels extends ReelsService {
 
   @override
   Future<void> view(int postId) async {}
+
+  @override
+  Future<void> like(int postId) async {}
+
+  /// u2 story дорад (id 5).
+  @override
+  Future<Map<String, Set<int>>> getStoryRings() async => {
+    'u2': {5},
+  };
 }
 
 void main() {
@@ -60,4 +70,35 @@ void main() {
     expect(other.current, 0);
     expect(other.shown.first.id, 9);
   });
+
+  test('like-и reel баъд аз бозгашт ҳам мемонад', () async {
+    final vm = ReelsViewModel(service: _FakeReels());
+    await vm.load();
+    await vm.toggleLike(vm.shown[1]);
+
+    final again = ReelsViewModel(service: _FakeReels());
+    await again.load();
+    expect(again.shown[1].isLiked, isTrue);
+    expect(again.shown[0].isLiked, isFalse);
+
+    await again.toggleLike(again.shown[1]);
+    final third = ReelsViewModel(service: _FakeReels());
+    await third.load();
+    expect(third.shown[1].isLiked, isFalse);
+  });
+
+  test(
+    'Reels: доираи story танҳо агар story бошад, дидашуда — хокистарӣ',
+    () async {
+      final vm = ReelsViewModel(service: _FakeReels());
+      await vm.load();
+      expect(vm.shown[0].hasStory, isFalse);
+      expect(vm.shown[1].hasStory, isTrue);
+      expect(vm.shown[1].storySeen, isFalse);
+
+      await StorySeenStorage.add(5);
+      await vm.refreshStorySeen();
+      expect(vm.shown[1].storySeen, isTrue);
+    },
+  );
 }

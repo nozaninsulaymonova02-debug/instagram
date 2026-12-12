@@ -3,6 +3,8 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
+import 'package:team3/shared/i18n/app_language.dart';
+
 @JS('Blob')
 extension type _Blob._(JSObject _) implements JSObject {
   external factory _Blob(JSArray<JSAny> parts);
@@ -23,5 +25,5 @@ Future<String> saveMediaBytes(Uint8List bytes, String fileName) async {
   // Каме интизор, то браузер боргириро сар кунад.
   await Future<void>.delayed(const Duration(seconds: 2));
   urlApi.callMethod('revokeObjectURL'.toJS, url);
-  return 'Боргирӣ шуд';
+  return tr('Downloaded', 'Загружено');
 }

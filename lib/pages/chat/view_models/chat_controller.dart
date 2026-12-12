@@ -25,6 +25,7 @@ import 'package:team3/pages/chat/models/story_item.dart';
 import 'package:team3/pages/chat/services/web_notifier.dart';
 import 'package:team3/pages/chat/views/note_editor_page.dart';
 import 'package:team3/shared/storage/my_note_storage.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ChatController extends ChangeNotifier {
   ChatController._() {
@@ -489,7 +490,12 @@ class ChatController extends ChangeNotifier {
     final what = activityOf(chatId, fresh.first);
     WebNotifier.show(
       name,
-      fresh.length == 1 ? what : '${fresh.length} паёми нав · $what',
+      fresh.length == 1
+          ? what
+          : tr(
+              '${fresh.length} new messages · $what',
+              'Новых сообщений: ${fresh.length} · $what',
+            ),
       tag: 'chat-$chatId',
     );
   }
@@ -735,17 +741,14 @@ class ChatController extends ChangeNotifier {
   Set<int> _viewedInstants = {};
   bool _viewedInstantsLoaded = false;
 
-  // ▶ Аксҳои фаврии НОДИДАИ дигарон (24 соат), нав → кӯҳна, бо чаташон.
-  //   Акс ЯК БОР дида мешавад: кушодӣ → пӯшидӣ → дигар нест.
+  // ▶ Аксҳои фаврии дигарон (24 соат), нав → кӯҳна, бо чаташон.
+  //   Дидашуда ҳам то 24 соат мемонад (ҳошияи хокистарӣ) — боз дидан мумкин.
   List<({ChatMessage message, ChatItem chat})> get friendInstants {
     final out = <({ChatMessage message, ChatItem chat})>[];
     for (final c in _chats) {
       if (blocked.contains(c.chatId)) continue;
       for (final m in _msgCache[c.chatId] ?? const <ChatMessage>[]) {
-        if (m.isInstant &&
-            m.userId != myId &&
-            !m.isInstantExpired &&
-            !_viewedInstants.contains(m.messageId)) {
+        if (m.isInstant && m.userId != myId && !m.isInstantExpired) {
           out.add((message: m, chat: c));
         }
       }
@@ -755,7 +758,9 @@ class ChatController extends ChangeNotifier {
   }
 
   // ▶ Шумораи аксҳои нодида (рақам дар тугмаи ⊞).
-  int get unseenInstants => friendInstants.length;
+  int get unseenInstants => friendInstants
+      .where((e) => !_viewedInstants.contains(e.message.messageId))
+      .length;
 
   bool isInstantViewed(int messageId) => _viewedInstants.contains(messageId);
 
@@ -801,8 +806,14 @@ class ChatController extends ChangeNotifier {
       for (final x in _msgCache[chatId] ?? const <ChatMessage>[]) {
         if (x.messageId == r.target && x.isInstant) {
           return mine
-              ? 'Шумо ба акси фаврӣ ${r.emoji} гузоштед'
-              : 'Ба акси фаврии шумо ${r.emoji} гузошт';
+              ? tr(
+                  'You reacted ${r.emoji} to an instant photo',
+                  'Вы отреагировали ${r.emoji} на моментальное фото',
+                )
+              : tr(
+                  'Reacted ${r.emoji} to your instant photo',
+                  'Отреагировал(а) ${r.emoji} на ваше моментальное фото',
+                );
         }
       }
     }

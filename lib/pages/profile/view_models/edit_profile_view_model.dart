@@ -7,6 +7,7 @@ import 'package:team3/pages/profile/services/profile_service.dart';
 import 'package:team3/pages/profile/services/profile_storage.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// «Редактировать профиль».
 /// Ба сервер: расм, биография, пол.
@@ -81,7 +82,12 @@ class EditProfileViewModel extends BaseViewModel {
       gender = g;
       changed = true;
     } else {
-      debugPrint('update-user-profile хато: $error');
+      debugPrint(
+        tr(
+          'Could not update profile: $error',
+          'Не удалось обновить профиль: $error',
+        ),
+      );
     }
     update();
     return ok;
@@ -100,7 +106,12 @@ class EditProfileViewModel extends BaseViewModel {
       imageDeleted = false;
       changed = true;
     } else {
-      debugPrint('update-user-image-profile хато: $error');
+      debugPrint(
+        tr(
+          'Could not update photo: $error',
+          'Не удалось обновить фото: $error',
+        ),
+      );
     }
     update();
     return ok;
@@ -116,7 +127,9 @@ class EditProfileViewModel extends BaseViewModel {
       imageDeleted = true;
       changed = true;
     } else {
-      debugPrint('delete-user-image-profile хато: $error');
+      debugPrint(
+        tr('Could not remove photo: $error', 'Не удалось удалить фото: $error'),
+      );
     }
     update();
     return ok;

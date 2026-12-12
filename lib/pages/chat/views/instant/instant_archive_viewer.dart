@@ -17,6 +17,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/views/chat_room_view.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class InstantArchiveViewer extends StatefulWidget {
   /// Ҳамаи аксҳои архив (нав → кӯҳна) ва индекси акси кушода.
@@ -58,20 +59,10 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
   DateTime get _date =>
       DateTime.tryParse(_item['date']?.toString() ?? '') ?? DateTime.now();
 
-  static const _months = [
-    'янв.',
-    'фев.',
-    'мар.',
-    'апр.',
-    'май',
-    'июн',
-    'июл',
-    'авг.',
-    'сен.',
-    'окт.',
-    'ноя.',
-    'дек.',
-  ];
+  static List<String> get _months => tr(
+    'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
+    'янв. фев. мар. апр. мая июня июля авг. сен. окт. ноя. дек.',
+  ).split(' ');
 
   late final _page = PageController(initialPage: widget.index);
   final _strip = ScrollController();
@@ -171,7 +162,7 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
                             children: [
                               const SizedBox(width: 4),
                               IconButton(
-                                tooltip: 'Пӯшидан',
+                                tooltip: tr('Close', 'Закрыть'),
                                 icon: const Icon(Icons.close, size: 28),
                                 onPressed: () => Navigator.pop(context),
                               ),
@@ -223,8 +214,10 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
                             child: reactors.isEmpty
                                 ? Center(
                                     child: Text(
-                                      'Ҳанӯз реаксия нест · '
-                                      'фиристода ба ${_item['sentTo'] ?? 0} нафар',
+                                      tr(
+                                        "No reactions yet · sent to ${_item['sentTo'] ?? 0} people",
+                                        "Реакций пока нет · отправлено: ${_item['sentTo'] ?? 0}",
+                                      ),
                                       style: const TextStyle(
                                         color: ChatColors.textSecondary,
                                       ),
@@ -390,7 +383,7 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
               style: const TextStyle(color: ChatColors.textSecondary),
             ),
       trailing: IconButton(
-        tooltip: 'Навиштан',
+        tooltip: tr('Write', 'Написать'),
         icon: const Icon(Icons.send_outlined),
         onPressed: () => _openChat(r.chat),
       ),

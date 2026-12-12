@@ -7,6 +7,7 @@ import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/token/token_storage.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Ягона роҳ ба сервер. Ҳеҷ саҳифа `package:http`-ро бевосита истифода намебарад.
 ///
@@ -110,7 +111,12 @@ class ApiClient {
           .timeout(timeout ?? ApiConfig.timeout);
       return _handle(await http.Response.fromStream(streamed));
     } on TimeoutException {
-      throw const ApiException('Сервер ҷавоб надод. Боз кӯшиш кунед.');
+      throw ApiException(
+        tr(
+          'The server did not respond. Try again.',
+          'Сервер не отвечает. Попробуйте снова.',
+        ),
+      );
     } on http.ClientException {
       throw const ApiException('Интернет нест ё сервер дастрас нест.');
     }

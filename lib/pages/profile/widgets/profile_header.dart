@@ -89,6 +89,7 @@ class ProfileHeader extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: onAvatarTap,
+                onLongPress: onAvatarTap,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

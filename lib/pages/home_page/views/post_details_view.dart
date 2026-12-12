@@ -19,15 +19,40 @@ import 'package:team3/shared/i18n/app_language.dart';
 
 /// Пост + шарҳҳо. Аргумент: `postId` (int).
 /// Агар пост нест шавад, бо `pop(true)` мепӯшад — Home лентаро нав мекунад.
-class PostDetailsView extends StatelessWidget {
+class PostDetailsView extends StatefulWidget {
   const PostDetailsView({super.key, required this.postId});
 
   final int postId;
 
   @override
+  State<PostDetailsView> createState() => _PostDetailsViewState();
+}
+
+class _PostDetailsViewState extends State<PostDetailsView> {
+  final _input = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// «Ответить» → «@username » дар майдон ва клавиатура мебарояд.
+  void _reply(CommentModel c) {
+    final mention = '@${c.userName} ';
+    _input.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _focus.requestFocus();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<PostDetailsViewModel>(
-      create: () => PostDetailsViewModel(postId),
+      create: () => PostDetailsViewModel(widget.postId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
         final post = vm.post;
@@ -96,6 +121,7 @@ class PostDetailsView extends StatelessWidget {
                                 CommentTile(
                                   comment: c,
                                   onUserTap: () => _openUser(context, c.userId),
+                                  onReply: () => _reply(c),
                                   onDelete: vm.canDelete(c)
                                       ? () => _confirmDeleteComment(
                                           context,
@@ -112,6 +138,8 @@ class PostDetailsView extends StatelessWidget {
                       CommentInput(
                         onSend: vm.addComment,
                         isSending: vm.isSending,
+                        controller: _input,
+                        focusNode: _focus,
                       ),
                     ],
                   ),
@@ -148,7 +176,10 @@ class PostDetailsView extends StatelessWidget {
     final sure = await _confirm(
       context,
       tr('Delete post?', 'Удалить публикацию?'),
-      'Ин пост бар намегардад.',
+      tr(
+        'This post cannot be restored.',
+        'Эту публикацию нельзя восстановить.',
+      ),
     );
     if (!sure || !context.mounted) return;
     if (await vm.deletePost() && context.mounted) {

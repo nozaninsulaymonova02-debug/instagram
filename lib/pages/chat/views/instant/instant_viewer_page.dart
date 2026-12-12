@@ -26,6 +26,7 @@ import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
 import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ ДИДАНИ АКС.
 class InstantViewerPage extends StatefulWidget {
@@ -141,7 +142,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     if (res.isSuccess) {
       _reply.clear();
       if (!mounted) return;
-      showSnack(context, 'Фиристода шуд');
+      showSnack(context, tr('Sent', 'Отправлено'));
     } else {
       showSnack(context, res.errorMessage, error: true);
     }
@@ -156,16 +157,24 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx + 1, pos.dy + 1),
       items: [
-        _item('profile', 'Дидани профил', Icons.account_circle_outlined),
+        _item(
+          'profile',
+          tr('View profile', 'Смотреть профиль'),
+          Icons.account_circle_outlined,
+        ),
         _item(
           'hide',
-          'Пинҳон кардани аксҳои фаврӣ',
+          tr('Hide instant photos', 'Скрыть моментальные фото'),
           Icons.visibility_off_outlined,
         ),
-        _item('unfollow', 'Бекор кардани обуна', Icons.person_remove_outlined),
+        _item(
+          'unfollow',
+          tr('Unfollow', 'Отписаться'),
+          Icons.person_remove_outlined,
+        ),
         _item(
           'report',
-          'Шикоят кардан',
+          tr('Report', 'Пожаловаться'),
           Icons.report_outlined,
           color: ChatColors.error,
         ),
@@ -177,14 +186,17 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
         // TODO(Rajabali): вақте саҳифаи профил тайёр шавад — профили user.id.
         showSnack(
           context,
-          'Профили @${user.userName} — саҳифаи профилро Rajabali месозад',
+          tr('Profile @${user.userName}', 'Профиль @${user.userName}'),
         );
       case 'hide':
         await _c.toggleMute(widget.chat.chatId);
         if (mounted) {
           showSnack(
             context,
-            'Аксҳои фаврии @${user.userName} хомӯш карда шуданд',
+            tr(
+              'Instant photos from @${user.userName} muted',
+              'Моментальные фото @${user.userName} скрыты',
+            ),
           );
           Navigator.pop(context);
         }
@@ -194,13 +206,23 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
         showSnack(
           context,
           res.isSuccess
-              ? 'Обуна ба @${user.userName} бекор шуд'
+              ? tr(
+                  'Unfollowed @${user.userName}',
+                  'Вы отписались от @${user.userName}',
+                )
               : res.errorMessage,
           error: !res.isSuccess,
         );
         await _c.refresh();
       case 'report':
-        showSnack(context, 'Сервер ҳоло API барои шикоят надорад', error: true);
+        showSnack(
+          context,
+          tr(
+            'The server has no report API yet',
+            'На сервере пока нет API для жалоб',
+          ),
+          error: true,
+        );
     }
   }
 
@@ -248,7 +270,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Таърих',
+                  tooltip: tr('History', 'История'),
                   icon: const Icon(
                     Icons.grid_view_outlined,
                     color: ChatColors.white,
@@ -261,7 +283,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Акси фаврии нав',
+                  tooltip: tr('New instant photo', 'Новое моментальное фото'),
                   icon: const Icon(
                     Icons.photo_camera_outlined,
                     color: ChatColors.white,
@@ -280,8 +302,11 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: expired
-                      ? const Text(
-                          '⚡ Мӯҳлати ин акс (24 соат) гузашт',
+                      ? Text(
+                          tr(
+                            '⚡ This photo has expired',
+                            '⚡ Срок этого фото истёк',
+                          ),
                           style: TextStyle(color: ChatColors.white70),
                         )
                       // ▶ Пахш ба акс → навбатӣ; охирин → бозгашт ба чат.
@@ -424,8 +449,10 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Шумо $my гузоштед · '
-                                    '${widget.chat.other.userName} мебинад',
+                                    tr(
+                                      'You reacted $my · ${widget.chat.other.userName} will see it',
+                                      'Вы отреагировали $my · ${widget.chat.other.userName} увидит',
+                                    ),
                                     style: const TextStyle(
                                       color: ChatColors.textSecondary,
                                       fontSize: 13,
@@ -457,7 +484,10 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                           onSubmitted: _send,
                           style: const TextStyle(color: ChatColors.white),
                           decoration: InputDecoration(
-                            hintText: 'Ҷавоб ба ${user.userName}...',
+                            hintText: tr(
+                              'Reply to ${user.userName}...',
+                              'Ответить ${user.userName}...',
+                            ),
                             filled: false,
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
@@ -497,7 +527,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                         )
                       else
                         IconButton(
-                          tooltip: 'GIF / стикер',
+                          tooltip: tr('GIF / sticker', 'GIF / стикер'),
                           icon: const Icon(
                             Icons.gif_box_outlined,
                             color: ChatColors.white,

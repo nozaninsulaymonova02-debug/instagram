@@ -12,14 +12,14 @@ class StateView extends StatelessWidget {
     required this.isEmpty,
     required this.child,
     this.onRetry,
-    this.emptyText = 'Ҳоло чизе нест',
+    this.emptyText,
   });
 
   final BaseViewModel viewModel;
   final bool isEmpty;
   final Widget child;
   final VoidCallback? onRetry;
-  final String emptyText;
+  final String? emptyText;
 
   @override
   Widget build(BuildContext context) {

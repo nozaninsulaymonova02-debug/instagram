@@ -4,7 +4,7 @@
 // Вазифа: ЯК ПАЁМ дар чат (ҳубоб).
 // Тартиб: (агар reply) "Шумо ҷавоб додед" + паёми аслӣ (хира) → худи паём → реаксия.
 // Навъҳо: матн, сурат, видео/reels, овоз, файл, пост, ҷойгиршавӣ, акси фаврӣ.
-// Компютер: ҳангоми hover иконкаҳои 😊 ↩ ⋮. Телефон: пахши дароз → меню.
+// Компютер: ҳангоми hover иконкаҳои 😊 ↩ ⋮. Як зарба / пахши дароз → emoji + меню.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
 // ==========================================================
 // Як паём: матн / сурат / видео (reels) / овоз / файл / пост / ҳикоя /
@@ -24,8 +24,10 @@ import 'package:team3/pages/chat/widgets/chat_video.dart';
 import 'package:team3/pages/chat/widgets/shared_post_card.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/image_viewer.dart';
+import 'package:team3/pages/chat/widgets/message_focus_menu.dart';
 import 'package:team3/pages/chat/widgets/unavailable_bubble.dart';
 import 'package:team3/pages/chat/widgets/voice_player.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ АМАЛҲО: реаксия, ҷавоб, forward, нусха, pin, unsend, кушодани акс.
 enum MessageAction {
@@ -64,6 +66,12 @@ class MessageBubble extends StatefulWidget {
 
   final void Function(MessageAction action) onAction;
 
+  /// Реаксияи худам ба ин паём (дар сатри emoji ҷудо нишон дода мешавад).
+  final String? myReaction;
+
+  /// Emoji аз сатри болои паём интихоб шуд. null — [MessageAction.react].
+  final void Function(String emoji)? onReact;
+
   const MessageBubble({
     super.key,
     required this.message,
@@ -75,6 +83,8 @@ class MessageBubble extends StatefulWidget {
     this.original,
     this.reaction,
     this.pinned = false,
+    this.myReaction,
+    this.onReact,
   });
 
   @override
@@ -83,6 +93,9 @@ class MessageBubble extends StatefulWidget {
 
 class _MessageBubbleState extends State<MessageBubble> {
   bool _hover = false;
+
+  /// Худи ҳубоб (бе фосилаҳо) — меню дар назди ҳамин кушода мешавад.
+  final GlobalKey _bubbleKey = GlobalKey();
 
   // ▶ НАВЪИ ФАЙЛ АЗ МУҲТАВО: агар аз ном/нишона маълум набошад (GUID бе
   //   васеъшавӣ), аввали файл хонда мешавад (media_sniffer.dart).
@@ -123,14 +136,14 @@ class _MessageBubbleState extends State<MessageBubble> {
     return [
       (
         MessageAction.forward,
-        'Фиристодан ба...',
+        tr('Send to...', 'Отправить...'),
         Icons.send_outlined,
         ChatColors.textPrimary,
       ),
       if (m.body.isNotEmpty)
         (
           MessageAction.copy,
-          'Нусха бардоштан',
+          tr('Copy', 'Копировать'),
           Icons.copy_outlined,
           ChatColors.textPrimary,
         ),
@@ -142,20 +155,20 @@ class _MessageBubbleState extends State<MessageBubble> {
               _kind == MessageKind.voice))
         (
           MessageAction.save,
-          'Захира кардан',
+          tr('Save', 'Сохранить'),
           Icons.download_outlined,
           ChatColors.textPrimary,
         ),
       (
         MessageAction.pin,
-        widget.pinned ? 'Аз pin гирифтан' : 'Pin кардан',
+        widget.pinned ? tr('Unpin', 'Открепить') : tr('Pin', 'Закрепить'),
         widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
         ChatColors.textPrimary,
       ),
       if (widget.mine)
         (
           MessageAction.unsend,
-          'Бекор кардани фиристодан',
+          tr('Unsend', 'Отменить отправку'),
           Icons.undo,
           ChatColors.error,
         ),
@@ -212,44 +225,35 @@ class _MessageBubbleState extends State<MessageBubble> {
     if (a != null) await _run(a);
   }
 
-  // ▶ Менюи пахши дароз дар телефон.
-  void _showMobileSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: ChatColors.surface,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.emoji_emotions_outlined),
-              title: const Text('Реаксия'),
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onAction(MessageAction.react);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.reply),
-              title: const Text('Ҷавоб додан'),
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onAction(MessageAction.reply);
-              },
-            ),
-            for (final (act, text, icon, color) in _menuItems)
-              ListTile(
-                leading: Icon(icon, color: color),
-                title: Text(text, style: TextStyle(color: color)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _run(act);
-                },
-              ),
-          ],
+  // ▶ Мисли Instagram: як зарба / пахши дароз → emoji болои паём + меню поён.
+  Future<void> _showFocusMenu() async {
+    final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    HapticFeedback.selectionClick();
+    final anchor = box.localToGlobal(Offset.zero) & box.size;
+    final choice = await showMessageFocusMenu(
+      context,
+      anchor: anchor,
+      mine: widget.mine,
+      current: widget.myReaction,
+      items: [
+        (
+          MessageAction.reply,
+          tr('Reply', 'Ответить'),
+          Icons.reply,
+          ChatColors.textPrimary,
         ),
-      ),
+        for (final (act, text, icon, color) in _menuItems)
+          (act, text, icon, color),
+      ],
     );
+    if (!mounted) return;
+    if (choice is String) {
+      final onReact = widget.onReact;
+      onReact == null ? widget.onAction(MessageAction.react) : onReact(choice);
+    } else if (choice is MessageAction) {
+      await _run(choice);
+    }
   }
 
   // ---------------- UI ----------------
@@ -286,6 +290,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     );
 
     final column = Column(
+      key: _bubbleKey,
       crossAxisAlignment: mine
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
@@ -296,11 +301,11 @@ class _MessageBubbleState extends State<MessageBubble> {
             padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Icon(Icons.shortcut, size: 13, color: ChatColors.textSecondary),
                 SizedBox(width: 4),
                 Text(
-                  'Паёми фиристодашуда',
+                  tr('Forwarded', 'Пересланное сообщение'),
                   style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 11.5,
@@ -351,8 +356,13 @@ class _MessageBubbleState extends State<MessageBubble> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onLongPress: desktop ? null : _showMobileSheet,
-        onDoubleTap: () => widget.onAction(MessageAction.react),
+        // Як зарба ё пахши дароз — emoji ва меню (мисли Instagram).
+        // Ду зарба — ❤️ фавран.
+        onTap: _showFocusMenu,
+        onLongPress: _showFocusMenu,
+        onDoubleTap: () => widget.onReact == null
+            ? widget.onAction(MessageAction.react)
+            : widget.onReact!('❤️'),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Align(
@@ -372,11 +382,17 @@ class _MessageBubbleState extends State<MessageBubble> {
     final repliedToMe = o != null ? o.userId == widget.myId : false;
     final label = widget.mine
         ? (o != null && !repliedToMe
-              ? 'Шумо ба ${o.userName} ҷавоб додед'
-              : 'Шумо ҷавоб додед')
+              ? tr('You replied to ${o.userName}', 'Вы ответили ${o.userName}')
+              : tr('You replied', 'Вы ответили'))
         : (repliedToMe
-              ? '${widget.otherName} ба шумо ҷавоб дод'
-              : '${widget.otherName} ҷавоб дод');
+              ? tr(
+                  '${widget.otherName} replied to you',
+                  '${widget.otherName} ответил(а) вам',
+                )
+              : tr(
+                  '${widget.otherName} replied',
+                  '${widget.otherName} ответил(а)',
+                ));
 
     Widget preview;
     if (o != null &&
@@ -481,13 +497,18 @@ class _MessageBubbleState extends State<MessageBubble> {
         ),
         child: Text(
           mine
-              ? '⚡ Акси фаврии шумо (мӯҳлаташ гузашт)'
-              : '⚡ Акси фаврӣ дастрас нест',
+              ? tr(
+                  '⚡ Your instant photo (expired)',
+                  '⚡ Ваше моментальное фото (истекло)',
+                )
+              : tr(
+                  '⚡ Instant photo unavailable',
+                  '⚡ Моментальное фото недоступно',
+                ),
           style: const TextStyle(color: ChatColors.textSecondary),
         ),
       );
     }
-    final left = m.instantExpiresAt.difference(DateTime.now());
     final caption = m.instantCaption;
     return GestureDetector(
       onTap: () => widget.onAction(MessageAction.openInstant),
@@ -500,7 +521,10 @@ class _MessageBubbleState extends State<MessageBubble> {
           Padding(
             padding: const EdgeInsets.only(bottom: 4, left: 4, right: 4),
             child: Text(
-              '⚡ Акси фаврӣ · ${left.inHours >= 1 ? '${left.inHours} с' : '${left.inMinutes} дақ'} монд',
+              tr(
+                '⚡ Instant photo · ${hhmm(m.date)}',
+                '⚡ Моментальное фото · ${hhmm(m.date)}',
+              ),
               style: const TextStyle(
                 color: ChatColors.textSecondary,
                 fontSize: 12,
@@ -558,15 +582,19 @@ class _MessageBubbleState extends State<MessageBubble> {
     // Сатри таърихро зангзананда менависад → «mine» = ман занг задам.
     final missed = secs <= 0 && !m.isCallStart;
     final missedForMe = missed && !mine;
-    final kind = video ? 'Видеозанг' : 'Занги овозӣ';
+    final kind = video
+        ? tr('Video call', 'Видеозвонок')
+        : tr('Audio call', 'Аудиозвонок');
     final start = m.isCallStart;
     final title = start
-        ? '$kind сар шуд'
+        ? tr('$kind started', '$kind начат')
         : !missed
-        ? '$kind тамом шуд'
+        ? tr('$kind ended', '$kind завершён')
         : missedForMe
-        ? (video ? 'Видеозанги бепосух' : 'Занги овозии бепосух')
-        : '$kind · ҷавоб надод';
+        ? (video
+              ? tr('Missed video call', 'Пропущенный видеозвонок')
+              : tr('Missed audio call', 'Пропущенный аудиозвонок'))
+        : tr('$kind · no answer', '$kind · нет ответа');
     final hm =
         '${m.date.hour.toString().padLeft(2, '0')}:'
         '${m.date.minute.toString().padLeft(2, '0')}';
@@ -633,10 +661,10 @@ class _MessageBubbleState extends State<MessageBubble> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => widget.onAction(MessageAction.callBack),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    'Бозгашт занг задан',
+                    tr('Call back', 'Перезвонить'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: ChatColors.textPrimary,
@@ -753,7 +781,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                       seconds: m.voiceSeconds,
                     ),
                   if (_kind == MessageKind.file && shared == null)
-                    const Row(
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
@@ -762,7 +790,10 @@ class _MessageBubbleState extends State<MessageBubble> {
                           color: ChatColors.white,
                         ),
                         SizedBox(width: 4),
-                        Text('Файл', style: TextStyle(color: ChatColors.white)),
+                        Text(
+                          tr('File', 'Файл'),
+                          style: TextStyle(color: ChatColors.white),
+                        ),
                       ],
                     ),
                   if (showBody)

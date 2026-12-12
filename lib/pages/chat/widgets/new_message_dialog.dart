@@ -18,6 +18,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Кушодан; чати сохташударо бармегардонад.
 Future<ChatItem?> showNewMessageDialog(BuildContext context) {
@@ -125,9 +126,9 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
               child: Row(
                 children: [
                   const SizedBox(width: 40),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Паёми нав',
+                      tr('New message', 'Новое сообщение'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: ChatColors.textPrimary,
@@ -149,8 +150,8 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Row(
                 children: [
-                  const Text(
-                    'Ба:',
+                  Text(
+                    tr('To:', 'Кому:'),
                     style: TextStyle(
                       color: ChatColors.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -163,8 +164,8 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                       autofocus: true,
                       onChanged: _onSearch,
                       style: const TextStyle(color: ChatColors.textPrimary),
-                      decoration: const InputDecoration(
-                        hintText: 'Ҷустуҷӯ...',
+                      decoration: InputDecoration(
+                        hintText: tr('Search...', 'Поиск...'),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -177,12 +178,12 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
             ),
             const Divider(height: 1, color: ChatColors.divider),
             if (!_searching)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Обунаҳо',
+                    tr('Following', 'Подписки'),
                     style: TextStyle(
                       color: ChatColors.textSecondary,
                       fontSize: 13,
@@ -205,7 +206,7 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
               child: SizedBox(
                 width: double.infinity,
                 child: AppButton(
-                  text: 'Чат',
+                  text: tr('Chat', 'Чат'),
                   loading: _creating,
                   onPressed: _selected == null ? null : _create,
                 ),
@@ -226,8 +227,11 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
       return Center(
         child: Text(
           _searching
-              ? 'Корбар ёфт нашуд'
-              : 'Шумо ҳанӯз ба касе обуна нестед.\nЛогинро ҷустуҷӯ кунед.',
+              ? tr('No account found', 'Аккаунт не найден')
+              : tr(
+                  'You\'re not following anyone yet.\nSearch by username.',
+                  'Вы пока ни на кого не подписаны.\nНайдите по имени пользователя.',
+                ),
           textAlign: TextAlign.center,
           style: const TextStyle(color: ChatColors.textSecondary),
         ),

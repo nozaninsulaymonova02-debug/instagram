@@ -9,19 +9,29 @@
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ МАВЗӮЪҲО: ном (барои нишон додан) + ранг ё градиент.
 enum ChatTheme {
-  classic('Классикӣ', ChatColors.primary),
-  instagram('Instagram', null),
-  sky('Осмонӣ', ChatColors.link),
-  mint('Сабз', ChatColors.success),
-  love('Ишқ', ChatColors.error),
-  mono('Ором', ChatColors.tonalButton);
+  classic(ChatColors.primary),
+  instagram(null),
+  sky(ChatColors.link),
+  mint(ChatColors.success),
+  love(ChatColors.error),
+  mono(ChatColors.tonalButton);
 
-  final String label;
   final Color? color; // null → градиенти бренд
-  const ChatTheme(this.label, this.color);
+  const ChatTheme(this.color);
+
+  // Ном бо забони интихобшуда.
+  String get label => switch (this) {
+    classic => tr('Classic', 'Классика'),
+    instagram => 'Instagram',
+    sky => tr('Sky', 'Небо'),
+    mint => tr('Mint', 'Мята'),
+    love => tr('Love', 'Любовь'),
+    mono => tr('Calm', 'Спокойствие'),
+  };
 
   // ▶ Ороиши ҳубоби ман (ранг ё градиент).
   BoxDecoration bubble(BorderRadius radius) => BoxDecoration(
@@ -42,15 +52,21 @@ enum ChatTheme {
 // ▶ ФОНИ ЧАТ (заминаи паёмҳо). Алоҳида аз мавзӯъ; танҳо аз рангҳои ChatColors.
 // Ба backend ҳамчун паёми "🖼bg:<ном>" — ҳар ду тараф як фонро мебинанд.
 enum ChatBackground {
-  classic('Классикӣ'),
-  dark('Торик'),
-  instagram('Instagram'),
-  ocean('Уқёнус'),
-  forest('Ҷангал'),
-  sunset('Ғуруб');
+  classic,
+  dark,
+  instagram,
+  ocean,
+  forest,
+  sunset;
 
-  final String label;
-  const ChatBackground(this.label);
+  String get label => switch (this) {
+    classic => tr('Classic', 'Классика'),
+    dark => tr('Dark', 'Тёмный'),
+    instagram => 'Instagram',
+    ocean => tr('Ocean', 'Океан'),
+    forest => tr('Forest', 'Лес'),
+    sunset => tr('Sunset', 'Закат'),
+  };
 
   // Ранги AppColors-ро бо заминаи асосӣ омехта мекунад (хира).
   static Color _tint(Color c, double a) =>

@@ -232,6 +232,58 @@ void main() {
       );
     },
   );
+
+  test(
+    'Story-ҳои кӯҳна (> 24 соат) халал намерасонанд: дидаҳо хокистарӣ',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final service = _FakeWithOldStories();
+      final viewer = StoryViewerViewModel('u1', service: service);
+      await viewer.load();
+      expect(viewer.stories.map((s) => s.id), [1, 2]);
+      while (viewer.next()) {}
+      await Future<void>.delayed(Duration.zero);
+
+      final bar = StoriesBarViewModel(service: service);
+      await bar.load();
+      // u2 танҳо story-и кӯҳна дорад — доирааш нест.
+      expect(bar.users.map((u) => u.userId), ['u1']);
+      expect(bar.isSeen(bar.users.single), isTrue);
+    },
+  );
+}
+
+class _FakeWithOldStories extends FakeStoryService {
+  static Map<String, dynamic> _json(int id, String user, Duration age) => {
+    'id': id,
+    'fileName': 's$id.jpg',
+    'userId': user,
+    'createAt': DateTime.now().subtract(age).toUtc().toIso8601String(),
+  };
+
+  static final _u1 = [
+    _json(9, 'u1', const Duration(days: 3)),
+    _json(1, 'u1', const Duration(hours: 2)),
+    _json(2, 'u1', const Duration(minutes: 5)),
+  ];
+
+  @override
+  Future<List<StoryUserModel>> getStories() async => [
+    StoryUserModel.fromJson({
+      'userId': 'u1',
+      'userName': 'one',
+      'stories': _u1,
+    }),
+    StoryUserModel.fromJson({
+      'userId': 'u2',
+      'userName': 'two',
+      'stories': [_json(7, 'u2', const Duration(days: 2))],
+    }),
+  ];
+
+  @override
+  Future<List<StoryModel>> getUserStories(String userId) async =>
+      _u1.map(StoryModel.fromJson).toList();
 }
 
 class _FakeWithStories extends FakeStoryService {

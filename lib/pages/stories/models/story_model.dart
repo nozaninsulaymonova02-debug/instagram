@@ -1,4 +1,5 @@
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/helpers/story_age.dart';
 
 /// Аз схемаи Swagger `GetStoryDto`:
 /// id, fileName, postId, createAt, userId, userAvatar, viewerDto{userName,name,viewCount,viewLike}.
@@ -24,6 +25,9 @@ class StoryModel {
   final String userAvatar;
   final int viewCount;
   final int likeCount;
+
+  /// Story 24 соат зинда аст (мисли Instagram) — кӯҳнаҳоро нишон намедиҳем.
+  bool get isActive => isStoryActive(createdAt);
 
   factory StoryModel.fromJson(Map<String, dynamic> json) {
     final viewer = JsonReader.map(json['viewerDto']);

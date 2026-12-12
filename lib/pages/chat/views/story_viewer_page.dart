@@ -20,6 +20,7 @@ import 'package:team3/pages/chat/models/story_item.dart';
 import 'package:team3/pages/chat/widgets/reel_player.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ Сторисҳои корбарро мекушояд (аз аввалин нодида сар мешавад).
 Future<void> openStories(BuildContext context, ChatUser user) {
@@ -120,8 +121,8 @@ class _StoryViewerPageState extends State<StoryViewerPage>
                         ApiEndpoints.file(s.file),
                         key: ValueKey(s.id),
                         fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Text(
-                          'Ҳикоя дастрас нест',
+                        errorBuilder: (_, _, _) => Text(
+                          tr('Story unavailable', 'История недоступна'),
                           style: TextStyle(color: ChatColors.textSecondary),
                         ),
                       ),

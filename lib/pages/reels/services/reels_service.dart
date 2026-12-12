@@ -3,6 +3,7 @@ import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/helpers/story_age.dart';
 
 class ReelsService {
   final ApiClient _api = ApiClient.instance;
@@ -30,6 +31,31 @@ class ReelsService {
         fields: {'Content': content},
         files: [video],
       );
+
+  /// GET /Story/get-stories — кӣ story-и зинда дорад: userId → id-ҳои story.
+  /// Ҷавоб ду шакл дорад: аз рӯи корбар (`stories: [...]`) ё рӯйхати ҳамвор.
+  Future<Map<String, Set<int>>> getStoryRings() async {
+    final rings = <String, Set<int>>{};
+    void add(Map<String, dynamic> story, String fallbackUser) {
+      final user = JsonReader.string(story, const ['userId']);
+      final id = JsonReader.integer(story, const ['id', 'storyId']);
+      final created = JsonReader.date(story, const ['createAt', 'createdAt']);
+      if (!isStoryActive(created)) return;
+      (rings[user.isNotEmpty ? user : fallbackUser] ??= {}).add(id);
+    }
+
+    for (final item in JsonReader.list(await _api.get('/Story/get-stories'))) {
+      if (item['stories'] is List) {
+        final user = JsonReader.string(item, const ['userId', 'id']);
+        for (final s in JsonReader.list(item['stories'])) {
+          add(s, user);
+        }
+      } else {
+        add(item, '');
+      }
+    }
+    return rings..remove('');
+  }
 
   /// POST /Post/like-post?postId=
   Future<void> like(int postId) =>

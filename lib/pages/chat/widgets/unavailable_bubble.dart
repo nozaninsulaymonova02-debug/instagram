@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class UnavailableBubble extends StatelessWidget {
   const UnavailableBubble({super.key});
@@ -21,12 +22,12 @@ class UnavailableBubble extends StatelessWidget {
         color: ChatColors.tonalButton,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Паём дастрас нест',
+            tr('Message unavailable', 'Сообщение недоступно'),
             style: TextStyle(
               color: ChatColors.textPrimary,
               fontWeight: FontWeight.w700,
@@ -34,7 +35,10 @@ class UnavailableBubble extends StatelessWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'Шояд соҳиби ин контент онро нест ё пинҳон карда бошад.',
+            tr(
+              'The owner may have deleted or hidden this content.',
+              'Возможно, владелец удалил или скрыл этот контент.',
+            ),
             style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
         ],
