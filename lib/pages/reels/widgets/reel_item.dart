@@ -133,7 +133,9 @@ class _Actions extends StatelessWidget {
         ),
         _ActionButton(
           icon: AppIcons.repost,
-          color: reel.isReposted ? AppColors.success : AppColors.onDark,
+          color: reel.isReposted
+              ? AppColors.onDark.withValues(alpha: 0.65)
+              : AppColors.onDark,
           label: reel.isReposted ? '1' : '',
           onTap: onRepost,
         ),
