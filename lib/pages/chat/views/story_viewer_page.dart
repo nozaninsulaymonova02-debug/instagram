@@ -21,6 +21,7 @@ import 'package:team3/pages/chat/widgets/reel_player.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ Сторисҳои корбарро мекушояд (аз аввалин нодида сар мешавад).
 Future<void> openStories(BuildContext context, ChatUser user) {
@@ -99,96 +100,98 @@ class _StoryViewerPageState extends State<StoryViewerPage>
     if (_items.isEmpty)
       return const Scaffold(backgroundColor: ChatColors.black);
     final s = _items[_i];
-    return Scaffold(
-      backgroundColor: ChatColors.black,
-      body: SafeArea(
-        child: GestureDetector(
-          // ▶ Пахш: чап → пештара, рост → баъдӣ. Пахши дароз → таваққуф.
-          onTapUp: (d) {
-            final w = MediaQuery.of(context).size.width;
-            d.globalPosition.dx < w / 3 ? _prev() : _next();
-          },
-          onLongPressStart: (_) => _progress.stop(),
-          onLongPressEnd: (_) => _progress.forward(),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Медиа
-              Center(
-                child: s.isVideo
-                    ? ReelPlayer(key: ValueKey(s.id), fileName: s.file)
-                    : Image.network(
-                        ApiEndpoints.file(s.file),
-                        key: ValueKey(s.id),
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Text(
-                          tr('Story unavailable', 'История недоступна'),
-                          style: TextStyle(color: ChatColors.textSecondary),
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.black,
+        body: SafeArea(
+          child: GestureDetector(
+            // ▶ Пахш: чап → пештара, рост → баъдӣ. Пахши дароз → таваққуф.
+            onTapUp: (d) {
+              final w = MediaQuery.of(context).size.width;
+              d.globalPosition.dx < w / 3 ? _prev() : _next();
+            },
+            onLongPressStart: (_) => _progress.stop(),
+            onLongPressEnd: (_) => _progress.forward(),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Медиа
+                Center(
+                  child: s.isVideo
+                      ? ReelPlayer(key: ValueKey(s.id), fileName: s.file)
+                      : Image.network(
+                          ApiEndpoints.file(s.file),
+                          key: ValueKey(s.id),
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Text(
+                            tr('Story unavailable', 'История недоступна'),
+                            style: TextStyle(color: ChatColors.textSecondary),
+                          ),
                         ),
-                      ),
-              ),
-              // Боло: хатҳои пешрафт + муаллиф
-              Positioned(
-                left: 8,
-                right: 8,
-                top: 8,
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        for (var k = 0; k < _items.length; k++)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 2,
-                              ),
-                              child: AnimatedBuilder(
-                                animation: _progress,
-                                builder: (_, _) => LinearProgressIndicator(
-                                  minHeight: 2.5,
-                                  borderRadius: BorderRadius.circular(2),
-                                  value: k < _i
-                                      ? 1
-                                      : (k == _i ? _progress.value : 0),
-                                  backgroundColor: ChatColors.white24,
-                                  color: ChatColors.white,
+                ),
+                // Боло: хатҳои пешрафт + муаллиф
+                Positioned(
+                  left: 8,
+                  right: 8,
+                  top: 8,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          for (var k = 0; k < _items.length; k++)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
+                                child: AnimatedBuilder(
+                                  animation: _progress,
+                                  builder: (_, _) => LinearProgressIndicator(
+                                    minHeight: 2.5,
+                                    borderRadius: BorderRadius.circular(2),
+                                    value: k < _i
+                                        ? 1
+                                        : (k == _i ? _progress.value : 0),
+                                    backgroundColor: ChatColors.white24,
+                                    color: ChatColors.white,
+                                  ),
                                 ),
                               ),
                             ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          UserAvatar(image: widget.user.image, size: 32),
+                          const SizedBox(width: 8),
+                          Text(
+                            widget.user.userName,
+                            style: const TextStyle(
+                              color: ChatColors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        UserAvatar(image: widget.user.image, size: 32),
-                        const SizedBox(width: 8),
-                        Text(
-                          widget.user.userName,
-                          style: const TextStyle(
-                            color: ChatColors.white,
-                            fontWeight: FontWeight.w700,
+                          const SizedBox(width: 8),
+                          Text(
+                            timeAgo(s.createdAt),
+                            style: const TextStyle(color: ChatColors.white70),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          timeAgo(s.createdAt),
-                          style: const TextStyle(color: ChatColors.white70),
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.close,
-                            color: ChatColors.white,
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.close,
+                              color: ChatColors.white,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
                           ),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

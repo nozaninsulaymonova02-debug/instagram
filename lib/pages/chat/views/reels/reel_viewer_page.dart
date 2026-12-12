@@ -33,6 +33,7 @@ import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/reels/comments_sheet.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ Кушодани плеер: openReelViewer(context, postId, message: паёми чат).
 //   [message] — паёме, ки reels-ро овард (барои ҷавоб ва реаксия).
@@ -255,7 +256,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
             '${r.userName}\'s reel will be visible in your story for 24 hours.',
             'Reels ${r.userName} будет виден в вашей истории 24 часа.',
           ),
-          style: const TextStyle(color: ChatColors.textSecondary),
+          style: TextStyle(color: ChatColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -418,22 +419,24 @@ class _ReelViewerPageState extends State<ReelViewerPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ChatColors.splashBackground,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-            : _failed || _reel == null
-            ? _unavailable()
-            : Column(
-                children: [
-                  Expanded(child: _player(_reel!)),
-                  // Reels-и худам → «Ба чат фиристодан» · «Сохтан»;
-                  // аз дигарон → «Ҷавоб ба …» + реаксияҳо.
-                  if (_msg != null) _fromMe ? _ownBar() : _replyBar(),
-                ],
-              ),
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.splashBackground,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              : _failed || _reel == null
+              ? _unavailable()
+              : Column(
+                  children: [
+                    Expanded(child: _player(_reel!)),
+                    // Reels-и худам → «Ба чат фиристодан» · «Сохтан»;
+                    // аз дигарон → «Ҷавоб ба …» + реаксияҳо.
+                    if (_msg != null) _fromMe ? _ownBar() : _replyBar(),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -936,7 +939,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
                   hintText: _fromMe
                       ? tr('Replying to yourself', 'Ответ себе')
                       : tr('Replying to ${m.userName}', 'Ответ ${m.userName}'),
-                  hintStyle: const TextStyle(color: ChatColors.hint),
+                  hintStyle: TextStyle(color: ChatColors.hint),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,

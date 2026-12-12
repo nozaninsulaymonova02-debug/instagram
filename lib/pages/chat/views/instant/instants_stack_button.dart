@@ -136,7 +136,7 @@ class InstantsStackButton extends StatelessWidget {
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 )
               : top
-              ? const Icon(
+              ? Icon(
                   Icons.photo_camera_outlined,
                   color: ChatColors.hint,
                   size: 26,

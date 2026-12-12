@@ -34,11 +34,7 @@ class PostModel {
     id: JsonReader.integer(json, const ['postId', 'id']),
     userId: JsonReader.string(json, const ['userId']),
     userName: JsonReader.string(json, const ['userName']),
-    userImage: JsonReader.string(json, const [
-      'userImage',
-      'userAvatar',
-      'image',
-    ]),
+    userImage: JsonReader.avatar(json, const ['image']),
     title: JsonReader.string(json, const ['title']),
     content: JsonReader.string(json, const ['content']),
     images: JsonReader.strings(json, const ['images', 'files']),

@@ -96,7 +96,7 @@ class _ChatVideoThumbState extends State<ChatVideoThumb> {
                     ),
                   ),
                 if (_failed)
-                  const Center(
+                  Center(
                     child: Icon(
                       Icons.videocam_off_outlined,
                       color: ChatColors.hint,

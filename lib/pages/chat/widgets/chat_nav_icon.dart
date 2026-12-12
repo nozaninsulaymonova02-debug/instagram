@@ -19,7 +19,7 @@ class ChatNavIcon extends StatefulWidget {
 
   /// true — бе фони мудаввар (барои sidebar-и web).
   final bool compact;
-  const ChatNavIcon({super.key, this.selected = false, this.compact = false});
+  ChatNavIcon({super.key, this.selected = false, this.compact = false});
 
   @override
   State<ChatNavIcon> createState() => _ChatNavIconState();
@@ -50,10 +50,10 @@ class _ChatNavIconState extends State<ChatNavIcon> with IncomingCallListener {
         builder: (_, _) {
           final n = _c.totalUnread;
           return AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: Duration(milliseconds: 200),
             padding: widget.compact
                 ? EdgeInsets.zero
-                : const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                : EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             decoration: BoxDecoration(
               color: widget.selected && !widget.compact
                   ? ChatColors.tonalButton
@@ -69,12 +69,12 @@ class _ChatNavIconState extends State<ChatNavIcon> with IncomingCallListener {
                   bottom: -4,
                   child: AnimatedScale(
                     scale: n > 0 ? 1 : 0,
-                    duration: const Duration(milliseconds: 250),
+                    duration: Duration(milliseconds: 250),
                     curve: Curves.easeOutBack,
                     child: Container(
-                      constraints: const BoxConstraints(minWidth: 18),
+                      constraints: BoxConstraints(minWidth: 18),
                       height: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      padding: EdgeInsets.symmetric(horizontal: 5),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: ChatColors.error,
@@ -86,7 +86,7 @@ class _ChatNavIconState extends State<ChatNavIcon> with IncomingCallListener {
                       ),
                       child: Text(
                         n > 99 ? '99+' : '$n',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: ChatColors.white,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -109,19 +109,19 @@ class _ChatNavIconState extends State<ChatNavIcon> with IncomingCallListener {
 class PaperPlaneIcon extends StatelessWidget {
   final bool filled;
   final double size;
-  final Color color;
+  final Color? color;
 
   const PaperPlaneIcon({
     super.key,
     this.filled = false,
     this.size = 26,
-    this.color = ChatColors.textPrimary,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(size),
-    painter: _PlanePainter(filled, color),
+    painter: _PlanePainter(filled, color ?? ChatColors.textPrimary),
   );
 }
 

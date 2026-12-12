@@ -81,7 +81,7 @@ class _ChatDockState extends State<ChatDock> {
       key: const ValueKey('pill'),
       color: ChatColors.surface,
       elevation: 8,
-      shape: const StadiumBorder(side: BorderSide(color: ChatColors.divider)),
+      shape: StadiumBorder(side: BorderSide(color: ChatColors.divider)),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: () => setState(() => _open = true),
@@ -176,7 +176,7 @@ class _ChatDockState extends State<ChatDock> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: ChatColors.divider),
+        side: BorderSide(color: ChatColors.divider),
       ),
       child: SizedBox(
         width: 380,
@@ -229,7 +229,7 @@ class _ChatDockState extends State<ChatDock> {
             ],
           ),
         ),
-        const Divider(height: 1, color: ChatColors.divider),
+        Divider(height: 1, color: ChatColors.divider),
         Expanded(
           child: !_c.loadedOnce && chats.isEmpty
               ? const Center(child: CircularProgressIndicator())

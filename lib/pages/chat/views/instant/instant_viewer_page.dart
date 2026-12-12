@@ -27,6 +27,7 @@ import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
 import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ САҲИФАИ ДИДАНИ АКС.
 class InstantViewerPage extends StatefulWidget {
@@ -38,7 +39,7 @@ class InstantViewerPage extends StatefulWidget {
   /// Агар дода нашавад, пахш саҳифаро мепӯшад.
   final VoidCallback? onNext;
 
-  const InstantViewerPage({
+  InstantViewerPage({
     super.key,
     required this.message,
     required this.chat,
@@ -111,19 +112,19 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     listenable: _c,
     builder: (_, _) {
       final r = _c.reactionsOn(widget.chat.chatId, widget.message.messageId);
-      if (r.isEmpty) return const SizedBox.shrink();
+      if (r.isEmpty) return SizedBox.shrink();
       return Align(
         alignment: Alignment.bottomCenter,
         child: Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          margin: EdgeInsets.only(bottom: 16),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: ChatColors.splashBackground.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             r.values.map((e) => e.$1).join(' '),
-            style: const TextStyle(fontSize: 22),
+            style: TextStyle(fontSize: 22),
           ),
         ),
       );
@@ -231,15 +232,18 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     String v,
     String text,
     IconData icon, {
-    Color color = ChatColors.textPrimary,
+    Color? color,
   }) => PopupMenuItem(
     value: v,
     child: Row(
       children: [
-        Icon(icon, color: color),
+        Icon(icon, color: color ?? ChatColors.textPrimary),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: TextStyle(color: color)),
+          child: Text(
+            text,
+            style: TextStyle(color: color ?? ChatColors.textPrimary),
+          ),
         ),
       ],
     ),
@@ -253,297 +257,320 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     final user = widget.mine
         ? ChatUser(id: _c.myId, userName: _c.myUserName)
         : widget.chat.other;
-    return Scaffold(
-      backgroundColor: ChatColors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.close,
-                    size: 28,
-                    color: ChatColors.white,
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.black,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      size: 28,
+                      color: ChatColors.white,
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: tr('History', 'История'),
-                  icon: const Icon(
-                    Icons.grid_view_outlined,
-                    color: ChatColors.white,
-                  ),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const InstantArchivePage(),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: tr('History', 'История'),
+                    icon: const Icon(
+                      Icons.grid_view_outlined,
+                      color: ChatColors.white,
+                    ),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InstantArchivePage(),
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  tooltip: tr('New instant photo', 'Новое моментальное фото'),
-                  icon: const Icon(
-                    Icons.photo_camera_outlined,
-                    color: ChatColors.white,
-                  ),
-                  onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const InstantCameraPage(),
+                  IconButton(
+                    tooltip: tr('New instant photo', 'Новое моментальное фото'),
+                    icon: const Icon(
+                      Icons.photo_camera_outlined,
+                      color: ChatColors.white,
+                    ),
+                    onPressed: () => Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InstantCameraPage(),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: expired
-                      ? Text(
-                          tr(
-                            '⚡ This photo has expired',
-                            '⚡ Срок этого фото истёк',
-                          ),
-                          style: TextStyle(color: ChatColors.white70),
-                        )
-                      // ▶ Пахш ба акс → навбатӣ; охирин → бозгашт ба чат.
-                      : GestureDetector(
-                          onTap: widget.onNext ?? () => Navigator.pop(context),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(60),
-                            child: AspectRatio(
-                              aspectRatio: 1.1,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image.network(
-                                    ApiEndpoints.file(m.file),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  if (m.instantCaption.isNotEmpty)
-                                    Center(
-                                      child: Text(
-                                        m.instantCaption.toUpperCase(),
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: ChatColors.white,
-                                          fontSize: 26,
-                                          fontWeight: FontWeight.w900,
-                                          shadows: [
-                                            Shadow(
-                                              blurRadius: 8,
-                                              color: ChatColors.black,
-                                            ),
-                                          ],
+                ],
+              ),
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: expired
+                        ? Text(
+                            tr(
+                              '⚡ This photo has expired',
+                              '⚡ Срок этого фото истёк',
+                            ),
+                            style: TextStyle(color: ChatColors.white70),
+                          )
+                        // ▶ Пахш ба акс → навбатӣ; охирин → бозгашт ба чат.
+                        : GestureDetector(
+                            onTap:
+                                widget.onNext ?? () => Navigator.pop(context),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(60),
+                              child: AspectRatio(
+                                aspectRatio: 1.1,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.network(
+                                      ApiEndpoints.file(m.file),
+                                      fit: BoxFit.cover,
+                                    ),
+                                    if (m.instantCaption.isNotEmpty)
+                                      Center(
+                                        child: Text(
+                                          m.instantCaption.toUpperCase(),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: ChatColors.white,
+                                            fontSize: 26,
+                                            fontWeight: FontWeight.w900,
+                                            shadows: [
+                                              Shadow(
+                                                blurRadius: 8,
+                                                color: ChatColors.black,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  _reactionsOverlay(),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-            ),
-            // аватар username • вақт •••
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                UserAvatar(image: user.image, size: 34),
-                const SizedBox(width: 10),
-                Text(
-                  user.userName,
-                  style: const TextStyle(
-                    color: ChatColors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  ' • ${timeAgo(m.date)}',
-                  style: const TextStyle(color: ChatColors.white60),
-                ),
-                if (!widget.mine)
-                  GestureDetector(
-                    onTapDown: (d) => _menu(d.globalPosition),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(Icons.more_horiz, color: ChatColors.white),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            if (!widget.mine && !expired) ...[
-              // Реаксияҳо — камон (мисли Instagram):
-              //      ❤️
-              //  😂        ➕
-              //     😍  🎱
-              ListenableBuilder(
-                listenable: _c,
-                builder: (_, _) {
-                  // Реаксия як бор: баъд аз гузоштан дигарҳо хира ва ғайрифаъол.
-                  final my = _myReaction;
-                  final custom = my != null && !_reactions.contains(my);
-                  Widget r(String e) => _circle(
-                    Text(e, style: const TextStyle(fontSize: 30)),
-                    () => _react(e),
-                    active: my == e,
-                    dim: my != null && my != e,
-                  );
-                  final arc = SizedBox(
-                    width: 280,
-                    height: 150,
-                    child: Stack(
-                      children: [
-                        Positioned(left: 8, top: 32, child: r(_reactions[0])),
-                        Positioned(left: 109, top: 0, child: r(_reactions[1])),
-                        Positioned(
-                          right: 8,
-                          top: 32,
-                          // ➕ — emoji-и дигар; агар он гузошта шуда бошад,
-                          // ҳамон emoji дар ҷои ➕ нишон дода мешавад.
-                          child: _circle(
-                            custom
-                                ? Text(my, style: const TextStyle(fontSize: 30))
-                                : const Icon(
-                                    Icons.add,
-                                    color: ChatColors.white,
-                                    size: 30,
-                                  ),
-                            () async {
-                              if (_myReaction != null) return;
-                              final e = await pickEmoji(context);
-                              if (e != null) await _react(e);
-                            },
-                            active: custom,
-                            dim: my != null && !custom,
-                          ),
-                        ),
-                        Positioned(left: 58, top: 86, child: r(_reactions[2])),
-                        Positioned(right: 58, top: 86, child: r(_reactions[3])),
-                      ],
-                    ),
-                  );
-                  // Пас аз гузоштан: "✓ Шумо 😂 гузоштед" (бекор намешавад).
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      arc,
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: my == null
-                            ? const SizedBox(height: 20)
-                            : Row(
-                                key: ValueKey(my),
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.check_circle,
-                                    color: ChatColors.success,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    tr(
-                                      'You reacted $my · ${widget.chat.other.userName} will see it',
-                                      'Вы отреагировали $my · ${widget.chat.other.userName} увидит',
-                                    ),
-                                    style: const TextStyle(
-                                      color: ChatColors.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              // Ҷавоб
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: Container(
-                  padding: const EdgeInsets.only(left: 18, right: 4),
-                  decoration: BoxDecoration(
-                    color: ChatColors.surface,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _reply,
-                          onChanged: (_) => setState(() {}),
-                          onSubmitted: _send,
-                          style: const TextStyle(color: ChatColors.white),
-                          decoration: InputDecoration(
-                            hintText: tr(
-                              'Reply to ${user.userName}...',
-                              'Ответить ${user.userName}...',
-                            ),
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                      if (_sending)
-                        const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      else if (_reply.text.trim().isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Material(
-                            color: ChatColors.primary,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () => _send(_reply.text),
-                              child: const SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Icon(
-                                  Icons.send_rounded,
-                                  color: ChatColors.white,
-                                  size: 20,
+                                    _reactionsOverlay(),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
-                        )
-                      else
-                        IconButton(
-                          tooltip: tr('GIF / sticker', 'GIF / стикер'),
-                          icon: const Icon(
-                            Icons.gif_box_outlined,
-                            color: ChatColors.white,
-                          ),
-                          onPressed: () async {
-                            final e = await pickEmoji(context);
-                            if (e != null) await _send(e);
-                          },
-                        ),
-                    ],
                   ),
                 ),
               ),
-            ] else
-              const SizedBox(height: 40),
-          ],
+              // аватар username • вақт •••
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  UserAvatar(image: user.image, size: 34),
+                  const SizedBox(width: 10),
+                  Text(
+                    user.userName,
+                    style: const TextStyle(
+                      color: ChatColors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    ' • ${timeAgo(m.date)}',
+                    style: const TextStyle(color: ChatColors.white60),
+                  ),
+                  if (!widget.mine)
+                    GestureDetector(
+                      onTapDown: (d) => _menu(d.globalPosition),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(Icons.more_horiz, color: ChatColors.white),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              if (!widget.mine && !expired) ...[
+                // Реаксияҳо — камон (мисли Instagram):
+                //      ❤️
+                //  😂        ➕
+                //     😍  🎱
+                ListenableBuilder(
+                  listenable: _c,
+                  builder: (_, _) {
+                    // Реаксия як бор: баъд аз гузоштан дигарҳо хира ва ғайрифаъол.
+                    final my = _myReaction;
+                    final custom = my != null && !_reactions.contains(my);
+                    Widget r(String e) => _circle(
+                      Text(e, style: const TextStyle(fontSize: 30)),
+                      () => _react(e),
+                      active: my == e,
+                      dim: my != null && my != e,
+                    );
+                    final arc = SizedBox(
+                      width: 280,
+                      height: 150,
+                      child: Stack(
+                        children: [
+                          Positioned(left: 8, top: 32, child: r(_reactions[0])),
+                          Positioned(
+                            left: 109,
+                            top: 0,
+                            child: r(_reactions[1]),
+                          ),
+                          Positioned(
+                            right: 8,
+                            top: 32,
+                            // ➕ — emoji-и дигар; агар он гузошта шуда бошад,
+                            // ҳамон emoji дар ҷои ➕ нишон дода мешавад.
+                            child: _circle(
+                              custom
+                                  ? Text(
+                                      my,
+                                      style: const TextStyle(fontSize: 30),
+                                    )
+                                  : const Icon(
+                                      Icons.add,
+                                      color: ChatColors.white,
+                                      size: 30,
+                                    ),
+                              () async {
+                                if (_myReaction != null) return;
+                                final e = await pickEmoji(context);
+                                if (e != null) await _react(e);
+                              },
+                              active: custom,
+                              dim: my != null && !custom,
+                            ),
+                          ),
+                          Positioned(
+                            left: 58,
+                            top: 86,
+                            child: r(_reactions[2]),
+                          ),
+                          Positioned(
+                            right: 58,
+                            top: 86,
+                            child: r(_reactions[3]),
+                          ),
+                        ],
+                      ),
+                    );
+                    // Пас аз гузоштан: "✓ Шумо 😂 гузоштед" (бекор намешавад).
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        arc,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: my == null
+                              ? const SizedBox(height: 20)
+                              : Row(
+                                  key: ValueKey(my),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.check_circle,
+                                      color: ChatColors.success,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      tr(
+                                        'You reacted $my · ${widget.chat.other.userName} will see it',
+                                        'Вы отреагировали $my · ${widget.chat.other.userName} увидит',
+                                      ),
+                                      style: const TextStyle(
+                                        color: ChatColors.white70,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Ҷавоб
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Container(
+                    padding: const EdgeInsets.only(left: 18, right: 4),
+                    // Саҳифа ҳамеша сиёҳ аст — майдон ҳам торик (white10), на сафед.
+                    decoration: BoxDecoration(
+                      color: ChatColors.white10,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _reply,
+                            onChanged: (_) => setState(() {}),
+                            onSubmitted: _send,
+                            style: const TextStyle(color: ChatColors.white),
+                            cursorColor: ChatColors.white,
+                            decoration: InputDecoration(
+                              hintStyle: const TextStyle(
+                                color: ChatColors.white54,
+                              ),
+                              hintText: tr(
+                                'Reply to ${user.userName}...',
+                                'Ответить ${user.userName}...',
+                              ),
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        if (_sending)
+                          const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        else if (_reply.text.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Material(
+                              color: ChatColors.primary,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _send(_reply.text),
+                                child: const SizedBox(
+                                  width: 40,
+                                  height: 40,
+                                  child: Icon(
+                                    Icons.send_rounded,
+                                    color: ChatColors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          IconButton(
+                            tooltip: tr('GIF / sticker', 'GIF / стикер'),
+                            icon: const Icon(
+                              Icons.gif_box_outlined,
+                              color: ChatColors.white,
+                            ),
+                            onPressed: () async {
+                              final e = await pickEmoji(context);
+                              if (e != null) await _send(e);
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else
+                const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );
@@ -568,7 +595,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
         height: 62,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: ChatColors.surface,
+          color: ChatColors.white10,
           shape: BoxShape.circle,
           border: Border.all(
             color: active ? ChatColors.primary : ChatColors.transparent,

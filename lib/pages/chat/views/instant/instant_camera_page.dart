@@ -27,6 +27,7 @@ import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/widgets/audience_sheet.dart';
 import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ САҲИФАИ КАМЕРА.
 class InstantCameraPage extends StatefulWidget {
@@ -306,232 +307,237 @@ class _InstantCameraPageState extends State<InstantCameraPage>
   // ▶ ТАРҲИ ЭКРАН.
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ChatColors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // X | сарлавҳа | ⊞
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.close, size: 28),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                Expanded(
-                  child: Text(
-                    tr('New instant photo', 'Новое моментальное фото'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: ChatColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.black,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // X | сарлавҳа | ⊞
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 28),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                ),
-                IconButton(
-                  tooltip: tr('History', 'История'),
-                  icon: const Icon(Icons.grid_view_outlined, size: 26),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const InstantArchivePage(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            // Камера
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 24,
-                ),
-                child: GestureDetector(
-                  onDoubleTap: _onDoubleTap,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(64),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Container(color: ChatColors.cameraBackground),
-                        if (_cam != null && _cam!.value.isInitialized)
-                          FittedBox(
-                            fit: BoxFit.cover,
-                            child: SizedBox(
-                              width: _cam!.value.previewSize?.height ?? 1,
-                              height: _cam!.value.previewSize?.width ?? 1,
-                              child: CameraPreview(_cam!),
-                            ),
-                          )
-                        else if (_error != null)
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                _error!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: ChatColors.white70,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          const Center(child: CircularProgressIndicator()),
-                        if (_showCaption || _caption.text.isNotEmpty)
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                              ),
-                              child: TextField(
-                                controller: _caption,
-                                focusNode: _captionFocus,
-                                textAlign: TextAlign.center,
-                                textCapitalization:
-                                    TextCapitalization.characters,
-                                maxLength: 60,
-                                maxLines: 3,
-                                minLines: 1,
-                                onChanged: (_) => setState(() {}),
-                                onSubmitted: (_) =>
-                                    setState(() => _showCaption = false),
-                                style: const TextStyle(
-                                  color: ChatColors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  shadows: [
-                                    Shadow(
-                                      blurRadius: 8,
-                                      color: ChatColors.black54,
-                                    ),
-                                  ],
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: tr(
-                                    'ADD A CAPTION...',
-                                    'ДОБАВЬТЕ ПОДПИСЬ...',
-                                  ),
-                                  hintStyle: TextStyle(
-                                    color: ChatColors.white60,
-                                  ),
-                                  counterText: '',
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 20,
-                            child: Text(
-                              tr(
-                                'Double tap — caption',
-                                'Нажмите дважды — подпись',
-                              ),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: ChatColors.white54,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        // ▶ Танҳо акс: дурахш → хурд шуда ба ⊞ (боло-рост) мепарад.
-                        if (_flyPhoto != null)
-                          _FlyingPhoto(
-                            key: ValueKey(_flyKey),
-                            bytes: _flyPhoto!,
-                            onDone: () => setState(() => _flyPhoto = null),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // 🔦 ⚪ 🔄
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _round(
-                  icon: _torch ? Icons.flashlight_on : Icons.flashlight_off,
-                  active: _torch,
-                  onTap: _toggleTorch,
-                ),
-                GestureDetector(
-                  onTap: _shoot,
-                  child: Container(
-                    width: 86,
-                    height: 86,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: ChatColors.white, width: 4),
-                    ),
-                    padding: const EdgeInsets.all(5),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _busy ? ChatColors.white54 : ChatColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-                _round(icon: Icons.cameraswitch_outlined, onTap: _switchCamera),
-              ],
-            ),
-            const SizedBox(height: 20),
-            // Дӯстон ⌄
-            GestureDetector(
-              onTap: () async {
-                final a = await showAudienceSheet(context, _audience);
-                if (a != null) setState(() => _audience = a);
-              },
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-                decoration: BoxDecoration(
-                  color: ChatColors.surface,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: _audience == Audience.friends
-                          ? ChatColors.primary
-                          : ChatColors.success,
-                      child: Icon(
-                        _audience == Audience.friends
-                            ? Icons.group
-                            : Icons.star,
-                        size: 18,
+                  Expanded(
+                    child: Text(
+                      tr('New instant photo', 'Новое моментальное фото'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
                         color: ChatColors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _audience == Audience.friends
-                          ? tr('Friends', 'Друзья')
-                          : tr('Close friends', 'Близкие друзья'),
-                      style: const TextStyle(
-                        color: ChatColors.white,
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const Icon(Icons.expand_more, color: ChatColors.white),
-                  ],
+                  ),
+                  IconButton(
+                    tooltip: tr('History', 'История'),
+                    icon: const Icon(Icons.grid_view_outlined, size: 26),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const InstantArchivePage(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              // Камера
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 24,
+                  ),
+                  child: GestureDetector(
+                    onDoubleTap: _onDoubleTap,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(64),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Container(color: ChatColors.cameraBackground),
+                          if (_cam != null && _cam!.value.isInitialized)
+                            FittedBox(
+                              fit: BoxFit.cover,
+                              child: SizedBox(
+                                width: _cam!.value.previewSize?.height ?? 1,
+                                height: _cam!.value.previewSize?.width ?? 1,
+                                child: CameraPreview(_cam!),
+                              ),
+                            )
+                          else if (_error != null)
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: ChatColors.white70,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            const Center(child: CircularProgressIndicator()),
+                          if (_showCaption || _caption.text.isNotEmpty)
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                ),
+                                child: TextField(
+                                  controller: _caption,
+                                  focusNode: _captionFocus,
+                                  textAlign: TextAlign.center,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                  maxLength: 60,
+                                  maxLines: 3,
+                                  minLines: 1,
+                                  onChanged: (_) => setState(() {}),
+                                  onSubmitted: (_) =>
+                                      setState(() => _showCaption = false),
+                                  style: const TextStyle(
+                                    color: ChatColors.white,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    shadows: [
+                                      Shadow(
+                                        blurRadius: 8,
+                                        color: ChatColors.black54,
+                                      ),
+                                    ],
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: tr(
+                                      'ADD A CAPTION...',
+                                      'ДОБАВЬТЕ ПОДПИСЬ...',
+                                    ),
+                                    hintStyle: TextStyle(
+                                      color: ChatColors.white60,
+                                    ),
+                                    counterText: '',
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 20,
+                              child: Text(
+                                tr(
+                                  'Double tap — caption',
+                                  'Нажмите дважды — подпись',
+                                ),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: ChatColors.white54,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          // ▶ Танҳо акс: дурахш → хурд шуда ба ⊞ (боло-рост) мепарад.
+                          if (_flyPhoto != null)
+                            _FlyingPhoto(
+                              key: ValueKey(_flyKey),
+                              bytes: _flyPhoto!,
+                              onDone: () => setState(() => _flyPhoto = null),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
+              // 🔦 ⚪ 🔄
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _round(
+                    icon: _torch ? Icons.flashlight_on : Icons.flashlight_off,
+                    active: _torch,
+                    onTap: _toggleTorch,
+                  ),
+                  GestureDetector(
+                    onTap: _shoot,
+                    child: Container(
+                      width: 86,
+                      height: 86,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: ChatColors.white, width: 4),
+                      ),
+                      padding: const EdgeInsets.all(5),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 120),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _busy ? ChatColors.white54 : ChatColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  _round(
+                    icon: Icons.cameraswitch_outlined,
+                    onTap: _switchCamera,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              // Дӯстон ⌄
+              GestureDetector(
+                onTap: () async {
+                  final a = await showAudienceSheet(context, _audience);
+                  if (a != null) setState(() => _audience = a);
+                },
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+                  decoration: BoxDecoration(
+                    color: ChatColors.surface,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: _audience == Audience.friends
+                            ? ChatColors.primary
+                            : ChatColors.success,
+                        child: Icon(
+                          _audience == Audience.friends
+                              ? Icons.group
+                              : Icons.star,
+                          size: 18,
+                          color: ChatColors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _audience == Audience.friends
+                            ? tr('Friends', 'Друзья')
+                            : tr('Close friends', 'Близкие друзья'),
+                        style: const TextStyle(
+                          color: ChatColors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Icon(Icons.expand_more, color: ChatColors.white),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );

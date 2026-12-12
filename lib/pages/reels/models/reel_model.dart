@@ -62,7 +62,7 @@ class ReelModel {
       id: JsonReader.integer(json, const ['postId', 'id']),
       userId: JsonReader.string(json, const ['userId']),
       userName: JsonReader.string(json, const ['userName']),
-      userImage: JsonReader.string(json, const ['userImage', 'userAvatar']),
+      userImage: JsonReader.avatar(json),
       content: content.isNotEmpty
           ? content
           : JsonReader.string(json, const ['title']),
@@ -100,7 +100,7 @@ class ReelCommentModel {
       ReelCommentModel(
         id: JsonReader.integer(json, const ['postCommentId', 'id']),
         userName: JsonReader.string(json, const ['userName']),
-        userImage: JsonReader.string(json, const ['userImage']),
+        userImage: JsonReader.avatar(json),
         text: JsonReader.string(json, const ['comment', 'text']),
         date: JsonReader.date(json, const ['dateCommented']),
       );

@@ -95,10 +95,7 @@ class _SharedPostCardState extends State<SharedPostCard> {
             padding: const EdgeInsets.only(bottom: 4, left: 4),
             child: Text(
               '${story ? 'Ҳикояи' : widget.ref.type.label.substring(2)} @${widget.ref.owner}',
-              style: const TextStyle(
-                color: ChatColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: ChatColors.textSecondary, fontSize: 12),
             ),
           ),
         Container(
@@ -116,7 +113,7 @@ class _SharedPostCardState extends State<SharedPostCard> {
                 story
                     ? tr('Story unavailable', 'История недоступна')
                     : tr('Message unavailable', 'Сообщение недоступно'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: ChatColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -132,10 +129,7 @@ class _SharedPostCardState extends State<SharedPostCard> {
                         'The owner may have deleted or hidden this content.',
                         'Возможно, владелец удалил или скрыл этот контент.',
                       ),
-                style: const TextStyle(
-                  color: ChatColors.textSecondary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
               ),
             ],
           ),
@@ -252,12 +246,12 @@ class _SharedPostCardState extends State<SharedPostCard> {
               Image.network(
                 ApiEndpoints.file(c.file),
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Center(
+                errorBuilder: (_, _, _) => Center(
                   child: Icon(Icons.broken_image, color: ChatColors.hint),
                 ),
               ),
             // Сояи боло, то ном хонда шавад.
-            const Positioned(
+            Positioned(
               left: 0,
               right: 0,
               top: 0,
@@ -372,7 +366,7 @@ class _ReelThumbState extends State<_ReelThumb> {
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return const Center(
+      return Center(
         child: Icon(Icons.videocam_off_outlined, color: ChatColors.hint),
       );
     }

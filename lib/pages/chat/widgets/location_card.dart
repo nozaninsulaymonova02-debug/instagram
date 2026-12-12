@@ -67,7 +67,7 @@ class LocationCard extends StatelessWidget {
                   children: [
                     Text(
                       label.isEmpty ? tr('Location', 'Местоположение') : label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
@@ -78,10 +78,7 @@ class LocationCard extends StatelessWidget {
                         '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · Open in Maps',
                         '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)} · Открыть на карте',
                       ),
-                      style: const TextStyle(
-                        color: ChatColors.link,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: ChatColors.link, fontSize: 12),
                     ),
                   ],
                 ),

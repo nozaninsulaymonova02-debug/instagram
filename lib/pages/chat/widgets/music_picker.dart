@@ -138,7 +138,7 @@ class _MusicSheetState extends State<_MusicSheet> {
             onChanged: _onSearch,
             decoration: InputDecoration(
               hintText: tr('Search music', 'Поиск музыки'),
-              prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
+              prefixIcon: Icon(Icons.search, color: ChatColors.hint),
               filled: true,
               fillColor: ChatColors.tonalButton,
               contentPadding: EdgeInsets.zero,
@@ -186,7 +186,7 @@ class _MusicSheetState extends State<_MusicSheet> {
                 else
                   for (final t in _tracks) _tile(t, playing),
                 ListTile(
-                  leading: const CircleAvatar(
+                  leading: CircleAvatar(
                     backgroundColor: ChatColors.tonalButton,
                     child: Icon(
                       Icons.edit_outlined,
@@ -202,7 +202,7 @@ class _MusicSheetState extends State<_MusicSheet> {
                 ),
                 if (widget.current != null)
                   ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: ChatColors.tonalButton,
                       child: Icon(
                         Icons.delete_outline,
@@ -254,7 +254,7 @@ class _MusicSheetState extends State<_MusicSheet> {
         t.artist,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: ChatColors.textSecondary),
+        style: TextStyle(color: ChatColors.textSecondary),
       ),
       trailing: IconButton(
         tooltip: isPlaying ? tr('Stop', 'Стоп') : tr('Play', 'Слушать'),
