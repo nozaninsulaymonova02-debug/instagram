@@ -734,9 +734,7 @@ class ChatController extends ChangeNotifier {
     for (final c in _chats) {
       if (blocked.contains(c.chatId)) continue;
       for (final m in _msgCache[c.chatId] ?? const <ChatMessage>[]) {
-        if (m.isInstant &&
-            m.userId != myId &&
-            !m.isInstantExpired) {
+        if (m.isInstant && m.userId != myId && !m.isInstantExpired) {
           out.add((message: m, chat: c));
         }
       }

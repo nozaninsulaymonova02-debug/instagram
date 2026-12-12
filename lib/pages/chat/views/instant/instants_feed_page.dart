@@ -119,9 +119,9 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                     const SizedBox(height: 6),
                     Text(
                       _phone
-                          ? 'Аксҳои дӯстон 24 соат дар ҳамин ҷо мемонанд.\n'
+                          ? 'Аксҳои дӯстон дар ҳамин ҷо мемонанд.\n'
                                 'Акси худро бо тугмаи «Акси нав» гиред.'
-                          : 'Аксҳои дӯстон 24 соат дар ҳамин ҷо мемонанд.',
+                          : 'Аксҳои дӯстон дар ҳамин ҷо мемонанд.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: ChatColors.textSecondary),
                     ),

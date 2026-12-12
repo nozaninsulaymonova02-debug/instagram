@@ -496,7 +496,6 @@ class _MessageBubbleState extends State<MessageBubble> {
         ),
       );
     }
-    final left = m.instantExpiresAt.difference(DateTime.now());
     final caption = m.instantCaption;
     return GestureDetector(
       onTap: () => widget.onAction(MessageAction.openInstant),
@@ -509,7 +508,7 @@ class _MessageBubbleState extends State<MessageBubble> {
           Padding(
             padding: const EdgeInsets.only(bottom: 4, left: 4, right: 4),
             child: Text(
-              '⚡ Акси фаврӣ · ${left.inHours >= 1 ? '${left.inHours} с' : '${left.inMinutes} дақ'} монд',
+              '⚡ Акси фаврӣ · ${hhmm(m.date)}',
               style: const TextStyle(
                 color: ChatColors.textSecondary,
                 fontSize: 12,

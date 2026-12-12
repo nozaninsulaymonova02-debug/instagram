@@ -417,9 +417,10 @@ class ChatMessage {
 
   DateTime get instantExpiresAt => date.add(instantLifetime);
 
-  // ▶ Акси фаврӣ пас аз 24 соат пинҳон мешавад.
-  bool get isInstantExpired =>
-      isInstant && DateTime.now().isAfter(instantExpiresAt);
+  // ▶ Акси фаврӣ дигар нест намешавад — ҳамеша боз дидан мумкин
+  //   (хоҳиши даста). [instantLifetime] танҳо барои қисмҳои архив
+  //   («Охирин 24 соат» / «Пештар») истифода мешавад.
+  bool get isInstantExpired => false;
 
   // ▶ Аз матн маълумоти reply-ро мехонад (ба кадом паём).
   /// Иқтибос: (id-и паёми аслӣ, муаллиф, матн) ё null.

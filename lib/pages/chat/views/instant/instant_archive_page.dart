@@ -175,7 +175,7 @@ class _Info extends StatelessWidget {
         Expanded(
           child: Text(
             'Ҳамаи аксҳои фаврии шумо дар ҳамин ҷо нигоҳ дошта мешаванд. '
-            'Дӯстон онҳоро 24 соат мебинанд.',
+            'Дӯстон онҳоро ҳамеша дида метавонанд.',
             style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
         ),
