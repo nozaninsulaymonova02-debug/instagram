@@ -60,7 +60,10 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _tabVisible = TickerMode.valuesOf(context).enabled;
+    // Таби Reels пинҳон шуд (масалан ба Профил гузаштем) — видео бояд қатъ
+    // шавад. IndexedStack-и нав инро бо Visibility.of хабар медиҳад, на TickerMode.
+    _tabVisible =
+        TickerMode.valuesOf(context).enabled && Visibility.of(context);
     _sync();
   }
 

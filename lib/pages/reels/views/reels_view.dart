@@ -201,7 +201,8 @@ class _ReelsPagerState extends State<_ReelsPager> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = TickerMode.valuesOf(context).enabled;
+    final visible =
+        TickerMode.valuesOf(context).enabled && Visibility.of(context);
     if (visible && !_visible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focus.requestFocus();

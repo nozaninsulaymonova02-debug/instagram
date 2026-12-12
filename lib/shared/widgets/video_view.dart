@@ -83,7 +83,9 @@ class _VideoViewState extends State<VideoView> {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     _active =
-        TickerMode.valuesOf(context).enabled && (route?.isCurrent ?? true);
+        TickerMode.valuesOf(context).enabled &&
+        Visibility.of(context) &&
+        (route?.isCurrent ?? true);
     _sync();
   }
 
