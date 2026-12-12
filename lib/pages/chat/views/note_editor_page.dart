@@ -29,7 +29,7 @@ Future<void> openNoteEditor(BuildContext context) {
   if (wide) {
     return showDialog(
       context: context,
-      builder: (_) => const Dialog(
+      builder: (_) => Dialog(
         backgroundColor: ChatColors.background,
         child: SizedBox(width: 480, height: 640, child: NoteEditorPage()),
       ),

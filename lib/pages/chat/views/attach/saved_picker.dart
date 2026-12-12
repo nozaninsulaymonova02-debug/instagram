@@ -146,13 +146,13 @@ class _SavedSheetState extends State<_SavedSheet> {
                           Image.network(
                             ApiEndpoints.file(f),
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Icon(
+                            errorBuilder: (_, _, _) => Icon(
                               Icons.broken_image_outlined,
                               color: ChatColors.hint,
                             ),
                           ),
                         if (video)
-                          const Center(
+                          Center(
                             child: Icon(
                               Icons.movie_outlined,
                               color: ChatColors.textPrimary,

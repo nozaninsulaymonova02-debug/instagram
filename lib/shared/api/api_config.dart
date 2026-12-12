@@ -39,15 +39,18 @@ class ApiConfig {
     final name = (fileName ?? '').trim();
     if (name.isEmpty) return const [];
     if (name.startsWith('http')) return [name];
-    final clean = name.startsWith('/') ? name.substring(1) : name;
+    var clean = name.replaceAll(r'\', '/');
+    if (clean.startsWith('/')) clean = clean.substring(1);
     final folders = [
       ?_workingFolder,
       ..._mediaFolders.where((f) => f != _workingFolder),
     ];
     return [
+      // Аллакай бо папка (`images/a.jpg`) — аввал ҳамон тавр.
+      if (clean.contains('/')) '$baseUrl/$clean',
       for (final f in folders)
         f.isEmpty ? '$baseUrl/$clean' : '$baseUrl/$f/$clean',
-    ];
+    ].toSet().toList();
   }
 
   /// Вақте суроға кор кард — папкаашро дар хотир нигоҳ медорем.

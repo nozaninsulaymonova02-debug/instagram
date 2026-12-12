@@ -77,10 +77,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
                   ),
                   IconButton(
                     tooltip: tr('Close', 'Закрыть'),
-                    icon: const Icon(
-                      Icons.close,
-                      color: ChatColors.textPrimary,
-                    ),
+                    icon: Icon(Icons.close, color: ChatColors.textPrimary),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -90,10 +87,10 @@ class _ForwardDialogState extends State<_ForwardDialog> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
                 onChanged: (v) => setState(() => _query = v),
-                style: const TextStyle(color: ChatColors.textPrimary),
+                style: TextStyle(color: ChatColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: tr('Search', 'Поиск'),
-                  prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
+                  prefixIcon: Icon(Icons.search, color: ChatColors.hint),
                   filled: true,
                   fillColor: ChatColors.tonalButton,
                   isDense: true,
@@ -104,7 +101,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             Expanded(
               child: chats.isEmpty
                   ? Center(
@@ -118,7 +115,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
                       itemBuilder: (_, i) => _tile(chats[i]),
                     ),
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             Padding(
               padding: const EdgeInsets.all(12),
               child: AppButton(
@@ -153,7 +150,7 @@ class _ForwardDialogState extends State<_ForwardDialog> {
       title: Text(_c.nameFor(chat)),
       subtitle: Text(
         chat.other.userName,
-        style: const TextStyle(color: ChatColors.textSecondary),
+        style: TextStyle(color: ChatColors.textSecondary),
       ),
       trailing: AnimatedContainer(
         duration: const Duration(milliseconds: 150),

@@ -38,7 +38,7 @@ class InstantViewerPage extends StatefulWidget {
   /// Агар дода нашавад, пахш саҳифаро мепӯшад.
   final VoidCallback? onNext;
 
-  const InstantViewerPage({
+  InstantViewerPage({
     super.key,
     required this.message,
     required this.chat,
@@ -111,19 +111,19 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     listenable: _c,
     builder: (_, _) {
       final r = _c.reactionsOn(widget.chat.chatId, widget.message.messageId);
-      if (r.isEmpty) return const SizedBox.shrink();
+      if (r.isEmpty) return SizedBox.shrink();
       return Align(
         alignment: Alignment.bottomCenter,
         child: Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          margin: EdgeInsets.only(bottom: 16),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: ChatColors.splashBackground.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             r.values.map((e) => e.$1).join(' '),
-            style: const TextStyle(fontSize: 22),
+            style: TextStyle(fontSize: 22),
           ),
         ),
       );
@@ -231,15 +231,18 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     String v,
     String text,
     IconData icon, {
-    Color color = ChatColors.textPrimary,
+    Color? color,
   }) => PopupMenuItem(
     value: v,
     child: Row(
       children: [
-        Icon(icon, color: color),
+        Icon(icon, color: color ?? ChatColors.textPrimary),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: TextStyle(color: color)),
+          child: Text(
+            text,
+            style: TextStyle(color: color ?? ChatColors.textPrimary),
+          ),
         ),
       ],
     ),
@@ -453,7 +456,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                                       'You reacted $my · ${widget.chat.other.userName} will see it',
                                       'Вы отреагировали $my · ${widget.chat.other.userName} увидит',
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: ChatColors.textSecondary,
                                       fontSize: 13,
                                     ),

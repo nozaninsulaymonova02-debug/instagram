@@ -145,7 +145,7 @@ class _RecommendationsListState extends State<RecommendationsList> {
               u.fullName.isNotEmpty && u.fullName != u.userName
                   ? u.fullName
                   : tr('Suggested for you', 'Рекомендации для вас'),
-              style: const TextStyle(color: ChatColors.textSecondary),
+              style: TextStyle(color: ChatColors.textSecondary),
             ),
             onTap: () => _message(u),
             trailing: Row(
@@ -179,11 +179,7 @@ class _RecommendationsListState extends State<RecommendationsList> {
                 ),
                 IconButton(
                   tooltip: tr('Hide', 'Скрыть'),
-                  icon: const Icon(
-                    Icons.close,
-                    size: 20,
-                    color: ChatColors.hint,
-                  ),
+                  icon: Icon(Icons.close, size: 20, color: ChatColors.hint),
                   onPressed: () => _dismiss(u),
                 ),
               ],

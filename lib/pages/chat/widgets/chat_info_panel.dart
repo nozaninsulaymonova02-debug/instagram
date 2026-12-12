@@ -189,10 +189,7 @@ class ChatInfoPanel extends StatelessWidget {
                     ),
                   ),
                   trailing: t == now
-                      ? const Icon(
-                          Icons.check_circle,
-                          color: ChatColors.primary,
-                        )
+                      ? Icon(Icons.check_circle, color: ChatColors.primary)
                       : null,
                   onTap: () => Navigator.pop(ctx, t),
                 ),
@@ -339,7 +336,7 @@ class ChatInfoPanel extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: ChatColors.divider),
+              Divider(height: 1, color: ChatColors.divider),
               SwitchListTile(
                 secondary: const Icon(Icons.notifications_none),
                 title: Text(tr('Mute notifications', 'Отключить уведомления')),
@@ -359,7 +356,7 @@ class ChatInfoPanel extends StatelessWidget {
                 subtitle: Text(
                   ChatTheme.byName(c.themeOverride[chat.chatId] ?? currentTheme)
                       .label,
-                  style: const TextStyle(color: ChatColors.textSecondary),
+                  style: TextStyle(color: ChatColors.textSecondary),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickTheme(context),
@@ -377,12 +374,12 @@ class ChatInfoPanel extends StatelessWidget {
                 title: Text(tr('Background', 'Фон')),
                 subtitle: Text(
                   _bgNow(c).label,
-                  style: const TextStyle(color: ChatColors.textSecondary),
+                  style: TextStyle(color: ChatColors.textSecondary),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _pickBackground(context),
               ),
-              const Divider(height: 1, color: ChatColors.divider),
+              Divider(height: 1, color: ChatColors.divider),
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text(
@@ -398,11 +395,11 @@ class ChatInfoPanel extends StatelessWidget {
                 title: Text(c.nameFor(chat)),
                 subtitle: Text(
                   chat.other.userName,
-                  style: const TextStyle(color: ChatColors.textSecondary),
+                  style: TextStyle(color: ChatColors.textSecondary),
                 ),
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1, color: ChatColors.divider),
+              Divider(height: 1, color: ChatColors.divider),
               ListTile(
                 title: Text(tr('Nicknames', 'Псевдонимы')),
                 onTap: () => _nickname(context),

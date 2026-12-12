@@ -41,11 +41,9 @@ class StoryModel {
       userName: name.isNotEmpty
           ? name
           : JsonReader.string(viewer, const ['userName', 'name']),
-      userAvatar: JsonReader.string(json, const [
-        'userAvatar',
-        'userImage',
-        'userPhoto',
-      ]),
+      userAvatar: JsonReader.avatar(json).isNotEmpty
+          ? JsonReader.avatar(json)
+          : JsonReader.avatar(viewer),
       viewCount: JsonReader.integer(viewer, const ['viewCount']),
       likeCount: JsonReader.integer(viewer, const ['viewLike']),
     );

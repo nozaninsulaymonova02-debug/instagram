@@ -20,7 +20,7 @@ import 'package:team3/shared/i18n/app_language.dart';
 /// Саҳифаи расмкашӣ. PNG-ро бармегардонад ё null.
 Future<Uint8List?> openDrawPage(BuildContext context) =>
     Navigator.of(context)
-        .push<Uint8List>(MaterialPageRoute(builder: (_) => const DrawPage()));
+        .push<Uint8List>(MaterialPageRoute(builder: (_) => DrawPage()));
 
 // ▶ Як хати кашидашуда (ранг, ғафсӣ, нуқтаҳо).
 class _Stroke {
@@ -32,7 +32,7 @@ class _Stroke {
 
 // ▶ САҲИФАИ РАСМ.
 class DrawPage extends StatefulWidget {
-  const DrawPage({super.key});
+  DrawPage({super.key});
 
   @override
   State<DrawPage> createState() => _DrawPageState();
@@ -42,7 +42,7 @@ class _DrawPageState extends State<DrawPage> {
   final _key = GlobalKey();
   final _strokes = <_Stroke>[];
   // Ранги қалам аз палитраи AppColors (+ сафед).
-  static const _colors = <Color>[
+  static List<Color> get _colors => <Color>[
     ChatColors.white,
     ChatColors.primary,
     ChatColors.error,

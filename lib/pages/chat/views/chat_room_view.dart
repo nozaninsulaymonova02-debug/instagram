@@ -62,7 +62,7 @@ class ChatRoomView extends StatefulWidget {
   /// Равзанаи хурд: панели ⓘ ҳамчун саҳифаи алоҳида, на дар паҳлӯ.
   final bool compact;
 
-  const ChatRoomView({
+  ChatRoomView({
     super.key,
     required this.chat,
     this.showBack = true,
@@ -169,7 +169,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     final s = WidgetsBinding.instance.lifecycleState;
     _appVisible = s == null || _isVisibleState(s);
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _load());
+    _timer = Timer.periodic(Duration(seconds: 5), (_) => _load());
   }
 
   static bool _isVisibleState(AppLifecycleState s) =>
@@ -418,7 +418,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
       return;
     }
     _typingIdle?.cancel();
-    _typingIdle = Timer(const Duration(seconds: 8), _stopTyping);
+    _typingIdle = Timer(Duration(seconds: 8), _stopTyping);
     if (_iAmTyping || !_isOwner) return;
     _iAmTyping = true;
     _service.sendMessage(widget.chat.chatId, text: ChatMessage.typingMark).then(
@@ -516,7 +516,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     }
     setState(() => _sending = true);
     final lower = name.toLowerCase();
-    final isVideo = const [
+    final isVideo = [
       '.mp4',
       '.mov',
       '.webm',
@@ -570,7 +570,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
   /// 📷 Акси фаврӣ (танҳо телефон) — экрани камераи худӣ.
   Future<void> _takePhoto() async {
     await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const InstantCameraPage()));
+        .push(MaterialPageRoute(builder: (_) => InstantCameraPage()));
     await _load();
   }
 
@@ -593,12 +593,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
     showModalBottomSheet(
       context: context,
       backgroundColor: ChatColors.surface,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -789,8 +789,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
       _recording = true;
       _recDuration = Duration.zero;
     });
-    _recTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _recDuration += const Duration(seconds: 1));
+    _recTimer = Timer.periodic(Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _recDuration += Duration(seconds: 1));
     });
   }
 
@@ -800,7 +800,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     final path = await _recorder.stop();
     setState(() => _recording = false);
     if (!send || path == null) return;
-    if (_recDuration < const Duration(seconds: 1)) {
+    if (_recDuration < Duration(seconds: 1)) {
       if (mounted) {
         showSnack(
           context,
@@ -938,7 +938,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     const videos = {'mp4', 'mov', 'webm', 'mkv', 'avi', '3gp'};
     Widget preview;
     if (sticker != null) {
-      preview = Text(sticker, style: const TextStyle(fontSize: 96));
+      preview = Text(sticker, style: TextStyle(fontSize: 96));
     } else if (bytes != null && images.contains(ext)) {
       preview = ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -955,11 +955,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
             size: 72,
             color: ChatColors.textSecondary,
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             fileName,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: ChatColors.textSecondary),
+            style: TextStyle(color: ChatColors.textSecondary),
           ),
         ],
       );
@@ -971,12 +971,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
         backgroundColor: ChatColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420, maxHeight: 560),
+          constraints: BoxConstraints(maxWidth: 420, maxHeight: 560),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
+                padding: EdgeInsets.fromLTRB(16, 12, 4, 0),
                 child: Row(
                   children: [
                     Expanded(
@@ -985,7 +985,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                           'To ${_c.nameFor(widget.chat)}',
                           'Кому: ${_c.nameFor(widget.chat)}',
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -993,7 +993,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                     ),
                     IconButton(
                       tooltip: tr('Cancel', 'Отмена'),
-                      icon: const Icon(Icons.close),
+                      icon: Icon(Icons.close),
                       onPressed: () => Navigator.pop(ctx, false),
                     ),
                   ],
@@ -1001,12 +1001,12 @@ class _ChatRoomViewState extends State<ChatRoomView>
               ),
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16),
                   child: Center(child: preview),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: _SendButton(
@@ -1044,7 +1044,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
         backgroundColor: ChatColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 420),
+          constraints: BoxConstraints(maxWidth: 560, maxHeight: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1065,22 +1065,22 @@ class _ChatRoomViewState extends State<ChatRoomView>
                       left: 4,
                       child: IconButton(
                         tooltip: tr('Close', 'Закрыть'),
-                        icon: const Icon(Icons.close, size: 28),
+                        icon: Icon(Icons.close, size: 28),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Divider(height: 1, color: ChatColors.divider),
+              Divider(height: 1, color: ChatColors.divider),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: EdgeInsets.symmetric(vertical: 8),
                   children: [
                     for (final u in users)
                       ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
+                        contentPadding: EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 4,
                         ),
@@ -1096,7 +1096,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                                     ? tr('You', 'Вы')
                                     : _c.myUserName)
                               : widget.chat.other.userName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ChatColors.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1111,7 +1111,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                             : null,
                         trailing: Text(
                           byUser[u]!,
-                          style: const TextStyle(fontSize: 22),
+                          style: TextStyle(fontSize: 22),
                         ),
                         onTap: u == _c.myId
                             ? () => Navigator.pop(ctx, true)
@@ -1136,7 +1136,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
       backgroundColor: ChatColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
+        constraints: BoxConstraints(maxWidth: 400),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1168,14 +1168,14 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 ],
               ),
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             _dialogButton(
               tr('Unsend', 'Отменить отправку'),
               () => Navigator.pop(ctx, true),
               color: ChatColors.error,
               bold: true,
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             _dialogButton(
               tr('Cancel', 'Отмена'),
               () => Navigator.pop(ctx, false),
@@ -1189,7 +1189,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
   Widget _dialogButton(
     String text,
     VoidCallback onTap, {
-    Color color = ChatColors.textPrimary,
+    Color? color,
     bool bold = false,
   }) => InkWell(
     onTap: onTap,
@@ -1200,7 +1200,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
         child: Text(
           text,
           style: TextStyle(
-            color: color,
+            color: color ?? ChatColors.textPrimary,
             fontSize: 14,
             fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
           ),
@@ -1372,7 +1372,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     return Row(
       children: [
         Expanded(child: roomWithCall),
-        const VerticalDivider(width: 1, color: ChatColors.divider),
+        VerticalDivider(width: 1, color: ChatColors.divider),
         SizedBox(
           width: 340,
           child: ChatInfoPanel(
@@ -1409,7 +1409,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: ChatColors.divider)),
       ),
       child: Row(
@@ -1428,7 +1428,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 Text(
                   _c.nameFor(widget.chat),
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -1437,7 +1437,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 Text(
                   other.userName,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -1483,25 +1483,25 @@ class _ChatRoomViewState extends State<ChatRoomView>
     if (m == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: ChatColors.surface,
         border: Border(bottom: BorderSide(color: ChatColors.divider)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.push_pin, size: 16, color: ChatColors.primary),
+          Icon(Icons.push_pin, size: 16, color: ChatColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               m.preview,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: ChatColors.textPrimary),
+              style: TextStyle(color: ChatColors.textPrimary),
             ),
           ),
           GestureDetector(
             onTap: () => _c.pinMessage(widget.chat.chatId, null),
-            child: const Icon(Icons.close, size: 18, color: ChatColors.hint),
+            child: Icon(Icons.close, size: 18, color: ChatColors.hint),
           ),
         ],
       ),
@@ -1600,7 +1600,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   child: Text(
                     text,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ChatColors.textSecondary,
                       fontSize: 12,
                     ),
@@ -1642,7 +1642,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Text(
                       chatDateLabel(m.date),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1675,7 +1675,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
       bottom: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(top: BorderSide(color: ChatColors.divider)),
         ),
         child: Column(
@@ -1686,7 +1686,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 '$name хочет отправить вам сообщение.',
               ),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: ChatColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
@@ -1806,7 +1806,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   mine
                       ? tr('Replying to yourself', 'Ответ себе')
                       : tr('Replying to ${r.userName}', 'Ответ ${r.userName}'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -1816,7 +1816,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   r.preview,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 13,
                   ),
@@ -1858,7 +1858,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 child: Container(
                   width: 38,
                   height: 38,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: ChatColors.primary,
                     shape: BoxShape.circle,
                   ),
@@ -1891,7 +1891,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _sendText(),
               onChanged: _onInputChanged,
-              style: const TextStyle(color: ChatColors.textPrimary),
+              style: TextStyle(color: ChatColors.textPrimary),
               decoration: InputDecoration(
                 hintText: _hasCamera
                     ? tr('Message...', 'Сообщение...')
@@ -2069,7 +2069,7 @@ class _ProfileHeader extends StatelessWidget {
           Text(
             user.displayName,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: ChatColors.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -2078,10 +2078,7 @@ class _ProfileHeader extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${user.userName} · Instagram',
-            style: const TextStyle(
-              color: ChatColors.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
           const SizedBox(height: 16),
           FilledButton(

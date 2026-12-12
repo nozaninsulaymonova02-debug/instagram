@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/design/app_colors.dart';
 
 /// Рангҳои чат (аз лоиҳаи day17 — услуби торик/dark).
 /// Дар pages/chat ҳамаи рангҳо танҳо аз ҳамин ҷо гирифта мешаванд
@@ -7,27 +8,29 @@ class ChatColors {
   ChatColors._();
 
   // Асосӣ
-  static const Color primary = Color(0xFF3D7BFF); // кабуд (тугмаҳо)
-  static const Color primaryDisabled = Color(0xFF1C3566);
-  static const Color link = Color(0xFF5B9BFF);
+  // Рангҳои вобаста ба мавзӯъ (сафед / сиёҳ аз рӯи телефон) — мисли Instagram,
+  // аз AppColors гирифта мешаванд.
+  static Color get primary => AppColors.primary; // кабуд (тугмаҳо)
+  static Color get primaryDisabled => AppColors.primaryDisabled;
+  static Color get link => AppColors.link;
 
   // Заминаҳо
-  static const Color splashBackground = Color(0xFF0C1014);
-  static const Color background = Color(0xFF17191D);
-  static const Color surface = Color(0xFF202327);
-  static const Color tonalButton = Color(0xFF26292E);
+  static Color get splashBackground => AppColors.background;
+  static Color get background => AppColors.background;
+  static Color get surface => AppColors.surface;
+  static Color get tonalButton => AppColors.inputFill;
 
   // Майдонҳо
-  static const Color border = Color(0xFF41454B);
-  static const Color divider = Color(0xFF2E3136);
+  static Color get border => AppColors.divider;
+  static Color get divider => AppColors.divider;
 
   // Матн
-  static const Color textPrimary = Color(0xFFF2F3F5);
-  static const Color textSecondary = Color(0xFFA6A9AF);
-  static const Color hint = Color(0xFF8A8D93);
+  static Color get textPrimary => AppColors.textPrimary;
+  static Color get textSecondary => AppColors.textSecondary;
+  static Color get hint => AppColors.textSecondary;
 
-  static const Color error = Color(0xFFFF5C5C);
-  static const Color success = Color(0xFF2EB67D);
+  static const Color error = AppColors.error;
+  static const Color success = AppColors.success;
 
   // Градиенти логотип (бунафш → гулобӣ → марҷонӣ)
   static const LinearGradient brandGradient = LinearGradient(

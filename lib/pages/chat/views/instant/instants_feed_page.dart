@@ -104,7 +104,7 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.burst_mode_outlined,
                       size: 64,
                       color: ChatColors.hint,
@@ -129,7 +129,7 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                               'Фото друзей остаются здесь.',
                             ),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: ChatColors.textSecondary),
+                      style: TextStyle(color: ChatColors.textSecondary),
                     ),
                   ],
                 ),
@@ -176,7 +176,7 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: ChatColors.surface,
-                  child: const Icon(Icons.broken_image, color: ChatColors.hint),
+                  child: Icon(Icons.broken_image, color: ChatColors.hint),
                 ),
               ),
               // Хираи поён барои матн.
@@ -218,7 +218,7 @@ class _InstantsFeedPageState extends State<InstantsFeedPage> {
                             ),
                             Text(
                               timeAgo(m.date),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: ChatColors.textSecondary,
                                 fontSize: 11,
                               ),

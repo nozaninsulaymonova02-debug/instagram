@@ -180,7 +180,7 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
                                     Text(
                                       '${d.hour.toString().padLeft(2, '0')}:'
                                       '${d.minute.toString().padLeft(2, '0')}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: ChatColors.textSecondary,
                                         fontSize: 12,
                                       ),
@@ -218,7 +218,7 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
                                         "No reactions yet · sent to ${_item['sentTo'] ?? 0} people",
                                         "Реакций пока нет · отправлено: ${_item['sentTo'] ?? 0}",
                                       ),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: ChatColors.textSecondary,
                                       ),
                                     ),
@@ -378,10 +378,7 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
       ),
       subtitle: u.fullName.isEmpty || u.fullName == u.userName
           ? null
-          : Text(
-              u.fullName,
-              style: const TextStyle(color: ChatColors.textSecondary),
-            ),
+          : Text(u.fullName, style: TextStyle(color: ChatColors.textSecondary)),
       trailing: IconButton(
         tooltip: tr('Write', 'Написать'),
         icon: const Icon(Icons.send_outlined),

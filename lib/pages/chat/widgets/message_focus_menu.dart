@@ -136,11 +136,11 @@ class _FocusMenu extends StatelessWidget {
                 width: 36,
                 height: 36,
                 margin: const EdgeInsets.only(left: 4),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ChatColors.tonalButton,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.add,
                   size: 22,
                   color: ChatColors.textSecondary,
@@ -162,7 +162,7 @@ class _FocusMenu extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const Divider(height: 0.5, color: ChatColors.divider),
+          if (i > 0) Divider(height: 0.5, color: ChatColors.divider),
           InkWell(
             onTap: () => Navigator.pop(context, items[i].$1),
             child: SizedBox(

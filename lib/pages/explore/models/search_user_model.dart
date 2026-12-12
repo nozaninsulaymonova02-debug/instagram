@@ -23,7 +23,7 @@ class SearchUserModel {
         id: JsonReader.string(json, const ['id', 'userId']),
         userName: JsonReader.string(json, const ['userName']),
         fullName: JsonReader.string(json, const ['fullName', 'name']).trim(),
-        avatar: JsonReader.string(json, const ['avatar', 'image', 'userPhoto']),
+        avatar: JsonReader.avatar(json, const ['avatar', 'image', 'userPhoto']),
         subscribersCount: JsonReader.integer(json, const ['subscribersCount']),
       );
 }

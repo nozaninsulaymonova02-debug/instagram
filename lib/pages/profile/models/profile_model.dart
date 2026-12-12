@@ -47,7 +47,7 @@ class ProfileModel {
       userName: JsonReader.string(json, const ['userName']),
       fullName: [first, last].where((s) => s.isNotEmpty).join(' '),
       about: JsonReader.string(json, const ['about']),
-      image: JsonReader.string(json, const ['image', 'avatar', 'userPhoto']),
+      image: JsonReader.avatar(json, const ['image', 'avatar', 'userPhoto']),
       gender: parseGender(json['gender']),
       postCount: JsonReader.integer(json, const ['postCount']),
       subscribersCount: JsonReader.integer(json, const ['subscribersCount']),

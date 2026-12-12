@@ -21,7 +21,7 @@ class CommentModel {
     id: JsonReader.integer(json, const ['postCommentId', 'commentId', 'id']),
     userId: JsonReader.string(json, const ['userId']),
     userName: JsonReader.string(json, const ['userName']),
-    userImage: JsonReader.string(json, const ['userImage', 'userAvatar']),
+    userImage: JsonReader.avatar(json),
     text: JsonReader.string(json, const ['comment', 'text']),
     createdAt: JsonReader.date(json, const ['dateCommented', 'createdAt']),
   );

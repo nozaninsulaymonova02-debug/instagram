@@ -136,7 +136,7 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
                       child: Text(
                         _error!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: ChatColors.textSecondary),
+                        style: TextStyle(color: ChatColors.textSecondary),
                       ),
                     )
                   : shot != null

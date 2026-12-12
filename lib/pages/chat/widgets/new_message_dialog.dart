@@ -144,7 +144,7 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             // Кому:
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -163,7 +163,7 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                       controller: _search,
                       autofocus: true,
                       onChanged: _onSearch,
-                      style: const TextStyle(color: ChatColors.textPrimary),
+                      style: TextStyle(color: ChatColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: tr('Search...', 'Поиск...'),
                         border: InputBorder.none,
@@ -176,7 +176,7 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: ChatColors.divider),
+            Divider(height: 1, color: ChatColors.divider),
             if (!_searching)
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -233,7 +233,7 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                   'Вы пока ни на кого не подписаны.\nНайдите по имени пользователя.',
                 ),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: ChatColors.textSecondary),
+          style: TextStyle(color: ChatColors.textSecondary),
         ),
       );
     }
@@ -256,14 +256,14 @@ class _NewMessageDialogState extends State<_NewMessageDialog> {
                     children: [
                       Text(
                         u.displayName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: ChatColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         u.userName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: ChatColors.textSecondary,
                           fontSize: 13,
                         ),

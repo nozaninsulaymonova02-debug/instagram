@@ -137,7 +137,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
-          const Divider(height: 1, color: ChatColors.divider),
+          Divider(height: 1, color: ChatColors.divider),
           // Рӯйхат
           Expanded(
             child: _comments.isEmpty
@@ -182,7 +182,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               if (c.date != null)
                                 TextSpan(
                                   text: '  ${timeAgo(c.date!)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: ChatColors.textSecondary,
                                     fontSize: 12,
                                   ),
@@ -192,7 +192,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         ),
                         subtitle: Text(
                           c.text,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ChatColors.textPrimary,
                             fontSize: 14,
                           ),
@@ -200,7 +200,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         trailing: mine
                             ? IconButton(
                                 tooltip: tr('Delete', 'Удалить'),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline,
                                   size: 20,
                                   color: ChatColors.hint,
@@ -212,7 +212,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                     },
                   ),
           ),
-          const Divider(height: 1, color: ChatColors.divider),
+          Divider(height: 1, color: ChatColors.divider),
           // Майдони навиштан
           SafeArea(
             top: false,

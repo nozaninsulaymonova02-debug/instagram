@@ -73,7 +73,7 @@ class NotesRow extends StatelessWidget {
                     note == null
                         ? tr('Your note', 'Ваша заметка')
                         : tr('You', 'Вы'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ChatColors.textSecondary,
                       fontSize: 12,
                     ),
@@ -81,10 +81,7 @@ class NotesRow extends StatelessWidget {
                   if (note != null)
                     Text(
                       _left(note),
-                      style: const TextStyle(
-                        color: ChatColors.hint,
-                        fontSize: 10.5,
-                      ),
+                      style: TextStyle(color: ChatColors.hint, fontSize: 10.5),
                     ),
                 ],
               ),
@@ -122,7 +119,7 @@ class NotesRow extends StatelessWidget {
                       ChatController.instance.nameFor(f.chat),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.textSecondary,
                         fontSize: 12,
                       ),

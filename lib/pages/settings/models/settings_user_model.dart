@@ -22,7 +22,7 @@ class SettingsUserModel {
       userId: JsonReader.string(source, const ['userId', 'id']),
       userName: JsonReader.string(source, const ['userName']),
       fullName: JsonReader.string(source, const ['fullName', 'name']),
-      image: JsonReader.string(source, const ['userPhoto', 'image', 'avatar']),
+      image: JsonReader.avatar(source, const ['userPhoto', 'image', 'avatar']),
     );
   }
 

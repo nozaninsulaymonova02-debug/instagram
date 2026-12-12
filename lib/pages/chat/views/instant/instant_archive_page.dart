@@ -125,7 +125,7 @@ class _InstantArchivePageState extends State<InstantArchivePage> {
               if (subtitle != null)
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 13,
                   ),
@@ -221,7 +221,7 @@ class _Tile extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
                 color: ChatColors.surface,
-                child: const Icon(Icons.broken_image, color: ChatColors.hint),
+                child: Icon(Icons.broken_image, color: ChatColors.hint),
               ),
             ),
             if (caption.isNotEmpty)

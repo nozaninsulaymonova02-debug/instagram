@@ -46,7 +46,7 @@ class StoryAvatar extends StatelessWidget {
             ),
             child: Container(
               padding: EdgeInsets.all(stroke * 0.8),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: ChatColors.background,
                 shape: BoxShape.circle,
               ),

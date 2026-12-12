@@ -89,7 +89,7 @@ class _AudienceSheetState extends State<_AudienceSheet> {
               ],
             ),
           ),
-          const Divider(height: 1, color: ChatColors.divider),
+          Divider(height: 1, color: ChatColors.divider),
           _option(
             Audience.friends,
             icon: Icons.group,
@@ -118,9 +118,9 @@ class _AudienceSheetState extends State<_AudienceSheet> {
                       '${_c.closeFriends.length} people',
                       '${_c.closeFriends.length} чел.',
                     ),
-                    style: const TextStyle(color: ChatColors.textSecondary),
+                    style: TextStyle(color: ChatColors.textSecondary),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.expand_more,
                     size: 18,
                     color: ChatColors.textSecondary,
@@ -134,7 +134,7 @@ class _AudienceSheetState extends State<_AudienceSheet> {
               horizontal: 16,
               vertical: 4,
             ),
-            leading: const CircleAvatar(
+            leading: CircleAvatar(
               radius: 26,
               backgroundColor: ChatColors.tonalButton,
               child: Icon(Icons.add, color: ChatColors.textPrimary),
@@ -242,7 +242,7 @@ class _CloseFriendsDialogState extends State<_CloseFriendsDialog> {
                       title: Text(u.displayName),
                       subtitle: Text(
                         u.userName,
-                        style: const TextStyle(color: ChatColors.textSecondary),
+                        style: TextStyle(color: ChatColors.textSecondary),
                       ),
                     ),
                 ],

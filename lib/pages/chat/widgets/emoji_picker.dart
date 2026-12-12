@@ -144,7 +144,7 @@ Future<String?> pickReaction(BuildContext context, {String? current}) {
                   ),
                 ),
               IconButton(
-                icon: const Icon(Icons.add, color: ChatColors.textSecondary),
+                icon: Icon(Icons.add, color: ChatColors.textSecondary),
                 onPressed: () async {
                   final e = await pickEmoji(ctx);
                   if (ctx.mounted) Navigator.pop(ctx, e);

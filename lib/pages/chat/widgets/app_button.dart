@@ -33,7 +33,7 @@ class AppButton extends StatelessWidget {
       AppButtonStyle.outlined => (
         ChatColors.transparent,
         ChatColors.link,
-        const BorderSide(color: ChatColors.primary),
+        BorderSide(color: ChatColors.primary),
       ),
       AppButtonStyle.tonal => (
         ChatColors.tonalButton,

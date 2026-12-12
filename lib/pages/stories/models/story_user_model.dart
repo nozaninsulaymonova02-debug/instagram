@@ -21,12 +21,7 @@ class StoryUserModel {
         .toList();
     final first = stories.isEmpty ? null : stories.first;
     final name = JsonReader.string(json, const ['userName', 'name']);
-    final image = JsonReader.string(json, const [
-      'userImage',
-      'userPhoto',
-      'userAvatar',
-      'avatar',
-    ]);
+    final image = JsonReader.avatar(json);
     return StoryUserModel(
       userId: JsonReader.string(json, const ['userId', 'id']),
       userName: name.isNotEmpty ? name : (first?.userName ?? ''),

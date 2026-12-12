@@ -102,6 +102,9 @@ class _VoicePlayerState extends State<VoicePlayer> {
     }
   }
 
+  /// Ранги иконка/матн: сафед рӯи ҳубоби кабуд, вагарна матни асосӣ.
+  Color get _fg => widget.mine ? ChatColors.white : ChatColors.textPrimary;
+
   @override
   Widget build(BuildContext context) {
     if (_failed) {
@@ -113,7 +116,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
             '🎤 Could not play audio — tap to retry',
             '🎤 Не удалось воспроизвести — нажмите, чтобы повторить',
           ),
-          style: TextStyle(color: ChatColors.white70),
+          style: TextStyle(color: _fg.withValues(alpha: 0.7)),
         ),
       );
     }
@@ -128,7 +131,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
             onTap: _toggle,
             child: Icon(
               _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              color: ChatColors.white,
+              color: _fg,
               size: 30,
             ),
           ),
@@ -139,15 +142,15 @@ class _VoicePlayerState extends State<VoicePlayer> {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 3,
-                color: ChatColors.white,
-                backgroundColor: ChatColors.white24,
+                color: _fg,
+                backgroundColor: _fg.withValues(alpha: 0.25),
               ),
             ),
           ),
           const SizedBox(width: 8),
           Text(
             _fmt(_playing || _pos > Duration.zero ? _pos : _dur),
-            style: const TextStyle(color: ChatColors.white, fontSize: 12),
+            style: TextStyle(color: _fg, fontSize: 12),
           ),
         ],
       ),

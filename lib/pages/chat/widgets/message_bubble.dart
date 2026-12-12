@@ -201,10 +201,7 @@ class _MessageBubbleState extends State<MessageBubble> {
           height: 32,
           child: Text(
             hhmm(widget.message.date),
-            style: const TextStyle(
-              color: ChatColors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: ChatColors.textSecondary, fontSize: 12),
           ),
         ),
         for (final (act, text, icon, color) in _menuItems)
@@ -447,15 +444,11 @@ class _MessageBubbleState extends State<MessageBubble> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.reply,
-                  size: 14,
-                  color: ChatColors.textSecondary,
-                ),
+                Icon(Icons.reply, size: 14, color: ChatColors.textSecondary),
                 const SizedBox(width: 4),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -481,7 +474,7 @@ class _MessageBubbleState extends State<MessageBubble> {
       text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(color: ChatColors.textPrimary, fontSize: 13.5),
+      style: TextStyle(color: ChatColors.textPrimary, fontSize: 13.5),
     ),
   );
 
@@ -505,7 +498,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                   '⚡ Instant photo unavailable',
                   '⚡ Моментальное фото недоступно',
                 ),
-          style: const TextStyle(color: ChatColors.textSecondary),
+          style: TextStyle(color: ChatColors.textSecondary),
         ),
       );
     }
@@ -525,10 +518,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                 '⚡ Instant photo · ${hhmm(m.date)}',
                 '⚡ Моментальное фото · ${hhmm(m.date)}',
               ),
-              style: const TextStyle(
-                color: ChatColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: ChatColors.textSecondary, fontSize: 12),
             ),
           ),
           ClipRRect(
@@ -634,7 +624,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.textPrimary,
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
@@ -642,7 +632,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                     ),
                     Text(
                       sub,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.textSecondary,
                         fontSize: 13,
                       ),
@@ -787,20 +777,28 @@ class _MessageBubbleState extends State<MessageBubble> {
                         Icon(
                           Icons.attach_file,
                           size: 16,
-                          color: ChatColors.white,
+                          color: mine
+                              ? ChatColors.white
+                              : ChatColors.textPrimary,
                         ),
                         SizedBox(width: 4),
                         Text(
                           tr('File', 'Файл'),
-                          style: TextStyle(color: ChatColors.white),
+                          style: TextStyle(
+                            color: mine
+                                ? ChatColors.white
+                                : ChatColors.textPrimary,
+                          ),
                         ),
                       ],
                     ),
                   if (showBody)
                     Text(
                       m.body,
-                      style: const TextStyle(
-                        color: ChatColors.white,
+                      // Ҳубоби ман — матни сафед рӯи кабуд; ҳубоби ҳамсуҳбат —
+                      // матни асосӣ (сиёҳ дар ҳолати сафед, сафед дар сиёҳ).
+                      style: TextStyle(
+                        color: mine ? ChatColors.white : ChatColors.textPrimary,
                         fontSize: 15,
                         height: 1.3,
                       ),
@@ -809,7 +807,7 @@ class _MessageBubbleState extends State<MessageBubble> {
               ),
             ),
           if (widget.pinned)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 2),
               child: Icon(Icons.push_pin, size: 12, color: ChatColors.hint),
             ),

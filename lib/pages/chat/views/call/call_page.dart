@@ -181,7 +181,7 @@ class _CallPageState extends State<CallPage> {
                             ? tr('Video call', 'Видеозвонок')
                             : tr('Audio call', 'Аудиозвонок'))
                       : c.status,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 15,
                   ),

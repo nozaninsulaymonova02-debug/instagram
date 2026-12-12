@@ -255,7 +255,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
             '${r.userName}\'s reel will be visible in your story for 24 hours.',
             'Reels ${r.userName} будет виден в вашей истории 24 часа.',
           ),
-          style: const TextStyle(color: ChatColors.textSecondary),
+          style: TextStyle(color: ChatColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -936,7 +936,7 @@ class _ReelViewerPageState extends State<ReelViewerPage>
                   hintText: _fromMe
                       ? tr('Replying to yourself', 'Ответ себе')
                       : tr('Replying to ${m.userName}', 'Ответ ${m.userName}'),
-                  hintStyle: const TextStyle(color: ChatColors.hint),
+                  hintStyle: TextStyle(color: ChatColors.hint),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,

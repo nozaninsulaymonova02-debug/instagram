@@ -139,7 +139,7 @@ class _ReelPlayerState extends State<ReelPlayer> {
                       child: VideoProgressIndicator(
                         _v,
                         allowScrubbing: true,
-                        colors: const VideoProgressColors(
+                        colors: VideoProgressColors(
                           playedColor: ChatColors.textPrimary,
                           bufferedColor: ChatColors.white24,
                           backgroundColor: ChatColors.white10,
