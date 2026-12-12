@@ -19,6 +19,7 @@ import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/call_controller.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ ЭКРАНИ ЗАНГРО МЕКУШОЯД (агар аллакай кушода набошад).
 Future<void> openCallPage(BuildContext context) async {
@@ -111,121 +112,127 @@ class _CallPageState extends State<CallPage> {
     final user = c.chat?.other;
     final showRemoteVideo =
         c.video && c.hasRemoteVideo && c.state == CallState.active;
-    return Scaffold(
-      backgroundColor: ChatColors.splashBackground,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Видеои ӯ (ё аватари калон)
-          if (showRemoteVideo)
-            RTCVideoView(
-              c.remoteRenderer,
-              objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-            )
-          else
-            _avatarBackground(user?.image ?? ''),
-          // Овози ӯ (дар занги овозӣ видео нест, вале renderer овозро мебарад)
-          if (!showRemoteVideo) Offstage(child: RTCVideoView(c.remoteRenderer)),
-          // Ном ва ҳолат
-          SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    if (c.state != CallState.incoming)
-                      IconButton(
-                        tooltip: tr(
-                          'Minimize (back to chat)',
-                          'Свернуть (назад в чат)',
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.splashBackground,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Видеои ӯ (ё аватари калон)
+            if (showRemoteVideo)
+              RTCVideoView(
+                c.remoteRenderer,
+                objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+              )
+            else
+              _avatarBackground(user?.image ?? ''),
+            // Овози ӯ (дар занги овозӣ видео нест, вале renderer овозро мебарад)
+            if (!showRemoteVideo)
+              Offstage(child: RTCVideoView(c.remoteRenderer)),
+            // Ном ва ҳолат
+            SafeArea(
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      if (c.state != CallState.incoming)
+                        IconButton(
+                          tooltip: tr(
+                            'Minimize (back to chat)',
+                            'Свернуть (назад в чат)',
+                          ),
+                          icon: const Icon(
+                            Icons.close_fullscreen_rounded,
+                            color: ChatColors.white,
+                          ),
+                          onPressed: _minimize,
                         ),
-                        icon: const Icon(
-                          Icons.close_fullscreen_rounded,
-                          color: ChatColors.white,
-                        ),
-                        onPressed: _minimize,
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (!showRemoteVideo) ...[
+                    const SizedBox(height: 40),
+                    // Аватари калон; то пайвастшавӣ — ҳалқаҳои «нафасгиранда».
+                    _PulsingAvatar(
+                      image: user?.image ?? '',
+                      pulse: c.state != CallState.active,
+                    ),
+                    const SizedBox(height: 24),
                   ],
-                ),
-                const SizedBox(height: 8),
-                if (!showRemoteVideo) ...[
-                  const SizedBox(height: 40),
-                  // Аватари калон; то пайвастшавӣ — ҳалқаҳои «нафасгиранда».
-                  _PulsingAvatar(
-                    image: user?.image ?? '',
-                    pulse: c.state != CallState.active,
+                  Text(
+                    user?.userName ?? '',
+                    style: const TextStyle(
+                      color: ChatColors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 6),
+                  if (c.localServer)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        tr('📡 local server', '📡 локальный сервер'),
+                        style: TextStyle(
+                          color: ChatColors.success,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    c.state == CallState.active
+                        ? c.durationText
+                        : c.status.isEmpty
+                        ? (c.video
+                              ? tr('Video call', 'Видеозвонок')
+                              : tr('Audio call', 'Аудиозвонок'))
+                        : c.status,
+                    style: TextStyle(
+                      color: ChatColors.textSecondary,
+                      fontSize: 15,
+                    ),
+                  ),
                 ],
-                Text(
-                  user?.userName ?? '',
-                  style: const TextStyle(
-                    color: ChatColors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (c.localServer)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      tr('📡 local server', '📡 локальный сервер'),
-                      style: TextStyle(color: ChatColors.success, fontSize: 12),
+              ),
+            ),
+            // Видеои ман дар кунҷ (кашидан мумкин)
+            if (c.video && c.state != CallState.incoming && !c.camOff)
+              Positioned(
+                left: _pip.dx,
+                top: _pip.dy,
+                child: GestureDetector(
+                  onPanUpdate: (d) => setState(() => _pip += d.delta),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: 110,
+                      height: 160,
+                      child: RTCVideoView(
+                        c.localRenderer,
+                        mirror: true,
+                        objectFit:
+                            RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                      ),
                     ),
                   ),
-                Text(
-                  c.state == CallState.active
-                      ? c.durationText
-                      : c.status.isEmpty
-                      ? (c.video
-                            ? tr('Video call', 'Видеозвонок')
-                            : tr('Audio call', 'Аудиозвонок'))
-                      : c.status,
-                  style: TextStyle(
-                    color: ChatColors.textSecondary,
-                    fontSize: 15,
-                  ),
                 ),
-              ],
-            ),
-          ),
-          // Видеои ман дар кунҷ (кашидан мумкин)
-          if (c.video && c.state != CallState.incoming && !c.camOff)
+              ),
+            // Тугмаҳо
             Positioned(
-              left: _pip.dx,
-              top: _pip.dy,
-              child: GestureDetector(
-                onPanUpdate: (d) => setState(() => _pip += d.delta),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 110,
-                    height: 160,
-                    child: RTCVideoView(
-                      c.localRenderer,
-                      mirror: true,
-                      objectFit:
-                          RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                    ),
-                  ),
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 28),
+                  child: c.state == CallState.incoming
+                      ? _incomingButtons()
+                      : _activeButtons(),
                 ),
               ),
             ),
-          // Тугмаҳо
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 28),
-                child: c.state == CallState.incoming
-                    ? _incomingButtons()
-                    : _activeButtons(),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

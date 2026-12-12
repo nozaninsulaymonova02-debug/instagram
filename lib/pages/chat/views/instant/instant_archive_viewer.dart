@@ -18,6 +18,7 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/views/chat_room_view.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 class InstantArchiveViewer extends StatefulWidget {
   /// Ҳамаи аксҳои архив (нав → кӯҳна) ва индекси акси кушода.
@@ -130,124 +131,126 @@ class _InstantArchiveViewerState extends State<InstantArchiveViewer> {
     final d = _date;
 
     final h = MediaQuery.sizeOf(context).height;
-    return Scaffold(
-      backgroundColor: ChatColors.background.withValues(
-        alpha: (1 - _dragY / h * 1.5).clamp(0.3, 1.0),
-      ),
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onVerticalDragStart: (_) => setState(() => _dragging = true),
-        onVerticalDragUpdate: (e) =>
-            setState(() => _dragY = (_dragY + e.delta.dy).clamp(0.0, h)),
-        onVerticalDragEnd: _onDragEnd,
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: _dragging ? 0 : 200),
-          transform: Matrix4.translationValues(0, _dragY, 0),
-          child: SafeArea(
-            child: ListenableBuilder(
-              listenable: _c,
-              builder: (context, _) {
-                final reactors = _c.myInstantReactors(
-                  _item['file']?.toString(),
-                );
-                return Stack(
-                  children: [
-                    Column(
-                      children: [
-                        // ✕   5 дек. 16:45
-                        // ✕ дар чап, сана дар мобайн (Row — то бо ҳам наафтанд).
-                        SizedBox(
-                          height: 56,
-                          child: Row(
-                            children: [
-                              const SizedBox(width: 4),
-                              IconButton(
-                                tooltip: tr('Close', 'Закрыть'),
-                                icon: const Icon(Icons.close, size: 28),
-                                onPressed: () => Navigator.pop(context),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${d.day} ${_months[d.month - 1]}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${d.hour.toString().padLeft(2, '0')}:'
-                                      '${d.minute.toString().padLeft(2, '0')}',
-                                      style: TextStyle(
-                                        color: ChatColors.textSecondary,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.background.withValues(
+          alpha: (1 - _dragY / h * 1.5).clamp(0.3, 1.0),
+        ),
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onVerticalDragStart: (_) => setState(() => _dragging = true),
+          onVerticalDragUpdate: (e) =>
+              setState(() => _dragY = (_dragY + e.delta.dy).clamp(0.0, h)),
+          onVerticalDragEnd: _onDragEnd,
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: _dragging ? 0 : 200),
+            transform: Matrix4.translationValues(0, _dragY, 0),
+            child: SafeArea(
+              child: ListenableBuilder(
+                listenable: _c,
+                builder: (context, _) {
+                  final reactors = _c.myInstantReactors(
+                    _item['file']?.toString(),
+                  );
+                  return Stack(
+                    children: [
+                      Column(
+                        children: [
+                          // ✕   5 дек. 16:45
+                          // ✕ дар чап, сана дар мобайн (Row — то бо ҳам наафтанд).
+                          SizedBox(
+                            height: 56,
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  tooltip: tr('Close', 'Закрыть'),
+                                  icon: const Icon(Icons.close, size: 28),
+                                  onPressed: () => Navigator.pop(context),
                                 ),
-                              ),
-                              // Ҳамвазни ✕, то сана дақиқ дар мобайн бошад.
-                              const SizedBox(width: 52),
-                            ],
-                          ),
-                        ),
-                        // Акс — swipe чап/рост → акси дигар.
-                        Expanded(
-                          flex: 5,
-                          child: PageView.builder(
-                            controller: _page,
-                            itemCount: widget.items.length,
-                            onPageChanged: (i) => _select(i, fromPage: true),
-                            itemBuilder: (_, i) => _photo(widget.items[i]),
-                          ),
-                        ),
-                        // Одамон — баъд аз анимация пайдо мешаванд.
-                        Expanded(
-                          flex: 3,
-                          child: _DelayedFade(
-                            key: ValueKey('list$_burst'),
-                            delay: Duration(
-                              milliseconds: reactors.isEmpty ? 0 : 1400,
-                            ),
-                            child: reactors.isEmpty
-                                ? Center(
-                                    child: Text(
-                                      tr(
-                                        "No reactions yet · sent to ${_item['sentTo'] ?? 0} people",
-                                        "Реакций пока нет · отправлено: ${_item['sentTo'] ?? 0}",
-                                      ),
-                                      style: TextStyle(
-                                        color: ChatColors.textSecondary,
-                                      ),
-                                    ),
-                                  )
-                                : ListView(
-                                    padding: const EdgeInsets.only(top: 8),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      for (final r in reactors) _person(r),
+                                      Text(
+                                        '${d.day} ${_months[d.month - 1]}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${d.hour.toString().padLeft(2, '0')}:'
+                                        '${d.minute.toString().padLeft(2, '0')}',
+                                        style: TextStyle(
+                                          color: ChatColors.textSecondary,
+                                          fontSize: 12,
+                                        ),
+                                      ),
                                     ],
                                   ),
+                                ),
+                                // Ҳамвазни ✕, то сана дақиқ дар мобайн бошад.
+                                const SizedBox(width: 52),
+                              ],
+                            ),
                           ),
-                        ),
-                        // Тасмаи аксҳо (агар зиёда аз як бошад).
-                        if (widget.items.length > 1) _thumbStrip(),
-                      ],
-                    ),
-                    // Борони реаксияҳо — болои ҳама, пахшро намегирад.
-                    if (reactors.isNotEmpty)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: _EmojiRain(
-                            key: ValueKey('rain$_burst'),
-                            emojis: [for (final r in reactors) r.emoji],
+                          // Акс — swipe чап/рост → акси дигар.
+                          Expanded(
+                            flex: 5,
+                            child: PageView.builder(
+                              controller: _page,
+                              itemCount: widget.items.length,
+                              onPageChanged: (i) => _select(i, fromPage: true),
+                              itemBuilder: (_, i) => _photo(widget.items[i]),
+                            ),
                           ),
-                        ),
+                          // Одамон — баъд аз анимация пайдо мешаванд.
+                          Expanded(
+                            flex: 3,
+                            child: _DelayedFade(
+                              key: ValueKey('list$_burst'),
+                              delay: Duration(
+                                milliseconds: reactors.isEmpty ? 0 : 1400,
+                              ),
+                              child: reactors.isEmpty
+                                  ? Center(
+                                      child: Text(
+                                        tr(
+                                          "No reactions yet · sent to ${_item['sentTo'] ?? 0} people",
+                                          "Реакций пока нет · отправлено: ${_item['sentTo'] ?? 0}",
+                                        ),
+                                        style: TextStyle(
+                                          color: ChatColors.textSecondary,
+                                        ),
+                                      ),
+                                    )
+                                  : ListView(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      children: [
+                                        for (final r in reactors) _person(r),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                          // Тасмаи аксҳо (агар зиёда аз як бошад).
+                          if (widget.items.length > 1) _thumbStrip(),
+                        ],
                       ),
-                  ],
-                );
-              },
+                      // Борони реаксияҳо — болои ҳама, пахшро намегирад.
+                      if (reactors.isNotEmpty)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: _EmojiRain(
+                              key: ValueKey('rain$_burst'),
+                              emojis: [for (final r in reactors) r.emoji],
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

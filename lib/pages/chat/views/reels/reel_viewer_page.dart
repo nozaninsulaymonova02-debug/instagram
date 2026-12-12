@@ -33,6 +33,7 @@ import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/pages/chat/views/reels/comments_sheet.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ Кушодани плеер: openReelViewer(context, postId, message: паёми чат).
 //   [message] — паёме, ки reels-ро овард (барои ҷавоб ва реаксия).
@@ -418,22 +419,24 @@ class _ReelViewerPageState extends State<ReelViewerPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ChatColors.splashBackground,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-            : _failed || _reel == null
-            ? _unavailable()
-            : Column(
-                children: [
-                  Expanded(child: _player(_reel!)),
-                  // Reels-и худам → «Ба чат фиристодан» · «Сохтан»;
-                  // аз дигарон → «Ҷавоб ба …» + реаксияҳо.
-                  if (_msg != null) _fromMe ? _ownBar() : _replyBar(),
-                ],
-              ),
+    return DarkScope(
+      child: Scaffold(
+        backgroundColor: ChatColors.splashBackground,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              : _failed || _reel == null
+              ? _unavailable()
+              : Column(
+                  children: [
+                    Expanded(child: _player(_reel!)),
+                    // Reels-и худам → «Ба чат фиристодан» · «Сохтан»;
+                    // аз дигарон → «Ҷавоб ба …» + реаксияҳо.
+                    if (_msg != null) _fromMe ? _ownBar() : _replyBar(),
+                  ],
+                ),
+        ),
       ),
     );
   }

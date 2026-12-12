@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ Саҳифаро мекушояд; расмро (PNG) бармегардонад.
 /// Саҳифаи расмкашӣ. PNG-ро бармегардонад ё null.
@@ -69,93 +70,95 @@ class _DrawPageState extends State<DrawPage> {
   // ▶ ТАРҲИ ЭКРАН: варақ + рангҳо.
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ChatColors.background,
-      appBar: AppBar(
+    return DarkScope(
+      child: Scaffold(
         backgroundColor: ChatColors.background,
-        title: Text(tr('Draw', 'Рисовать')),
-        actions: [
-          IconButton(
-            tooltip: tr('Cancel', 'Отмена'),
-            icon: const Icon(Icons.undo),
-            onPressed: _strokes.isEmpty
-                ? null
-                : () => setState(() => _strokes.removeLast()),
-          ),
-          IconButton(
-            tooltip: tr('Clear', 'Очистить'),
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _strokes.isEmpty
-                ? null
-                : () => setState(() => _strokes.clear()),
-          ),
-          TextButton(
-            onPressed: _strokes.isEmpty || _saving ? null : _done,
-            child: Text(
-              tr('Send', 'Отправить'),
-              style: TextStyle(fontWeight: FontWeight.w700),
+        appBar: AppBar(
+          backgroundColor: ChatColors.background,
+          title: Text(tr('Draw', 'Рисовать')),
+          actions: [
+            IconButton(
+              tooltip: tr('Cancel', 'Отмена'),
+              icon: const Icon(Icons.undo),
+              onPressed: _strokes.isEmpty
+                  ? null
+                  : () => setState(() => _strokes.removeLast()),
             ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: RepaintBoundary(
-              key: _key,
-              child: GestureDetector(
-                onPanStart: (d) => setState(
-                  () => _strokes.add(
-                    _Stroke(_color, _width)..points.add(d.localPosition),
+            IconButton(
+              tooltip: tr('Clear', 'Очистить'),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _strokes.isEmpty
+                  ? null
+                  : () => setState(() => _strokes.clear()),
+            ),
+            TextButton(
+              onPressed: _strokes.isEmpty || _saving ? null : _done,
+              child: Text(
+                tr('Send', 'Отправить'),
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: RepaintBoundary(
+                key: _key,
+                child: GestureDetector(
+                  onPanStart: (d) => setState(
+                    () => _strokes.add(
+                      _Stroke(_color, _width)..points.add(d.localPosition),
+                    ),
                   ),
-                ),
-                onPanUpdate: (d) =>
-                    setState(() => _strokes.last.points.add(d.localPosition)),
-                child: CustomPaint(
-                  painter: _Painter(_strokes),
-                  size: Size.infinite,
+                  onPanUpdate: (d) =>
+                      setState(() => _strokes.last.points.add(d.localPosition)),
+                  child: CustomPaint(
+                    painter: _Painter(_strokes),
+                    size: Size.infinite,
+                  ),
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  for (final c in _colors)
-                    GestureDetector(
-                      onTap: () => setState(() => _color = c),
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          color: c,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _color == c
-                                ? ChatColors.textPrimary
-                                : ChatColors.border,
-                            width: _color == c ? 3 : 1,
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    for (final c in _colors)
+                      GestureDetector(
+                        onTap: () => setState(() => _color = c),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: c,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _color == c
+                                  ? ChatColors.textPrimary
+                                  : ChatColors.border,
+                              width: _color == c ? 3 : 1,
+                            ),
                           ),
                         ),
                       ),
+                    Expanded(
+                      child: Slider(
+                        value: _width,
+                        min: 2,
+                        max: 24,
+                        onChanged: (v) => setState(() => _width = v),
+                      ),
                     ),
-                  Expanded(
-                    child: Slider(
-                      value: _width,
-                      min: 2,
-                      max: 24,
-                      onChanged: (v) => setState(() => _width = v),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
