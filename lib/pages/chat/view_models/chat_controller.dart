@@ -727,8 +727,8 @@ class ChatController extends ChangeNotifier {
   Set<int> _viewedInstants = {};
   bool _viewedInstantsLoaded = false;
 
-  // ▶ Аксҳои фаврии НОДИДАИ дигарон (24 соат), нав → кӯҳна, бо чаташон.
-  //   Акс ЯК БОР дида мешавад: кушодӣ → пӯшидӣ → дигар нест.
+  // ▶ Аксҳои фаврии дигарон (24 соат), нав → кӯҳна, бо чаташон.
+  //   Дидашуда ҳам то 24 соат мемонад (ҳошияи хокистарӣ) — боз дидан мумкин.
   List<({ChatMessage message, ChatItem chat})> get friendInstants {
     final out = <({ChatMessage message, ChatItem chat})>[];
     for (final c in _chats) {
@@ -736,8 +736,7 @@ class ChatController extends ChangeNotifier {
       for (final m in _msgCache[c.chatId] ?? const <ChatMessage>[]) {
         if (m.isInstant &&
             m.userId != myId &&
-            !m.isInstantExpired &&
-            !_viewedInstants.contains(m.messageId)) {
+            !m.isInstantExpired) {
           out.add((message: m, chat: c));
         }
       }
@@ -747,7 +746,9 @@ class ChatController extends ChangeNotifier {
   }
 
   // ▶ Шумораи аксҳои нодида (рақам дар тугмаи ⊞).
-  int get unseenInstants => friendInstants.length;
+  int get unseenInstants => friendInstants
+      .where((e) => !_viewedInstants.contains(e.message.messageId))
+      .length;
 
   bool isInstantViewed(int messageId) => _viewedInstants.contains(messageId);
 
