@@ -14,6 +14,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Сабти ном мисли Instagram. Пас аз муваффақият худкор ворид мешавад.
 class RegisterView extends StatefulWidget {
@@ -86,8 +87,10 @@ class _RegisterViewState extends State<RegisterView> {
                       ),
                       const SizedBox(height: AppSizes.s),
                       Text(
-                        'Сабти ном кунед, то сурат ва видеоҳои '
-                        'дӯстонатонро бинед.',
+                        tr(
+                          'Sign up to see photos and videos from your friends.',
+                          'Зарегистрируйтесь, чтобы видеть фото и видео друзей.',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTextStyles.secondary,
                       ),
@@ -98,32 +101,39 @@ class _RegisterViewState extends State<RegisterView> {
                         keyboardType: TextInputType.emailAddress,
                         validator: Validators.email,
                       ),
-                      AuthField(controller: _fullName, hint: 'Номи пурра'),
+                      AuthField(
+                        controller: _fullName,
+                        hint: tr('Full name', 'Полное имя'),
+                      ),
                       AuthField(
                         controller: _userName,
-                        hint: 'Номи корбар',
+                        hint: tr('Username', 'Имя пользователя'),
                         validator: _userNameRule,
                       ),
                       AuthField(
                         controller: _password,
-                        hint: 'Парол',
+                        hint: tr('Password', 'Пароль'),
                         obscure: !vm.showPassword,
                         onToggle: vm.togglePassword,
                         validator: _passwordRule,
                       ),
                       AuthField(
                         controller: _confirm,
-                        hint: 'Такрори парол',
+                        hint: tr('Confirm password', 'Повторите пароль'),
                         obscure: !vm.showPassword,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(vm),
-                        validator: (v) =>
-                            v == _password.text ? null : 'Паролҳо як нестанд',
+                        validator: (v) => v == _password.text
+                            ? null
+                            : tr(
+                                'Passwords do not match',
+                                'Пароли не совпадают',
+                              ),
                       ),
                       AuthError(vm.error),
                       const SizedBox(height: AppSizes.s),
                       AuthButton(
-                        text: 'Сабти ном',
+                        text: tr('Sign up', 'Зарегистрироваться'),
                         loading: vm.isLoading,
                         onPressed: () => _submit(vm),
                       ),
@@ -132,13 +142,13 @@ class _RegisterViewState extends State<RegisterView> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Аккаунт доред?',
+                            tr('Have an account?', 'Уже есть аккаунт?'),
                             style: AppTextStyles.secondary,
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text(
-                              'Ворид шудан',
+                            child: Text(
+                              tr('Log in', 'Войти'),
                               style: AppTextStyles.link,
                             ),
                           ),
@@ -160,7 +170,9 @@ class _RegisterViewState extends State<RegisterView> {
 String? _userNameRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;
-  return v!.trim().contains(' ') ? 'Бе фосила нависед' : null;
+  return v!.trim().contains(' ')
+      ? tr('No spaces allowed', 'Без пробелов')
+      : null;
 }
 
 /// Сервер дарозии паролро намесанҷад — мо ҳадди ақал 8 аломат мехоҳем.
@@ -168,5 +180,7 @@ String? _userNameRule(String? v) {
 String? _passwordRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;
-  return v!.length < 8 ? 'Ҳадди ақал 8 аломат' : null;
+  return v!.length < 8
+      ? tr('At least 8 characters', 'Не менее 8 символов')
+      : null;
 }

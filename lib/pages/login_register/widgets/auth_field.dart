@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Майдони формаи login/register мисли Instagram.
 /// Агар [onToggle] дода шавад — тугмаи 👁 (нишон/пинҳон кардани парол).
@@ -68,7 +69,9 @@ class AuthField extends StatelessWidget {
           suffixIcon: onToggle == null
               ? null
               : IconButton(
-                  tooltip: obscure ? 'Нишон додан' : 'Пинҳон кардан',
+                  tooltip: obscure
+                      ? tr('Show', 'Показать')
+                      : tr('Hide', 'Скрыть'),
                   icon: Icon(
                     obscure
                         ? Icons.visibility_outlined

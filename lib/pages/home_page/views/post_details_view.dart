@@ -176,7 +176,10 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     final sure = await _confirm(
       context,
       tr('Delete post?', 'Удалить публикацию?'),
-      'Ин пост бар намегардад.',
+      tr(
+        'This post cannot be restored.',
+        'Эту публикацию нельзя восстановить.',
+      ),
     );
     if (!sure || !context.mounted) return;
     if (await vm.deletePost() && context.mounted) {

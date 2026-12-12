@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:team3/shared/api/api_exception.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Падари ҳамаи ViewModel-ҳо.
 /// View танҳо [isLoading], [error] ва майдонҳои ViewModel-ро мехонад
@@ -25,7 +26,7 @@ abstract class BaseViewModel extends ChangeNotifier {
       _error = e.message;
       return false;
     } catch (e) {
-      _error = 'Хатогӣ: $e';
+      _error = tr('Error: $e', 'Ошибка: $e');
       return false;
     } finally {
       _isLoading = false;

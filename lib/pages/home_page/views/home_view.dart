@@ -177,7 +177,10 @@ class _EmptyFeed extends StatelessWidget {
         ),
         SizedBox(height: AppSizes.s),
         Text(
-          'Касеро follow кунед, то постҳои онҳо дар ин ҷо бошанд.',
+          tr(
+            'Follow people to see their posts here.',
+            'Подпишитесь на людей, чтобы видеть их публикации здесь.',
+          ),
           style: AppTextStyles.secondary,
           textAlign: TextAlign.center,
         ),

@@ -14,6 +14,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Саҳифаи вуруд мисли Instagram:
 /// логотип · username · парол (👁) · «Паролро фаромӯш кардед?» · Ворид шудан
@@ -83,13 +84,13 @@ class _LoginViewState extends State<LoginView> {
                               const SizedBox(height: AppSizes.xxl),
                               AuthField(
                                 controller: _userName,
-                                hint: 'Номи корбар',
+                                hint: tr('Username', 'Имя пользователя'),
                                 validator: Validators.required,
                                 autofillHints: const [AutofillHints.username],
                               ),
                               AuthField(
                                 controller: _password,
-                                hint: 'Парол',
+                                hint: tr('Password', 'Пароль'),
                                 obscure: !vm.showPassword,
                                 onToggle: vm.togglePassword,
                                 validator: Validators.required,
@@ -103,7 +104,7 @@ class _LoginViewState extends State<LoginView> {
                                   onPressed: () =>
                                       showForgotPasswordSheet(context),
                                   child: Text(
-                                    'Паролро фаромӯш кардед?',
+                                    tr('Forgot password?', 'Забыли пароль?'),
                                     style: AppTextStyles.link.copyWith(
                                       fontSize: 12,
                                     ),
@@ -113,14 +114,16 @@ class _LoginViewState extends State<LoginView> {
                               AuthError(vm.error),
                               const SizedBox(height: AppSizes.s),
                               AuthButton(
-                                text: 'Ворид шудан',
+                                text: tr('Log in', 'Войти'),
                                 loading: vm.isLoading,
                                 onPressed: () => _submit(vm),
                               ),
                               const OrDivider(),
                               Text(
-                                'Танҳо бо номи корбар ворид шавед '
-                                '(бо email кор намекунад).',
+                                tr(
+                                  'Log in with your username only (email does not work).',
+                                  'Входите только по имени пользователя (email не подходит).',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.caption,
                               ),
@@ -138,11 +141,17 @@ class _LoginViewState extends State<LoginView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('Аккаунт надоред?', style: AppTextStyles.secondary),
+                    Text(
+                      tr('Don\'t have an account?', 'Нет аккаунта?'),
+                      style: AppTextStyles.secondary,
+                    ),
                     TextButton(
                       onPressed: () =>
                           Navigator.pushNamed(context, AppRoutes.register),
-                      child: const Text('Сабти ном', style: AppTextStyles.link),
+                      child: Text(
+                        tr('Sign up', 'Зарегистрироваться'),
+                        style: AppTextStyles.link,
+                      ),
                     ),
                   ],
                 ),

@@ -11,6 +11,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Варақи поён: «Паролро фаромӯш кардед?» (email → код → пароли нав).
 // ▶ ВАРАҚРО МЕКУШОЯД.
@@ -101,22 +102,29 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
               const SizedBox(height: AppSizes.m),
               Text(
                 vm.done
-                    ? 'Парол иваз шуд'
+                    ? tr('Password changed', 'Пароль изменён')
                     : vm.codeSent
-                    ? 'Пароли нав'
-                    : 'Ворид шуда наметавонед?',
+                    ? tr('New password', 'Новый пароль')
+                    : tr('Trouble logging in?', 'Не удаётся войти?'),
                 textAlign: TextAlign.center,
                 style: AppTextStyles.title.copyWith(fontSize: 18),
               ),
               const SizedBox(height: AppSizes.s),
               Text(
                 vm.done
-                    ? 'Акнун бо пароли нав ворид шавед.'
+                    ? tr(
+                        'Now log in with your new password.',
+                        'Теперь войдите с новым паролем.',
+                      )
                     : vm.codeSent
-                    ? 'Кодеро, ки ба ${vm.email} фиристода шуд, '
-                          'ва пароли навро нависед.'
-                    : 'Email-и худро нависед — ба он коди барқарорсозӣ '
-                          'фиристода мешавад.',
+                    ? tr(
+                        'Enter the code sent to ${vm.email} and your new password.',
+                        'Введите код, отправленный на ${vm.email}, и новый пароль.',
+                      )
+                    : tr(
+                        'Enter your email — we will send you a recovery code.',
+                        'Введите email — мы отправим вам код восстановления.',
+                      ),
                 textAlign: TextAlign.center,
                 style: AppTextStyles.secondary,
               ),
@@ -124,7 +132,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
               if (vm.done)
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Ба саҳифаи вуруд'),
+                  child: Text(tr('Back to login', 'Ко входу')),
                 )
               else ...[
                 if (!vm.codeSent)
@@ -139,37 +147,40 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                 else ...[
                   AuthField(
                     controller: _code,
-                    hint: 'Код аз почта',
+                    hint: tr('Code from email', 'Код из письма'),
                     validator: Validators.required,
                   ),
                   AuthField(
                     controller: _password,
-                    hint: 'Пароли нав',
+                    hint: tr('New password', 'Новый пароль'),
                     obscure: !_show,
                     onToggle: () => setState(() => _show = !_show),
                     validator: _passwordRule,
                   ),
                   AuthField(
                     controller: _confirm,
-                    hint: 'Такрори парол',
+                    hint: tr('Confirm password', 'Повторите пароль'),
                     obscure: !_show,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(vm),
-                    validator: (v) =>
-                        v == _password.text ? null : 'Паролҳо як нестанд',
+                    validator: (v) => v == _password.text
+                        ? null
+                        : tr('Passwords do not match', 'Пароли не совпадают'),
                   ),
                 ],
                 AuthError(vm.error),
                 const SizedBox(height: AppSizes.s),
                 AuthButton(
-                  text: vm.codeSent ? 'Иваз кардани парол' : 'Фиристодани код',
+                  text: vm.codeSent
+                      ? tr('Change password', 'Сменить пароль')
+                      : tr('Send code', 'Отправить код'),
                   loading: vm.isLoading,
                   onPressed: () => _submit(vm),
                 ),
                 if (vm.codeSent)
                   TextButton(
                     onPressed: vm.back,
-                    child: const Text('Email-и дигар'),
+                    child: Text(tr('Use another email', 'Другой email')),
                   ),
               ],
             ],
@@ -185,5 +196,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
 String? _passwordRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;
-  return v!.length < 8 ? 'Ҳадди ақал 8 аломат' : null;
+  return v!.length < 8
+      ? tr('At least 8 characters', 'Не менее 8 символов')
+      : null;
 }
