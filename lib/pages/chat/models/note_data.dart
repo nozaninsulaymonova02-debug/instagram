@@ -100,7 +100,8 @@ class NoteData {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       return NoteData(
-        text: j['text']?.toString() ?? '',
+        // `t` — формати кӯтоҳи барномаҳои дигар (`[[note]]{"t":"..."}`).
+        text: (j['text'] ?? j['t'])?.toString() ?? '',
         colorIndex: j['color'] as int? ?? 0,
         music: j['music'] as String?,
         musicUrl: j['musicUrl'] as String?,

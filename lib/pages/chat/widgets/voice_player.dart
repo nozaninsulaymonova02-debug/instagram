@@ -6,6 +6,7 @@
 // ==========================================================
 // Паёми овозӣ: ▶ / ⏸, хати пешравӣ, вақт.
 import 'dart:async';
+import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:team3/shared/design/chat_colors.dart';
@@ -120,8 +121,10 @@ class _VoicePlayerState extends State<VoicePlayer> {
     final progress = _dur.inMilliseconds == 0
         ? 0.0
         : (_pos.inMilliseconds / _dur.inMilliseconds).clamp(0.0, 1.0);
+    // Мисли Instagram: ⏸  ▮▮▯▯▮ (мавҷ)  (0:03)
     return SizedBox(
-      width: 220,
+      width: 230,
+      height: 40,
       child: Row(
         children: [
           GestureDetector(
@@ -134,23 +137,94 @@ class _VoicePlayerState extends State<VoicePlayer> {
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 3,
-                color: ChatColors.white,
-                backgroundColor: ChatColors.white24,
-              ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                void seek(double dx) {
+                  if (_dur == Duration.zero) return;
+                  final f = (dx / box.maxWidth).clamp(0.0, 1.0);
+                  final to = _dur * f;
+                  setState(() => _pos = to);
+                  if (_sourceSet) _player.seek(to);
+                }
+
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (d) => seek(d.localPosition.dx),
+                  onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
+                  child: CustomPaint(
+                    size: Size(box.maxWidth, 32),
+                    painter: _WavePainter(levels: _levels, progress: progress),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            _fmt(_playing || _pos > Duration.zero ? _pos : _dur),
-            style: const TextStyle(color: ChatColors.white, fontSize: 12),
+          // Вақт дар «доначаи» сафед.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: ChatColors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              _fmt(_playing || _pos > Duration.zero ? _pos : _dur),
+              style: const TextStyle(
+                color: ChatColors.black,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
+
+  // ▶ Баландии сутунҳои мавҷ (0..1). Файл мавҷро намедиҳад, бинобар ин аз
+  //   номи файл «тасодуфӣ», вале ҳамеша якхела барои ҳамон паём.
+  late final List<double> _levels = () {
+    final r = Random(widget.fileName.hashCode);
+    var v = 0.3;
+    return List.generate(34, (i) {
+      v = (v + (r.nextDouble() - 0.5) * 0.7).clamp(0.05, 1.0);
+      // Оғоз ва охир — оромтар (мисли нафас).
+      final edge = (i < 3 || i > 30) ? 0.25 : 1.0;
+      return v * edge;
+    });
+  }();
+}
+
+// ▶ Мавҷи овоз: сутунҳои мудаввар; гузашта — сафед, монда — хокистарӣ.
+//   Сутуни хеле паст — нуқта (мисли Instagram).
+class _WavePainter extends CustomPainter {
+  final List<double> levels;
+  final double progress;
+  _WavePainter({required this.levels, required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = levels.length;
+    final step = size.width / n;
+    final w = step * 0.55;
+    final mid = size.height / 2;
+    final played = Paint()..color = ChatColors.white;
+    final rest = Paint()..color = ChatColors.white.withValues(alpha: 0.32);
+    for (var i = 0; i < n; i++) {
+      final x = i * step + step / 2;
+      final h = max(w, levels[i] * size.height);
+      final paint = (i + 0.5) / n <= progress ? played : rest;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x, mid), width: w, height: h),
+          Radius.circular(w / 2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) =>
+      old.progress != progress || old.levels != levels;
 }

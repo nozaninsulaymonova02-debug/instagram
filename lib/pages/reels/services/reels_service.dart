@@ -24,12 +24,14 @@ class ReelsService {
 
   /// POST /Post/add-post — form-data: Content + видео дар майдони `Images`.
   /// Пости видеоӣ дар /Post/get-reels ҳамчун reel меояд.
+  /// Видео калон аст — 20 сонияи оддӣ кам аст, бинобар ин то 5 дақиқа интизор.
   Future<void> addReel({required ApiFile video, String? content}) =>
       _api.multipart(
         'POST',
         '/Post/add-post',
         fields: {'Content': content},
         files: [video],
+        timeout: const Duration(minutes: 5),
       );
 
   /// GET /Story/get-stories — кӣ story-и зинда дорад: userId → id-ҳои story.

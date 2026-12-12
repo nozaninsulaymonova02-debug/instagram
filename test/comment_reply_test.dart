@@ -34,7 +34,19 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ReelCommentsSheet(reel: reel, onSend: (t) async => sent.add(t)),
+          body: ReelCommentsSheet(
+            reel: reel,
+            onSend: (t) async => sent.add(t),
+            onLike: (_) async {},
+            actions: ReelSheetActions(
+              onLike: () {},
+              onRepost: () {},
+              onShare: () {},
+              onSave: () {},
+              onFollow: () {},
+              onOpenProfile: () {},
+            ),
+          ),
         ),
       ),
     );

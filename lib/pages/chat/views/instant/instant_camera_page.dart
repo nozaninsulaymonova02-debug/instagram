@@ -16,6 +16,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
@@ -29,6 +30,12 @@ import 'package:team3/pages/chat/views/instant/instant_archive_page.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ САҲИФАИ КАМЕРА.
+/// Камераи фаврӣ танҳо дар телефон (Android / iOS).
+bool get instantCameraAvailable =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
+
 class InstantCameraPage extends StatefulWidget {
   const InstantCameraPage({super.key});
 

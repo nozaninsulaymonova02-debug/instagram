@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/call_controller.dart';
+import 'package:team3/pages/chat/models/call_effect.dart';
+import 'package:team3/pages/chat/widgets/call_effect_layer.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 
@@ -118,9 +120,12 @@ class _CallPageState extends State<CallPage> {
         children: [
           // Видеои ӯ (ё аватари калон)
           if (showRemoteVideo)
-            RTCVideoView(
-              c.remoteRenderer,
-              objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+            CallEffectLayer(
+              effect: c.peerEffect,
+              child: RTCVideoView(
+                c.remoteRenderer,
+                objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+              ),
             )
           else
             _avatarBackground(user?.image ?? ''),
@@ -201,11 +206,15 @@ class _CallPageState extends State<CallPage> {
                   child: SizedBox(
                     width: 110,
                     height: 160,
-                    child: RTCVideoView(
-                      c.localRenderer,
-                      mirror: true,
-                      objectFit:
-                          RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                    child: CallEffectLayer(
+                      effect: c.myEffect,
+                      emojiSize: 16,
+                      child: RTCVideoView(
+                        c.localRenderer,
+                        mirror: true,
+                        objectFit:
+                            RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                      ),
                     ),
                   ),
                 ),
@@ -310,6 +319,27 @@ class _CallPageState extends State<CallPage> {
             color: ChatColors.tonalButton,
             label: tr('Flip', 'Сменить'),
             onTap: c.switchCamera,
+          ),
+          _round(
+            icon: Icons.auto_awesome_rounded,
+            color:
+                c.myEffect == CallEffect.none &&
+                    c.myBackground == CallBackground.none
+                ? ChatColors.tonalButton
+                : ChatColors.white,
+            iconColor:
+                c.myEffect == CallEffect.none &&
+                    c.myBackground == CallBackground.none
+                ? ChatColors.white
+                : ChatColors.splashBackground,
+            label: 'Эффектҳо',
+            onTap: () => showCallEffectsSheet(
+              context,
+              current: c.myEffect,
+              onPick: c.setEffect,
+              background: c.backgroundSupported ? c.myBackground : null,
+              onBackground: c.setBackground,
+            ),
           ),
         ] else
           _round(

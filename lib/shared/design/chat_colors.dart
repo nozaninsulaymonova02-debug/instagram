@@ -53,10 +53,15 @@ class ChatColors {
   // Заметкаҳо (notes)
   static const Color noteDark = Color(0xFF16181C);
   static const Color noteHint = Color(0xFF8A8D93);
+
+  /// Ранги матн болои заметка: фони торик → сафед, фони равшан → сиёҳ.
+  static Color noteTextOn(Color bg) =>
+      bg.computeLuminance() < 0.4 ? white : noteDark;
   static const Color notePink = Color(0xFFFF5E8A);
   static const Color noteGradientStart = Color(0xFFFF4D8D);
   static const Color noteGradientEnd = Color(0xFF9B4DFF);
   static const List<Color> noteColors = [
+    Color(0xFF262626), // сиёҳ (мисли Instagram), матн сафед
     Color(0xFFFFFFFF),
     Color(0xFFFFE066),
     Color(0xFFB4F8C8),

@@ -24,6 +24,7 @@ import 'package:record/record.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/widgets/snack.dart';
+import 'package:team3/pages/chat/services/chat_notifications.dart';
 import 'package:team3/pages/chat/services/api_response.dart';
 import 'package:team3/pages/chat/services/auth_service.dart';
 import 'package:team3/pages/chat/view_models/call_controller.dart';
@@ -157,6 +158,8 @@ class _ChatRoomViewState extends State<ChatRoomView>
     final id = widget.chat.chatId;
     if (_visible && _isOwner) {
       _c.activeChatId = id;
+      ChatNotifications.clear(id); // огоҳии ин чат аз панел нест мешавад
+      if (_c.banner.value?.chat.chatId == id) _c.banner.value = null;
     } else if (_c.activeChatId == id) {
       _c.activeChatId = null;
     }

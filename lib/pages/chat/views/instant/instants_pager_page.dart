@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
 import 'package:team3/pages/chat/views/instant/instant_viewer_page.dart';
 
 class InstantsPagerPage extends StatefulWidget {
@@ -86,6 +87,11 @@ class _InstantsPagerPageState extends State<InstantsPagerPage> {
           chat: _items[i].chat,
           mine: false,
           onNext: () => _next(i),
+          onNewPhoto: instantCameraAvailable
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const InstantCameraPage()),
+                )
+              : null,
         ),
       ),
     );

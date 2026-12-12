@@ -34,7 +34,6 @@ class ExploreView extends StatelessWidget {
           child: Column(
             children: [
               _SearchBar(vm: vm),
-              if (!vm.isSearchMode) _FilterChips(vm: vm),
               Expanded(
                 child: vm.isSearchMode
                     ? _SearchResults(vm: vm)
@@ -174,77 +173,6 @@ class _SearchBarState extends State<_SearchBar> {
                 ),
                 child: const Icon(AppIcons.filter, size: 30),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Chips мисли Instagram: «For you» · ➕ · «Photos» · «Videos».
-class _FilterChips extends StatelessWidget {
-  const _FilterChips({required this.vm});
-
-  final ExploreViewModel vm;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget chip(Widget child, {bool selected = false, VoidCallback? onTap}) {
-      return Padding(
-        padding: const EdgeInsets.only(right: AppSizes.s),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.inputFill : AppColors.transparent,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: selected ? AppColors.inputFill : AppColors.storySeen,
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      );
-    }
-
-    final label = AppTextStyles.body.copyWith(fontWeight: FontWeight.w600);
-    return SizedBox(
-      height: 56,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.m,
-          AppSizes.xs,
-          AppSizes.m,
-          AppSizes.s,
-        ),
-        children: [
-          chip(
-            Text(ExploreViewModel.filters[0], style: label),
-            selected: vm.filter == 0,
-            onTap: () => vm.setFilter(0),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSizes.s),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.storySeen),
-              ),
-              child: const Icon(AppIcons.plus, size: 20),
-            ),
-          ),
-          for (var i = 1; i < ExploreViewModel.filters.length; i++)
-            chip(
-              Text(ExploreViewModel.filters[i], style: label),
-              selected: vm.filter == i,
-              onTap: () => vm.setFilter(i),
             ),
         ],
       ),

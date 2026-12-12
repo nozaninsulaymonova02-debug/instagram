@@ -96,7 +96,7 @@ class SettingsView extends StatelessWidget {
     );
     if (!ok || !context.mounted) return;
     if (await vm.logout() && context.mounted) {
-      // Агар аккаунти дигар монда бошад — ба он мегузарем (Sino: ивази аккаунт).
+      // Агар аккаунти дигар монда бошад — ба он мегузарем.
       Navigator.pushNamedAndRemoveUntil(
         context,
         TokenStorage.isLoggedIn ? AppRoutes.shell : AppRoutes.login,

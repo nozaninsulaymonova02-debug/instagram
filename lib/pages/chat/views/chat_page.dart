@@ -10,6 +10,8 @@
 // Рӯйхати чатҳо: сарлавҳа (логин + ✎), ҷустуҷӯ, заметка, паёмҳо.
 // Экрани васеъ (≥ 800px, масалан Chrome): рӯйхат дар чап, чат дар рост.
 // Экрани хурд (телефон): чат дар саҳифаи алоҳида кушода мешавад.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/widgets/account_switcher.dart';
@@ -24,6 +26,8 @@ import 'package:team3/pages/chat/widgets/recommendations_list.dart';
 import 'package:team3/pages/chat/widgets/new_message_dialog.dart';
 import 'package:team3/pages/chat/widgets/notes_row.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/pages/chat/widgets/chat_banner.dart';
+import 'package:team3/pages/chat/views/call/call_page.dart';
 
 // ▶ САҲИФАИ ЧАТ (таби ✈ дар bottom bar / sidebar).
 class ChatPage extends StatefulWidget {
@@ -33,13 +37,18 @@ class ChatPage extends StatefulWidget {
   State<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends State<ChatPage> {
+class _ChatPageState extends State<ChatPage>
+    with IncomingCallListener, ChatBannerHost {
   static const _wideBreakpoint = 800.0;
 
   final _c = ChatController.instance;
   final _search = TextEditingController();
   ChatItem? _selected;
   bool _showRequests = false;
+  // Категория (танҳо вақте аккаунт кушода аст).
+  _ChatTab _tab = _ChatTab.all;
+  void _selectTab(_ChatTab t) => setState(() => _tab = t);
+  void _openRequests() => setState(() => _showRequests = true);
 
   @override
   void initState() {
@@ -87,7 +96,20 @@ class _ChatPageState extends State<ChatPage> {
     // дар як ҷо + рақами нодидаҳо. Акси нав — аз дохили ҳамон саҳифа (телефон).
     return Scaffold(
       // Кортҳои каҷи аксҳои фаврӣ дар кунҷи поён-рост (мисли Instagram).
-      floatingActionButton: _showRequests ? null : const InstantsStackButton(),
+      // Менюи поёни шинокунанда (ҳаб) болои саҳифа аст — тугмаро аз он боло
+      // мебарем (Flutter FAB-ро танҳо аз канори экран ҷой медиҳад).
+      floatingActionButton: _showRequests
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(
+                bottom: math.max(
+                  0,
+                  MediaQuery.paddingOf(context).bottom -
+                      MediaQuery.viewPaddingOf(context).bottom,
+                ),
+              ),
+              child: const InstantsStackButton(),
+            ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _c,
@@ -122,7 +144,15 @@ class _ChatPageState extends State<ChatPage> {
   // ▶ РӮЙХАТИ ЧАТҲО: сарлавҳа, ҷустуҷӯ, заметка, табҳо, чатҳо.
   Widget _buildList(bool wide) {
     final q = _search.text.trim().toLowerCase();
-    final chats = (_showRequests ? _c.requests : _c.chats)
+    final tabs = _c.publicAccount && !_showRequests;
+    final source = _showRequests
+        ? _c.requests
+        : !tabs || _tab == _ChatTab.all
+        ? _c.chats
+        : _tab == _ChatTab.primary
+        ? _c.primaryChats
+        : _c.generalChats;
+    final chats = source
         .where(
           (c) =>
               q.isEmpty ||
@@ -238,8 +268,11 @@ class _ChatPageState extends State<ChatPage> {
         // Заметка
         if (q.isEmpty && !_showRequests)
           const SliverToBoxAdapter(child: NotesRow()),
+        // Аккаунти кушода: [Ҳама] [Асосӣ] [Умумӣ] [Дархостҳо >] (мисли Instagram).
+        if (tabs)
+          SliverToBoxAdapter(child: _categoryChips())
         // "Паёмҳо ······ Дархостҳо"
-        if (!_showRequests)
+        else if (!_showRequests)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
@@ -332,6 +365,80 @@ class _ChatPageState extends State<ChatPage> {
             },
           ),
       ],
+    );
+  }
+}
+
+enum _ChatTab {
+  all('Ҳама'),
+  primary('Асосӣ'),
+  general('Умумӣ');
+
+  final String label;
+  const _ChatTab(this.label);
+}
+
+extension on _ChatPageState {
+  // ▶ ТАБҲОИ КАТЕГОРИЯ: интихобшуда — кабуди мулоим, дигарҳо — хокистарӣ.
+  Widget _categoryChips() {
+    Widget chip(
+      String text,
+      bool active,
+      VoidCallback onTap, {
+      bool arrow = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: active
+            ? ChatColors.primary.withValues(alpha: 0.18)
+            : ChatColors.tonalButton,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  text,
+                  style: TextStyle(
+                    color: active ? ChatColors.link : ChatColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (arrow)
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: ChatColors.textPrimary,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        children: [
+          for (final t in _ChatTab.values)
+            chip(t.label, t == _tab, () => _selectTab(t)),
+          chip(
+            _c.requestCount > 0
+                ? 'Дархостҳо (${_c.requestCount})'
+                : 'Дархостҳо',
+            false,
+            _openRequests,
+            arrow: true,
+          ),
+        ],
+      ),
     );
   }
 }

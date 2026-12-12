@@ -34,7 +34,8 @@ class ReelsView extends StatelessWidget {
           createViewModel ?? () => ReelsViewModel(initialPostId: initialPostId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
-        backgroundColor: AppColors.dark,
+        // Заминаи тира мисли Instagram (на сиёҳи пурра).
+        backgroundColor: AppColors.background,
         // Дар Reels майдони матн нест — клавиатура набояд видеоро фишурд.
         resizeToAvoidBottomInset: false,
         // StackFit.expand: Stack тамоми экранро мегирад, на баландии сарлавҳаро
@@ -42,7 +43,13 @@ class ReelsView extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned.fill(
+            // Reel болои менюи поён тамом мешавад, на дар зери он
+            // (менюи шинокунанда баландии худро ба padding.bottom илова мекунад).
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: MediaQuery.paddingOf(context).bottom,
               child: StateView(
                 viewModel: vm,
                 isEmpty: vm.shown.isEmpty,
@@ -272,12 +279,9 @@ class _ReelsPagerState extends State<_ReelsPager> {
           onPageChanged: vm.onPageChanged,
           itemBuilder: (context, i) {
             final reel = reels[i];
-            final item = ReelItem(
-              key: ValueKey(reel.id),
-              reel: reel,
-              isActive: i == vm.current,
+            // Ҳамин амалҳо ҳам дар reel, ҳам дар варақаи шарҳҳо.
+            final actions = ReelSheetActions(
               onLike: () => vm.toggleLike(reel),
-              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
               onSave: () => vm.addFavorite(reel),
               onFollow: () async {
                 final error = await vm.toggleFollow(reel);
@@ -288,11 +292,6 @@ class _ReelsPagerState extends State<_ReelsPager> {
               },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
-              onComments: () => showReelComments(
-                context,
-                reel: reel,
-                onSend: (text) => vm.addComment(reel, text),
-              ),
               // Story дошта бошад — аввал story (мисли Instagram), вагарна профил.
               onOpenProfile: () async {
                 if (!reel.hasStory) {
@@ -311,13 +310,33 @@ class _ReelsPagerState extends State<_ReelsPager> {
                 await vm.refreshStorySeen();
               },
             );
-            // Дар экрани васеъ (компютер) — сутуни 9:16 дар марказ, мисли instagram.com.
+            final item = ReelItem(
+              key: ValueKey(reel.id),
+              reel: reel,
+              isActive: i == vm.current,
+              onLike: actions.onLike,
+              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
+              onSave: actions.onSave,
+              onFollow: actions.onFollow,
+              onShare: actions.onShare,
+              onRepost: actions.onRepost,
+              onComments: () => showReelComments(
+                context,
+                reel: reel,
+                onSend: (text) => vm.addComment(reel, text),
+                onLike: vm.toggleCommentLike,
+                actions: actions,
+              ),
+              onOpenProfile: actions.onOpenProfile,
+            );
+            // Телефон (экрани амудӣ) — тамоми паҳно, мисли барномаи Instagram.
+            // Компютер (экрани уфуқӣ) — сутуни 9:16 дар марказ, мисли instagram.com.
             return LayoutBuilder(
               builder: (context, box) {
-                final maxWidth = box.maxHeight * 9 / 16;
-                if (box.maxWidth <= maxWidth) return item;
+                if (box.maxWidth <= box.maxHeight) return item;
+                final width = box.maxHeight * 9 / 16;
                 return Center(
-                  child: SizedBox(width: maxWidth, child: item),
+                  child: SizedBox(width: width, child: item),
                 );
               },
             );

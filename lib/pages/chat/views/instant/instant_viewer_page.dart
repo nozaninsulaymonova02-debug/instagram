@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
+import 'package:team3/pages/chat/widgets/emoji_burst.dart';
 import 'package:team3/pages/chat/widgets/snack.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
@@ -38,12 +39,16 @@ class InstantViewerPage extends StatefulWidget {
   /// Агар дода нашавад, пахш саҳифаро мепӯшад.
   final VoidCallback? onNext;
 
+  /// Тугмаи «📷 Акси нав» дар поён (null — нест).
+  final VoidCallback? onNewPhoto;
+
   const InstantViewerPage({
     super.key,
     required this.message,
     required this.chat,
     required this.mine,
     this.onNext,
+    this.onNewPhoto,
   });
 
   @override
@@ -83,12 +88,18 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
       _sentReaction ??
       _c.reactionsOn(widget.chat.chatId, widget.message.messageId)[_c.myId]?.$1;
 
+  // Эмодзие, ки ҳоло «метаркад» (null — не).
+  String? _burst;
+  int _burstId = 0;
+
   Future<void> _react(String emoji) async {
     if (_sending || _myReaction != null) return;
     final id = widget.message.messageId;
     setState(() {
       _sending = true;
       _sentReaction = emoji;
+      _burst = emoji; // таркиши эмодзи мисли Instagram
+      _burstId++;
     });
     final res = await _service.sendMessage(
       widget.chat.chatId,
@@ -253,7 +264,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     final user = widget.mine
         ? ChatUser(id: _c.myId, userName: _c.myUserName)
         : widget.chat.other;
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: ChatColors.black,
       body: SafeArea(
         child: Column(
@@ -541,11 +552,49 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                   ),
                 ),
               ),
+              // «📷 Акси нав» дар поён (мисли Instagram).
+              if (widget.onNewPhoto != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ChatColors.primary,
+                      foregroundColor: ChatColors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.photo_camera),
+                    label: const Text(
+                      'Акси нав',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    onPressed: widget.onNewPhoto,
+                  ),
+                ),
             ] else
               const SizedBox(height: 40),
           ],
         ),
       ),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        page,
+        if (_burst != null)
+          EmojiBurst(
+            key: ValueKey(_burstId),
+            emoji: _burst!,
+            onDone: () {
+              if (mounted) setState(() => _burst = null);
+            },
+          ),
+      ],
     );
   }
 

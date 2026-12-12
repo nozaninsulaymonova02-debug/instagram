@@ -6,10 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.team3"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications (ва androidx.core 1.19) API 37 талаб мекунанд.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +48,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// Ивази фон дар видеозанг: ML Kit (ҷудо кардани одам) + WebRTC (кадрҳо).
+dependencies {
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
+    implementation("io.github.webrtc-sdk:android:150.7871.09")
 }

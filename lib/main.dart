@@ -31,7 +31,7 @@ Future<void> main() async {
 /// Иваз шавад — барнома фавран иваз мешавад.
 class InstagramApp extends StatefulWidget {
   const InstagramApp({super.key});
-
+ 
   @override
   State<InstagramApp> createState() => _InstagramAppState();
 }

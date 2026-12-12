@@ -16,6 +16,8 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/music_service.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/views/note_editor_page.dart';
+import 'package:team3/pages/chat/models/chat_models.dart';
+import 'package:team3/pages/chat/widgets/snack.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 
@@ -34,6 +36,7 @@ class NotesRow extends StatelessWidget {
 
   Widget _row(BuildContext context) {
     final note = ChatController.instance.note;
+    ChatController.instance.loadMyImage(); // як бор барои ҳар аккаунт
     return SizedBox(
       height: 164,
       child: ListView(
@@ -52,9 +55,12 @@ class NotesRow extends StatelessWidget {
                       clipBehavior: Clip.none,
                       alignment: Alignment.topCenter,
                       children: [
-                        const Positioned(
+                        Positioned(
                           top: 40,
-                          child: UserAvatar(image: '', size: 74),
+                          child: UserAvatar(
+                            image: ChatController.instance.myImage,
+                            size: 74,
+                          ),
                         ),
                         // ▶ Пахш ба ҳубобча → мусиқии заметка (агар бошад).
                         GestureDetector(
@@ -93,9 +99,8 @@ class NotesRow extends StatelessWidget {
           // ▶ ЗАМЕТКАҲОИ ДӮСТОН (аз чатҳо, «📝note:»). Пахш → мусиқии заметка.
           for (final f in ChatController.instance.liveFriendNotes)
             GestureDetector(
-              onTap: f.note.musicUrl == null
-                  ? null
-                  : () => NoteMusicPlayer.instance.toggle(f.note.musicUrl!),
+              // Мисли Instagram: заметкаи калон + реаксия + «Ҷавоб».
+              onTap: () => _openFriendNote(context, f.note, f.chat),
               child: SizedBox(
                 width: 100,
                 child: Column(
@@ -136,6 +141,157 @@ class NotesRow extends StatelessWidget {
     );
   }
 
+  // ▶ ЗАМЕТКАИ ДӮСТ (мисли Instagram): аватар + ҳубобчаи калон, ном, вақт,
+  //   ♫ мусиқӣ; поён: ❤️😂😮😢🔥👏 ва «Ҷавоб ба заметка…» → ба чат.
+  Future<void> _openFriendNote(
+    BuildContext context,
+    NoteData n,
+    ChatItem chat,
+  ) {
+    final c = ChatController.instance;
+    final input = TextEditingController();
+    Future<void> send(BuildContext ctx, String text) async {
+      final ok = await c.replyToNote(chat, n, text);
+      if (!ctx.mounted) return;
+      Navigator.pop(ctx);
+      showSnack(
+        ctx,
+        ok ? 'Ба ${c.nameFor(chat)} фиристода шуд' : 'Фиристода нашуд',
+        error: !ok,
+      );
+    }
+
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ChatColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: ChatColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Аватари калон ва ҳубобча болояш.
+                SizedBox(
+                  height: 190,
+                  width: 220,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topCenter,
+                    children: [
+                      Positioned(
+                        top: 70,
+                        child: UserAvatar(image: chat.other.image, size: 120),
+                      ),
+                      Transform.scale(
+                        scale: 1.5,
+                        alignment: Alignment.topCenter,
+                        child: GestureDetector(
+                          onTap: n.musicUrl == null
+                              ? null
+                              : () => NoteMusicPlayer.instance.toggle(
+                                  n.musicUrl!,
+                                ),
+                          child: _Bubble(note: n),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  c.nameFor(chat),
+                  style: const TextStyle(
+                    color: ChatColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _ago(n),
+                  style: const TextStyle(
+                    color: ChatColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Реаксияҳои зуд.
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    for (final e in const ['❤️', '😂', '😮', '😢', '🔥', '👏'])
+                      GestureDetector(
+                        onTap: () => send(ctx, e),
+                        child: Text(e, style: const TextStyle(fontSize: 30)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                // «Ҷавоб ба заметка…»
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: input,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (t) => send(ctx, t),
+                        decoration: InputDecoration(
+                          hintText: 'Ҷавоб ба заметкаи ${c.nameFor(chat)}…',
+                          isDense: true,
+                          filled: true,
+                          fillColor: ChatColors.tonalButton,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Фиристодан',
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: ChatColors.primary,
+                      ),
+                      onPressed: () => send(ctx, input.text),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ).whenComplete(input.dispose);
+  }
+
+  // ▶ Кай гузошта шуд ("2 с пеш" / "15 дақ пеш").
+  String _ago(NoteData n) {
+    final d = DateTime.now().difference(n.createdAt);
+    if (d.inHours >= 1) return '${d.inHours} с пеш';
+    if (d.inMinutes >= 1) return '${d.inMinutes} дақ пеш';
+    return 'ҳозир';
+  }
+
   // ▶ Чанд соат монд ("N с монд").
   String _left(NoteData n) {
     final left = n.createdAt.add(NoteData.lifetime).difference(DateTime.now());
@@ -153,7 +309,7 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = note;
-    const dark = ChatColors.noteDark;
+    final dark = ChatColors.noteTextOn(n?.color ?? ChatColors.tonalButton);
     return Container(
       constraints: const BoxConstraints(maxWidth: 100, minWidth: 64),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -184,7 +340,7 @@ class _Bubble extends StatelessWidget {
                       '${playing != null && playing == n.musicUrl ? '⏸' : '♫'} ${n.music}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
                         color: dark,
                         fontWeight: FontWeight.w700,
@@ -196,7 +352,7 @@ class _Bubble extends StatelessWidget {
                     '📍 ${n.place}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 9.5, color: dark),
+                    style: TextStyle(fontSize: 9.5, color: dark),
                   ),
                 if ('${n.sticker ?? ''} ${n.text}'.trim().isNotEmpty)
                   Text(
@@ -204,7 +360,7 @@ class _Bubble extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       height: 1.2,
                       color: dark,

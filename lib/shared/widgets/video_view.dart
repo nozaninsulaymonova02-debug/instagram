@@ -14,7 +14,7 @@ import 'package:video_player/video_player.dart';
 ///
 /// Танҳо вақте бозӣ мекунад, ки дар экран намоён аст. Худ ба худ stop мешавад, агар:
 /// - аз экран берун шуд (scroll, PageView);
-/// - таби дигар интихоб шуд (IndexedStack → TickerMode хомӯш);
+/// - таби дигар интихоб шуд (IndexedStack → Visibility.of == false);
 /// - саҳифаи дигар болояш кушода шуд (масалан чат, профил).
 class VideoView extends StatefulWidget {
   const VideoView({
@@ -82,6 +82,9 @@ class _VideoViewState extends State<VideoView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
+    // IndexedStack-и менюи поён таби пинҳонро TickerMode хомӯш НАМЕКУНАД —
+    // танҳо Visibility.of(context) false мешавад (бе ин видео ва овози Home
+    // дар табҳои дигар давом мекард).
     _active =
         TickerMode.valuesOf(context).enabled &&
         Visibility.of(context) &&

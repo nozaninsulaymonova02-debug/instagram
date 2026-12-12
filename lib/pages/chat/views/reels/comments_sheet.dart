@@ -45,14 +45,53 @@ class _CommentsSheet extends StatefulWidget {
 class _CommentsSheetState extends State<_CommentsSheet> {
   final _service = ChatService();
   final _text = TextEditingController();
+  final _focus = FocusNode();
   bool _sending = false;
+
+  /// Шохаҳое, ки ҷавобҳояшон кушода аст (id-и шарҳи асосӣ).
+  final Set<int> _expanded = {};
+
+  /// Ба кадом шарҳ ҷавоб медиҳем (барои «Ҷавоб ба …» болои майдон).
+  ReelComment? _replyTo;
 
   List<ReelComment> get _comments => widget.reel.comments;
 
   @override
+  void initState() {
+    super.initState();
+    _fillNames();
+  }
+
+  @override
   void dispose() {
     _text.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  // ▶ Сервер дар шарҳ userName намедиҳад → аз профил (бо кэш) мегирем.
+  Future<void> _fillNames() async {
+    final missing = {
+      for (final c in _comments)
+        if (c.userName.isEmpty && c.userId.isNotEmpty) c.userId,
+    };
+    if (missing.isEmpty) return;
+    final found = <String, ({String name, String image})>{};
+    await Future.wait([
+      for (final id in missing)
+        _service.getUserBrief(id).then((b) {
+          if (b != null && b.name.isNotEmpty) found[id] = b;
+        }),
+    ]);
+    if (!mounted || found.isEmpty) return;
+    setState(() {
+      for (var i = 0; i < _comments.length; i++) {
+        final b = found[_comments[i].userId];
+        if (b != null && _comments[i].userName.isEmpty) {
+          _comments[i] = _comments[i].withUser(b.name, b.image);
+        }
+      }
+    });
   }
 
   // ▶ Шарҳҳоро аз сервер аз нав мегирад.
@@ -64,6 +103,19 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         ..clear()
         ..addAll(fresh.comments);
     });
+    await _fillNames();
+  }
+
+  // ▶ «Ҷавоб додан» → «@username » дар майдон ва клавиатура.
+  void _reply(ReelComment c) {
+    if (c.userName.isEmpty) return;
+    final mention = '@${c.userName} ';
+    setState(() => _replyTo = c);
+    _text.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _focus.requestFocus();
   }
 
   // ▶ ФИРИСТОДАНИ ШАРҲ.
@@ -78,8 +130,18 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       showSnack(context, res.errorMessage, error: true);
       return;
     }
+    // Ҷавоб фиристода шуд → шохаи ӯро кушода нишон медиҳем.
+    final parent = _replyTo;
     _text.clear();
+    setState(() => _replyTo = null);
     await _reload();
+    if (parent != null && mounted) {
+      for (final t in CommentThread.build(_comments)) {
+        if (t.root.id == parent.id || t.replies.any((r) => r.id == parent.id)) {
+          setState(() => _expanded.add(t.root.id));
+        }
+      }
+    }
   }
 
   // ▶ НЕСТ КАРДАНИ ШАРҲИ ХУД.
@@ -113,6 +175,173 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     }
     setState(() => _comments.removeWhere((x) => x.id == c.id));
   }
+
+  // ▶ РӮЙХАТИ ШОХАҲО (мисли Instagram):
+  //   шарҳ
+  //     ── Дидани 3 ҷавоб        ← пахш → ҷавобҳо кушода мешаванд
+  //     (ҷавоб) (ҷавоб) ...
+  //     ── Пинҳон кардани ҷавобҳо
+  Widget _threadList(String myId) {
+    final threads = CommentThread.build(_comments);
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      children: [
+        for (final t in threads) ...[
+          _commentRow(t.root, myId),
+          if (t.replies.isNotEmpty) ...[
+            if (_expanded.contains(t.root.id))
+              for (final r in t.replies) _commentRow(r, myId, reply: true),
+            _toggleReplies(t),
+          ],
+        ],
+      ],
+    );
+  }
+
+  // ▶ «── Дидани N ҷавоб» / «── Пинҳон кардани ҷавобҳо».
+  Widget _toggleReplies(CommentThread t) {
+    final open = _expanded.contains(t.root.id);
+    return InkWell(
+      onTap: () => setState(
+        () => open ? _expanded.remove(t.root.id) : _expanded.add(t.root.id),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(64, 4, 16, 10),
+        child: Row(
+          children: [
+            Container(width: 24, height: 1, color: ChatColors.hint),
+            const SizedBox(width: 10),
+            Text(
+              open
+                  ? 'Пинҳон кардани ҷавобҳо'
+                  : 'Дидани ${t.replies.length} ҷавоб',
+              style: const TextStyle(
+                color: ChatColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ▶ ЯК ШАРҲ: аватар, ном · вақт, матн («@name» ранги дигар), «Ҷавоб додан».
+  Widget _commentRow(ReelComment c, String myId, {bool reply = false}) {
+    final mine = c.userId.isNotEmpty && c.userId == myId;
+    final to = c.replyToName;
+    final rest = to == null
+        ? c.text
+        : c.text.substring(c.text.indexOf(to) + to.length).trimLeft();
+    return InkWell(
+      onLongPress: mine ? () => _delete(c) : null,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(reply ? 64 : 16, 8, 8, 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UserAvatar(image: c.userImage, size: reply ? 26 : 34),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: c.userName.isEmpty ? '…' : c.userName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (c.date != null)
+                          TextSpan(
+                            text: '  ${timeAgo(c.date!)}',
+                            style: const TextStyle(
+                              color: ChatColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        if (to != null)
+                          TextSpan(
+                            text: '@$to ',
+                            style: const TextStyle(color: ChatColors.link),
+                          ),
+                        TextSpan(text: rest),
+                      ],
+                    ),
+                    style: const TextStyle(
+                      color: ChatColors.textPrimary,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () => _reply(c),
+                    child: const Text(
+                      'Ҷавоб додан',
+                      style: TextStyle(
+                        color: ChatColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (mine)
+              IconButton(
+                tooltip: 'Нест кардан',
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 18,
+                  color: ChatColors.hint,
+                ),
+                onPressed: () => _delete(c),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ▶ «Ҷавоб ба @name  ✕» болои майдон.
+  Widget _replyBanner() => Container(
+    color: ChatColors.tonalButton,
+    padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Ҷавоб ба @${_replyTo!.userName}',
+            style: const TextStyle(
+              color: ChatColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.close, size: 18, color: ChatColors.hint),
+          onPressed: () => setState(() {
+            _replyTo = null;
+            _text.clear();
+          }),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -160,59 +389,10 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       ],
                     ),
                   )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: _comments.length,
-                    itemBuilder: (_, i) {
-                      final c = _comments[i];
-                      final mine = c.userId.isNotEmpty && c.userId == myId;
-                      return ListTile(
-                        onLongPress: mine ? () => _delete(c) : null,
-                        leading: UserAvatar(image: c.userImage, size: 36),
-                        title: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: c.userName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              if (c.date != null)
-                                TextSpan(
-                                  text: '  ${timeAgo(c.date!)}',
-                                  style: const TextStyle(
-                                    color: ChatColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        subtitle: Text(
-                          c.text,
-                          style: const TextStyle(
-                            color: ChatColors.textPrimary,
-                            fontSize: 14,
-                          ),
-                        ),
-                        trailing: mine
-                            ? IconButton(
-                                tooltip: tr('Delete', 'Удалить'),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 20,
-                                  color: ChatColors.hint,
-                                ),
-                                onPressed: () => _delete(c),
-                              )
-                            : null,
-                      );
-                    },
-                  ),
+                : _threadList(myId),
           ),
           const Divider(height: 1, color: ChatColors.divider),
+          if (_replyTo != null) _replyBanner(),
           // Майдони навиштан
           SafeArea(
             top: false,
@@ -223,6 +403,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   Expanded(
                     child: TextField(
                       controller: _text,
+                      focusNode: _focus,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
