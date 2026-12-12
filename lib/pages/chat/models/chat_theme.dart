@@ -13,15 +13,22 @@ import 'package:team3/shared/i18n/app_language.dart';
 
 // ▶ МАВЗӮЪҲО: ном (барои нишон додан) + ранг ё градиент.
 enum ChatTheme {
-  classic(ChatColors.primary),
-  instagram(null),
-  sky(ChatColors.link),
-  mint(ChatColors.success),
-  love(ChatColors.error),
-  mono(ChatColors.tonalButton);
+  classic,
+  instagram,
+  sky,
+  mint,
+  love,
+  mono;
 
-  final Color? color; // null → градиенти бренд
-  const ChatTheme(this.color);
+  // Ранг бо мавзӯи барнома (сафед/сиёҳ) иваз мешавад; null → градиенти бренд.
+  Color? get color => switch (this) {
+    classic => ChatColors.primary,
+    instagram => null,
+    sky => ChatColors.link,
+    mint => ChatColors.success,
+    love => ChatColors.error,
+    mono => ChatColors.tonalButton,
+  };
 
   // Ном бо забони интихобшуда.
   String get label => switch (this) {
@@ -80,8 +87,8 @@ enum ChatBackground {
 
   // ▶ Ороиши заминаи чат.
   BoxDecoration get decoration => switch (this) {
-    classic => const BoxDecoration(color: ChatColors.background),
-    dark => const BoxDecoration(color: ChatColors.splashBackground),
+    classic => BoxDecoration(color: ChatColors.background),
+    dark => BoxDecoration(color: ChatColors.splashBackground),
     instagram => BoxDecoration(
       gradient: _grad([
         for (final c in ChatColors.brandGradient.colors) _tint(c, 0.22),

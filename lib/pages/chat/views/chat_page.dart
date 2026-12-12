@@ -123,7 +123,7 @@ class _ChatPageState extends State<ChatPage>
             return Row(
               children: [
                 SizedBox(width: 400, child: list),
-                const VerticalDivider(width: 1, color: ChatColors.divider),
+                VerticalDivider(width: 1, color: ChatColors.divider),
                 Expanded(
                   child: _selected == null
                       ? _EmptyState(onNew: _newMessage)
@@ -199,7 +199,7 @@ class _ChatPageState extends State<ChatPage>
                                   ? tr('Requests', 'Запросы')
                                   : _c.myUserName,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: ChatColors.textPrimary,
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
@@ -207,7 +207,7 @@ class _ChatPageState extends State<ChatPage>
                             ),
                           ),
                           if (!_showRequests)
-                            const Icon(
+                            Icon(
                               Icons.keyboard_arrow_down,
                               color: ChatColors.textPrimary,
                             ),
@@ -232,14 +232,14 @@ class _ChatPageState extends State<ChatPage>
             child: TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              style: const TextStyle(color: ChatColors.textPrimary),
+              style: TextStyle(color: ChatColors.textPrimary),
               decoration: InputDecoration(
                 hintText: tr('Search', 'Поиск'),
-                prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
+                prefixIcon: Icon(Icons.search, color: ChatColors.hint),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
                           size: 18,
                           color: ChatColors.hint,
@@ -297,7 +297,7 @@ class _ChatPageState extends State<ChatPage>
                               'Запросы (${_c.requestCount})',
                             )
                           : tr('Requests', 'Запросы'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ChatColors.link,
                         fontWeight: FontWeight.w600,
                       ),
@@ -348,7 +348,7 @@ class _ChatPageState extends State<ChatPage>
                     : (_showRequests
                           ? tr('No requests', 'Нет запросов')
                           : tr('No messages yet', 'Сообщений пока нет')),
-                style: const TextStyle(color: ChatColors.textSecondary),
+                style: TextStyle(color: ChatColors.textSecondary),
               ),
             ),
           )
@@ -410,7 +410,7 @@ extension on _ChatPageState {
                   ),
                 ),
                 if (arrow)
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
                     color: ChatColors.textPrimary,

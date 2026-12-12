@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ Камераро мекушояд; акси гирифташударо бармегардонад (ё null).
 Future<XFile?> openCameraCapture(BuildContext context) => Navigator.of(context)
@@ -120,126 +121,131 @@ class _CameraCapturePageState extends State<CameraCapturePage> {
   @override
   Widget build(BuildContext context) {
     final shot = _shot;
-    return Scaffold(
-      backgroundColor: ChatColors.black,
-      appBar: AppBar(
+    return DarkScope(
+      child: Scaffold(
         backgroundColor: ChatColors.black,
-        title: Text(tr('Camera', 'Камера')),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: _error != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        _error!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: ChatColors.textSecondary),
+        appBar: AppBar(
+          backgroundColor: ChatColors.black,
+          title: Text(tr('Camera', 'Камера')),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: _error != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: ChatColors.textSecondary),
+                        ),
+                      )
+                    : shot != null
+                    // Пешнамоиши акс (web: blob URL, компютер: файл).
+                    ? FutureBuilder(
+                        future: shot.readAsBytes(),
+                        builder: (_, s) => s.hasData
+                            ? Image.memory(s.data!, fit: BoxFit.contain)
+                            : const CircularProgressIndicator(),
+                      )
+                    : _ctrl == null
+                    ? const CircularProgressIndicator()
+                    : AspectRatio(
+                        aspectRatio: _ctrl!.value.aspectRatio,
+                        child: CameraPreview(_ctrl!),
                       ),
-                    )
-                  : shot != null
-                  // Пешнамоиши акс (web: blob URL, компютер: файл).
-                  ? FutureBuilder(
-                      future: shot.readAsBytes(),
-                      builder: (_, s) => s.hasData
-                          ? Image.memory(s.data!, fit: BoxFit.contain)
-                          : const CircularProgressIndicator(),
-                    )
-                  : _ctrl == null
-                  ? const CircularProgressIndicator()
-                  : AspectRatio(
-                      aspectRatio: _ctrl!.value.aspectRatio,
-                      child: CameraPreview(_ctrl!),
-                    ),
+              ),
             ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: shot != null
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton.icon(
-                          onPressed: () => setState(() => _shot = null),
-                          icon: const Icon(
-                            Icons.refresh,
-                            color: ChatColors.white,
-                          ),
-                          label: Text(
-                            tr('Retake', 'Переснять'),
-                            style: TextStyle(color: ChatColors.white),
-                          ),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => Navigator.pop(context, shot),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: ChatColors.primary,
-                            shape: const StadiumBorder(),
-                          ),
-                          icon: const Icon(Icons.send, color: ChatColors.white),
-                          label: Text(
-                            tr('Send', 'Отправить'),
-                            style: TextStyle(color: ChatColors.white),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(width: 56),
-                        const SizedBox(width: 24),
-                        GestureDetector(
-                          onTap: _take,
-                          child: Container(
-                            width: 74,
-                            height: 74,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: ChatColors.white,
-                                width: 4,
-                              ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: shot != null
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => setState(() => _shot = null),
+                            icon: const Icon(
+                              Icons.refresh,
+                              color: ChatColors.white,
                             ),
-                            padding: const EdgeInsets.all(4),
+                            label: Text(
+                              tr('Retake', 'Переснять'),
+                              style: TextStyle(color: ChatColors.white),
+                            ),
+                          ),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.pop(context, shot),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: ChatColors.primary,
+                              shape: const StadiumBorder(),
+                            ),
+                            icon: const Icon(
+                              Icons.send,
+                              color: ChatColors.white,
+                            ),
+                            label: Text(
+                              tr('Send', 'Отправить'),
+                              style: TextStyle(color: ChatColors.white),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(width: 56),
+                          const SizedBox(width: 24),
+                          GestureDetector(
+                            onTap: _take,
                             child: Container(
+                              width: 74,
+                              height: 74,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: _busy
-                                    ? ChatColors.white54
-                                    : ChatColors.white,
+                                border: Border.all(
+                                  color: ChatColors.white,
+                                  width: 4,
+                                ),
+                              ),
+                              padding: const EdgeInsets.all(4),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: _busy
+                                      ? ChatColors.white54
+                                      : ChatColors.white,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 24),
-                        SizedBox(
-                          width: 56,
-                          child: _cams.length > 1
-                              ? IconButton(
-                                  tooltip: tr(
-                                    'Switch camera',
-                                    'Сменить камеру',
-                                  ),
-                                  icon: const Icon(
-                                    Icons.cameraswitch_outlined,
-                                    color: ChatColors.white,
-                                    size: 30,
-                                  ),
-                                  onPressed: () =>
-                                      _open((_index + 1) % _cams.length),
-                                )
-                              : null,
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 24),
+                          SizedBox(
+                            width: 56,
+                            child: _cams.length > 1
+                                ? IconButton(
+                                    tooltip: tr(
+                                      'Switch camera',
+                                      'Сменить камеру',
+                                    ),
+                                    icon: const Icon(
+                                      Icons.cameraswitch_outlined,
+                                      color: ChatColors.white,
+                                      size: 30,
+                                    ),
+                                    onPressed: () =>
+                                        _open((_index + 1) % _cams.length),
+                                  )
+                                : null,
+                          ),
+                        ],
+                      ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

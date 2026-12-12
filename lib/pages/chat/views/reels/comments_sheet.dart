@@ -215,7 +215,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
               open
                   ? 'Пинҳон кардани ҷавобҳо'
                   : 'Дидани ${t.replies.length} ҷавоб',
-              style: const TextStyle(
+              style: TextStyle(
                 color: ChatColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -260,7 +260,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         if (c.date != null)
                           TextSpan(
                             text: '  ${timeAgo(c.date!)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: ChatColors.textSecondary,
                               fontSize: 12,
                             ),
@@ -275,12 +275,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         if (to != null)
                           TextSpan(
                             text: '@$to ',
-                            style: const TextStyle(color: ChatColors.link),
+                            style: TextStyle(color: ChatColors.link),
                           ),
                         TextSpan(text: rest),
                       ],
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ChatColors.textPrimary,
                       fontSize: 14,
                     ),
@@ -288,7 +288,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   const SizedBox(height: 4),
                   GestureDetector(
                     onTap: () => _reply(c),
-                    child: const Text(
+                    child: Text(
                       'Ҷавоб додан',
                       style: TextStyle(
                         color: ChatColors.textSecondary,
@@ -303,7 +303,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             if (mine)
               IconButton(
                 tooltip: 'Нест кардан',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   size: 18,
                   color: ChatColors.hint,
@@ -325,15 +325,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
         Expanded(
           child: Text(
             'Ҷавоб ба @${_replyTo!.userName}',
-            style: const TextStyle(
-              color: ChatColors.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.close, size: 18, color: ChatColors.hint),
+          icon: Icon(Icons.close, size: 18, color: ChatColors.hint),
           onPressed: () => setState(() {
             _replyTo = null;
             _text.clear();
@@ -366,7 +363,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
-          const Divider(height: 1, color: ChatColors.divider),
+          Divider(height: 1, color: ChatColors.divider),
           // Рӯйхат
           Expanded(
             child: _comments.isEmpty
@@ -391,7 +388,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   )
                 : _threadList(myId),
           ),
-          const Divider(height: 1, color: ChatColors.divider),
+          Divider(height: 1, color: ChatColors.divider),
           if (_replyTo != null) _replyBanner(),
           // Майдони навиштан
           SafeArea(

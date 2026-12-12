@@ -21,7 +21,7 @@ class AccountModel {
     return AccountModel(
       userName: JsonReader.string(json, const ['userName']),
       fullName: JsonReader.string(json, const ['fullName', 'firstName']),
-      image: JsonReader.string(json, const ['image', 'avatar', 'userPhoto']),
+      image: JsonReader.avatar(json, const ['image', 'avatar', 'userPhoto']),
       gender: switch (g) {
         '0' || 'male' => 'Мужской',
         '1' || 'female' => 'Женский',

@@ -183,7 +183,7 @@ class _BannerCardState extends State<_BannerCard>
                           widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ChatColors.textPrimary,
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
@@ -194,7 +194,7 @@ class _BannerCardState extends State<_BannerCard>
                           widget.body,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ChatColors.textSecondary,
                             fontSize: 13,
                           ),

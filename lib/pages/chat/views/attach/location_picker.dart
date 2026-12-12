@@ -84,7 +84,7 @@ Future<(double, double, String)?> pickCurrentLocation(
               Text(
                 '${p.latitude.toStringAsFixed(5)}, '
                 '${p.longitude.toStringAsFixed(5)}',
-                style: const TextStyle(color: ChatColors.textSecondary),
+                style: TextStyle(color: ChatColors.textSecondary),
               ),
             ],
           ),

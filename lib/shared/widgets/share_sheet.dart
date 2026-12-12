@@ -99,10 +99,7 @@ class _ShareSheetState extends State<_ShareSheet> {
               chatId: JsonReader.integer(j, const ['chatId', 'id']),
               userId: JsonReader.string(j, ['${side}UserId', 'userId']),
               userName: JsonReader.string(j, ['${side}UserName', 'userName']),
-              userImage: JsonReader.string(j, [
-                '${side}UserImage',
-                'userImage',
-              ]),
+              userImage: JsonReader.avatar(j, ['${side}UserImage']),
             );
           }(),
       ].where((t) => seen.add(t.userId)).toList();
@@ -129,11 +126,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             _Target(
               userId: JsonReader.string(j, const ['id', 'userId']),
               userName: JsonReader.string(j, const ['userName']),
-              userImage: JsonReader.string(j, const [
-                'avatar',
-                'image',
-                'userImage',
-              ]),
+              userImage: JsonReader.avatar(j, const ['image']),
             ),
         ].where((t) => t.userId.isNotEmpty && t.userId != _me).toList();
       });

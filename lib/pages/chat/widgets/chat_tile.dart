@@ -25,7 +25,7 @@ class ChatTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const ChatTile({
+  ChatTile({
     super.key,
     required this.chat,
     required this.onTap,
@@ -69,7 +69,7 @@ class ChatTile extends StatelessWidget {
                 'The chat with ${chat.other.userName} and all messages will be deleted.',
                 'Чат с ${chat.other.userName} и все сообщения будут удалены.',
               ),
-              style: const TextStyle(color: ChatColors.textSecondary),
+              style: TextStyle(color: ChatColors.textSecondary),
             ),
             actions: [
               TextButton(
@@ -118,11 +118,11 @@ class ChatTile extends StatelessWidget {
           onTap: onTap,
           onLongPress: () => _showSheet(context, isPinned, isMuted),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+            padding: EdgeInsets.fromLTRB(16, 8, 4, 8),
             child: Row(
               children: [
                 StoryAvatar(user: chat.other, size: 56),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +139,7 @@ class ChatTile extends StatelessWidget {
                               : FontWeight.w400,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(height: 3),
                       Row(
                         children: [
                           Flexible(
@@ -161,7 +161,7 @@ class ChatTile extends StatelessWidget {
                           if (last != null)
                             Text(
                               ' · ${timeAgo(last.date)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 color: ChatColors.textSecondary,
                               ),
@@ -172,7 +172,7 @@ class ChatTile extends StatelessWidget {
                   ),
                 ),
                 if (isPinned)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(left: 6),
                     child: Icon(
                       Icons.push_pin,
@@ -181,7 +181,7 @@ class ChatTile extends StatelessWidget {
                     ),
                   ),
                 if (isMuted)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(left: 6),
                     child: Icon(
                       Icons.notifications_off_outlined,
@@ -190,7 +190,7 @@ class ChatTile extends StatelessWidget {
                     ),
                   ),
                 if (isBlocked)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(left: 6),
                     child: Icon(Icons.block, size: 16, color: ChatColors.hint),
                   ),
@@ -201,20 +201,20 @@ class ChatTile extends StatelessWidget {
                       final n = c.unread[chat.chatId] ?? 0;
                       if (n < 2) {
                         return Container(
-                          margin: const EdgeInsets.only(left: 8),
+                          margin: EdgeInsets.only(left: 8),
                           width: 9,
                           height: 9,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: ChatColors.primary,
                             shape: BoxShape.circle,
                           ),
                         );
                       }
                       return Container(
-                        margin: const EdgeInsets.only(left: 8),
-                        constraints: const BoxConstraints(minWidth: 20),
+                        margin: EdgeInsets.only(left: 8),
+                        constraints: BoxConstraints(minWidth: 20),
                         height: 20,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isMuted ? ChatColors.hint : ChatColors.primary,
@@ -222,7 +222,7 @@ class ChatTile extends StatelessWidget {
                         ),
                         child: Text(
                           n > 99 ? '99+' : '$n',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: ChatColors.white,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -232,7 +232,7 @@ class ChatTile extends StatelessWidget {
                     },
                   ),
                 if (!desktop)
-                  const SizedBox(width: 12)
+                  SizedBox(width: 12)
                 else
                   Visibility(
                     visible: hover,
@@ -241,7 +241,7 @@ class ChatTile extends StatelessWidget {
                     maintainState: true,
                     child: PopupMenuButton<_ChatAction>(
                       tooltip: tr('Menu', 'Меню'),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_horiz,
                         color: ChatColors.textSecondary,
                       ),
@@ -294,17 +294,18 @@ class ChatTile extends StatelessWidget {
     _ChatAction a,
     String text,
     IconData icon, {
-    Color color = ChatColors.textPrimary,
+    Color? color,
   }) {
+    final tint = color ?? ChatColors.textPrimary;
     return PopupMenuItem(
       value: a,
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: TextStyle(color: color)),
+            child: Text(text, style: TextStyle(color: tint)),
           ),
           const SizedBox(width: 16),
-          Icon(icon, color: color, size: 20),
+          Icon(icon, color: tint, size: 20),
         ],
       ),
     );

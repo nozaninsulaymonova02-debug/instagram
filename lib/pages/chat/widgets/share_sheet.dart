@@ -189,7 +189,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             onChanged: _onSearch,
             decoration: InputDecoration(
               hintText: tr('Search', 'Поиск'),
-              prefixIcon: const Icon(Icons.search, color: ChatColors.hint),
+              prefixIcon: Icon(Icons.search, color: ChatColors.hint),
               filled: true,
               fillColor: ChatColors.tonalButton,
               contentPadding: EdgeInsets.zero,
@@ -235,7 +235,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                             children: [
                               UserAvatar(image: u.image, size: 64),
                               if (sel)
-                                const Positioned(
+                                Positioned(
                                   right: 0,
                                   bottom: 0,
                                   child: CircleAvatar(
@@ -264,7 +264,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                   },
                 ),
         ),
-        const Divider(height: 1, color: ChatColors.divider),
+        Divider(height: 1, color: ChatColors.divider),
         if (_selected.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

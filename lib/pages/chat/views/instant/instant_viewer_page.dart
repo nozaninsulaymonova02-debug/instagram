@@ -16,6 +16,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/widgets/emoji_burst.dart';
 import 'package:team3/pages/chat/widgets/snack.dart';
@@ -242,15 +243,18 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
     String v,
     String text,
     IconData icon, {
-    Color color = ChatColors.textPrimary,
+    Color? color,
   }) => PopupMenuItem(
     value: v,
     child: Row(
       children: [
-        Icon(icon, color: color),
+        Icon(icon, color: color ?? ChatColors.textPrimary),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: TextStyle(color: color)),
+          child: Text(
+            text,
+            style: TextStyle(color: color ?? ChatColors.textPrimary),
+          ),
         ),
       ],
     ),
@@ -464,7 +468,7 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                                       'You reacted $my · ${widget.chat.other.userName} will see it',
                                       'Вы отреагировали $my · ${widget.chat.other.userName} увидит',
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: ChatColors.textSecondary,
                                       fontSize: 13,
                                     ),
@@ -582,19 +586,22 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
         ),
       ),
     );
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        page,
-        if (_burst != null)
-          EmojiBurst(
-            key: ValueKey(_burstId),
-            emoji: _burst!,
-            onDone: () {
-              if (mounted) setState(() => _burst = null);
-            },
-          ),
-      ],
+    // DarkScope (Нозанин): дар реҷаи равшан ҳам сиёҳ мемонад.
+    return DarkScope(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          page,
+          if (_burst != null)
+            EmojiBurst(
+              key: ValueKey(_burstId),
+              emoji: _burst!,
+              onDone: () {
+                if (mounted) setState(() => _burst = null);
+              },
+            ),
+        ],
+      ),
     );
   }
 

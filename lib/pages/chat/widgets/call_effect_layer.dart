@@ -142,7 +142,7 @@ Future<void> showCallEffectsSheet(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Эффектҳо',
                   style: TextStyle(
                     color: ChatColors.textPrimary,
@@ -151,7 +151,7 @@ Future<void> showCallEffectsSheet(
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Ҳамсуҳбат ҳам эффекти шуморо мебинад',
                   style: TextStyle(
                     color: ChatColors.textSecondary,
@@ -201,7 +201,7 @@ Widget _sectionTitle(String text) => Padding(
     alignment: Alignment.centerLeft,
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: ChatColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w600,
