@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
-import 'package:team3/pages/reels/widgets/format_count.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -220,8 +219,6 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 ],
               ),
             ),
-            Divider(height: 1, color: AppColors.divider),
-            _actionsBar(reel),
             if (_replyTo != null) _replyBanner(),
             if (_error != null)
               Padding(
@@ -351,98 +348,6 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
             onReply: () => _reply(r),
           ),
     ];
-  }
-
-  /// ❤ 318  💬 32  🔁  ✈        🔖  ва «19 hours ago».
-  Widget _actionsBar(ReelModel reel) {
-    Widget action(
-      IconData icon,
-      String count,
-      VoidCallback onTap, {
-      Color? color,
-    }) {
-      return GestureDetector(
-        onTap: () => _act(onTap),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.only(right: 22),
-          child: Row(
-            children: [
-              Icon(icon, size: 27, color: color ?? AppColors.textPrimary),
-              if (count.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                Text(
-                  count,
-                  style: AppTextStyles.username.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    final a = widget.actions;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.l,
-        AppSizes.m + 2,
-        AppSizes.s,
-        AppSizes.m,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              action(
-                reel.isLiked ? AppIcons.liked : AppIcons.like,
-                formatCount(reel.likeCount),
-                a.onLike,
-                color: reel.isLiked ? AppColors.like : AppColors.textPrimary,
-              ),
-              action(
-                AppIcons.comment,
-                formatCount(reel.commentCount),
-                () => _focus.requestFocus(),
-              ),
-              action(
-                AppIcons.repost,
-                reel.isReposted ? '1' : '',
-                a.onRepost,
-                color: reel.isReposted
-                    ? AppColors.textPrimary.withValues(alpha: 0.6)
-                    : AppColors.textPrimary,
-              ),
-              action(AppIcons.share, '', a.onShare),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => _act(a.onSave),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: AppSizes.s),
-                  child: Icon(
-                    reel.isFavorite ? AppIcons.saved : AppIcons.save,
-                    size: 27,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (reel.date != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSizes.s + 2),
-              child: Text(
-                timeAgoLong(reel.date),
-                style: AppTextStyles.secondary.copyWith(fontSize: 13),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 
   Widget _replyBanner() {
