@@ -365,13 +365,18 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
         onTap: () => _act(onTap),
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.only(right: AppSizes.l),
+          padding: const EdgeInsets.only(right: 22),
           child: Row(
             children: [
-              Icon(icon, size: 26, color: color ?? AppColors.textPrimary),
+              Icon(icon, size: 27, color: color ?? AppColors.textPrimary),
               if (count.isNotEmpty) ...[
-                const SizedBox(width: AppSizes.xs + 2),
-                Text(count, style: AppTextStyles.username),
+                const SizedBox(width: 6),
+                Text(
+                  count,
+                  style: AppTextStyles.username.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ],
           ),
@@ -383,9 +388,9 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.l,
+        AppSizes.m + 2,
+        AppSizes.s,
         AppSizes.m,
-        AppSizes.s,
-        AppSizes.s,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,22 +413,33 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 reel.isReposted ? '1' : '',
                 a.onRepost,
                 color: reel.isReposted
-                    ? AppColors.success
+                    ? AppColors.textPrimary.withValues(alpha: 0.6)
                     : AppColors.textPrimary,
               ),
               action(AppIcons.share, '', a.onShare),
               const Spacer(),
-              IconButton(
-                onPressed: () => _act(a.onSave),
-                icon: Icon(
-                  reel.isFavorite ? AppIcons.saved : AppIcons.save,
-                  size: 26,
+              GestureDetector(
+                onTap: () => _act(a.onSave),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: AppSizes.s),
+                  child: Icon(
+                    reel.isFavorite ? AppIcons.saved : AppIcons.save,
+                    size: 27,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
           ),
           if (reel.date != null)
-            Text(timeAgoLong(reel.date), style: AppTextStyles.caption),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSizes.s + 2),
+              child: Text(
+                timeAgoLong(reel.date),
+                style: AppTextStyles.secondary.copyWith(fontSize: 13),
+              ),
+            ),
         ],
       ),
     );
