@@ -153,7 +153,9 @@ class NotesRow extends StatelessWidget {
       Navigator.pop(ctx);
       showSnack(
         ctx,
-        ok ? 'Ба ${c.nameFor(chat)} фиристода шуд' : 'Фиристода нашуд',
+        ok
+            ? tr('Sent to ${c.nameFor(chat)}', 'Отправлено: ${c.nameFor(chat)}')
+            : tr('Not sent', 'Не отправлено'),
         error: !ok,
       );
     }
@@ -248,7 +250,7 @@ class NotesRow extends StatelessWidget {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (t) => send(ctx, t),
                         decoration: InputDecoration(
-                          hintText: 'Ҷавоб ба заметкаи ${c.nameFor(chat)}…',
+                          hintText: tr('Reply to ${c.nameFor(chat)}\'s note…', 'Ответ на заметку ${c.nameFor(chat)}…'),
                           isDense: true,
                           filled: true,
                           fillColor: ChatColors.tonalButton,
@@ -264,7 +266,7 @@ class NotesRow extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Фиристодан',
+                      tooltip: tr('Send', 'Отправить'),
                       icon: Icon(Icons.send_rounded, color: ChatColors.primary),
                       onPressed: () => send(ctx, input.text),
                     ),
@@ -278,12 +280,12 @@ class NotesRow extends StatelessWidget {
     ).whenComplete(input.dispose);
   }
 
-  // ▶ Кай гузошта шуд ("2 с пеш" / "15 дақ пеш").
+  // ▶ Кай гузошта шуд ("2h ago" / "15m ago").
   String _ago(NoteData n) {
     final d = DateTime.now().difference(n.createdAt);
-    if (d.inHours >= 1) return '${d.inHours} с пеш';
-    if (d.inMinutes >= 1) return '${d.inMinutes} дақ пеш';
-    return 'ҳозир';
+    if (d.inHours >= 1) return tr('${d.inHours}h ago', '${d.inHours} ч назад');
+    if (d.inMinutes >= 1) return tr('${d.inMinutes}m ago', '${d.inMinutes} мин назад');
+    return tr('now', 'сейчас');
   }
 
   // ▶ Чанд соат монд ("N с монд").

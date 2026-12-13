@@ -9,6 +9,7 @@
 // Дар web — WebNotifier (огоҳии браузер).
 // ==========================================================
 import 'dart:async';
+import 'package:team3/shared/i18n/app_language.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -68,16 +69,16 @@ class ChatNotifications {
         title: title,
         body: body,
         payload: '$chatId',
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'chat_messages',
-            'Паёмҳо',
-            channelDescription: 'Паёмҳои нав дар чат',
+            tr('Messages', 'Сообщения'),
+            channelDescription: tr('New chat messages', 'Новые сообщения в чате'),
             importance: Importance.high,
             priority: Priority.high,
             category: AndroidNotificationCategory.message,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
     } catch (_) {}

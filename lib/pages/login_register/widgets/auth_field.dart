@@ -154,7 +154,7 @@ class OrDivider extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
             child: Text(
-              'Ё',
+              tr('OR', 'ИЛИ'),
               style: AppTextStyles.caption.copyWith(
                 fontWeight: FontWeight.w600,
               ),

@@ -312,8 +312,8 @@ class ChatTile extends StatelessWidget {
   }
 
   String get _generalLabel => ChatController.instance.isGeneral(chat)
-      ? 'Ба «Асосӣ» гузаронидан'
-      : 'Ба «Умумӣ» гузаронидан';
+      ? tr('Move to Primary', 'Переместить в «Основные»')
+      : tr('Move to General', 'Переместить в «Общие»');
 
   // ▶ Варақи поён дар телефон.
   void _showSheet(BuildContext context, bool isPinned, bool isMuted) {

@@ -6,6 +6,7 @@
 //  showCallEffectsSheet — варақи интихоби эффект (доираҳо мисли Instagram).
 // ==========================================================
 import 'dart:math';
+import 'package:team3/shared/i18n/app_language.dart';
 
 import 'package:flutter/material.dart';
 
@@ -143,7 +144,7 @@ Future<void> showCallEffectsSheet(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Эффектҳо',
+                  tr('Effects', 'Эффекты'),
                   style: TextStyle(
                     color: ChatColors.textPrimary,
                     fontSize: 16,
@@ -152,33 +153,33 @@ Future<void> showCallEffectsSheet(
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Ҳамсуҳбат ҳам эффекти шуморо мебинад',
+                  tr('They can see your effect too', 'Собеседник тоже видит ваш эффект'),
                   style: TextStyle(
                     color: ChatColors.textSecondary,
                     fontSize: 12,
                   ),
                 ),
                 if (bg != null && onBackground != null) ...[
-                  _sectionTitle('Фон'),
+                  _sectionTitle(tr('Background', 'Фон')),
                   _circleRow([
                     for (final b in CallBackground.values)
                       _circle(
                         icon: b.icon,
-                        label: b.label,
+                        label: b.title,
                         active: b == bg,
                         onTap: () async {
                           if (await onBackground(b)) setSheet(() => bg = b);
                         },
                       ),
                   ]),
-                  _sectionTitle('Эффект'),
+                  _sectionTitle(tr('Effect', 'Эффект')),
                 ] else
                   const SizedBox(height: 14),
                 _circleRow([
                   for (final fx in CallEffect.values)
                     _circle(
                       icon: fx.icon,
-                      label: fx.label,
+                      label: fx.title,
                       active: fx == selected,
                       onTap: () {
                         setSheet(() => selected = fx);

@@ -118,7 +118,9 @@ class ApiClient {
         ),
       );
     } on http.ClientException {
-      throw const ApiException('Интернет нест ё сервер дастрас нест.');
+      throw ApiException(
+        tr('No internet or the server is unavailable.', 'Нет интернета или сервер недоступен.'),
+      );
     }
   }
 
@@ -166,7 +168,10 @@ class ApiClient {
       // Пароли нодуруст дар /Account/login ҳам 401 аст — он logout нест.
       final path = response.request?.url.path ?? '';
       if (!path.startsWith('/Account/')) _unauthorized();
-      throw const ApiException('Аввал ворид шавед (401).', statusCode: 401);
+      throw ApiException(
+        tr('Please sign in first (401).', 'Сначала войдите в аккаунт (401).'),
+        statusCode: 401,
+      );
     }
 
     final httpOk = response.statusCode >= 200 && response.statusCode < 300;
@@ -195,7 +200,7 @@ class ApiClient {
 
     if (!httpOk) {
       throw ApiException(
-        'Хатои сервер (${response.statusCode}).',
+        tr('Server error (${response.statusCode}).', 'Ошибка сервера (${response.statusCode}).'),
         statusCode: response.statusCode,
       );
     }
@@ -213,6 +218,6 @@ class ApiClient {
     }
     final title = body['title'];
     if (title is String && title.isNotEmpty) return title;
-    return 'Хатои сервер ($httpCode).';
+    return tr('Server error ($httpCode).', 'Ошибка сервера ($httpCode).');
   }
 }

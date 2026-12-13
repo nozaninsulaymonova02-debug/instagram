@@ -8,10 +8,12 @@
 // «📞call:<id>:fx:<ном>» ба ҳамсуҳбат меравад ва ӯ ҳамонро болои видеои ман мебинад.
 // ==========================================================
 
+import 'package:team3/shared/i18n/app_language.dart';
+
 enum CallEffect {
-  none('Бе эффект', '🚫'),
+  none('No effect', '🚫'),
   bw(
-    'Ч/С',
+    'B&W',
     '⚫',
     matrix: [
       0.33, 0.59, 0.11, 0, 0, //
@@ -21,7 +23,7 @@ enum CallEffect {
     ],
   ),
   sepia(
-    'Сепия',
+    'Sepia',
     '🟤',
     matrix: [
       0.39, 0.77, 0.19, 0, 0, //
@@ -31,7 +33,7 @@ enum CallEffect {
     ],
   ),
   warm(
-    'Гарм',
+    'Warm',
     '🌅',
     matrix: [
       1.15, 0, 0, 0, 12, //
@@ -41,7 +43,7 @@ enum CallEffect {
     ],
   ),
   cool(
-    'Хунук',
+    'Cool',
     '🧊',
     matrix: [
       0.88, 0, 0, 0, -6, //
@@ -51,7 +53,7 @@ enum CallEffect {
     ],
   ),
   vintage(
-    'Винтаж',
+    'Vintage',
     '📼',
     matrix: [
       0.9, 0.5, 0.1, 0, -20, //
@@ -60,12 +62,12 @@ enum CallEffect {
       0, 0, 0, 1, 0,
     ],
   ),
-  hearts('Дилҳо', '❤️', rain: ['❤️', '💖', '💕']),
-  laugh('Ханда', '😂', rain: ['😂', '🤣', '😆']),
-  fire('Оташ', '🔥', rain: ['🔥', '💥']),
-  party('Ҷашн', '🎉', rain: ['🎉', '🎊', '🥳', '✨']),
-  snow('Барф', '❄️', rain: ['❄️', '⛄', '❅']),
-  stars('Ситораҳо', '⭐', rain: ['⭐', '🌟', '✨']);
+  hearts('Hearts', '❤️', rain: ['❤️', '💖', '💕']),
+  laugh('Laugh', '😂', rain: ['😂', '🤣', '😆']),
+  fire('Fire', '🔥', rain: ['🔥', '💥']),
+  party('Party', '🎉', rain: ['🎉', '🎊', '🥳', '✨']),
+  snow('Snow', '❄️', rain: ['❄️', '⛄', '❅']),
+  stars('Stars', '⭐', rain: ['⭐', '🌟', '✨']);
 
   final String label;
   final String icon;
@@ -78,6 +80,24 @@ enum CallEffect {
 
   const CallEffect(this.label, this.icon, {this.matrix, this.rain = const []});
 
+  /// Номи намоишӣ (EN/RU).
+  String get title => tr(label, _ru[label] ?? label);
+
+  static const _ru = {
+    'No effect': 'Без эффекта',
+    'B&W': 'Ч/Б',
+    'Sepia': 'Сепия',
+    'Warm': 'Тёплый',
+    'Cool': 'Холодный',
+    'Vintage': 'Винтаж',
+    'Hearts': 'Сердца',
+    'Laugh': 'Смех',
+    'Fire': 'Огонь',
+    'Party': 'Праздник',
+    'Snow': 'Снег',
+    'Stars': 'Звёзды',
+  };
+
   static CallEffect byName(String name) => CallEffect.values.firstWhere(
     (e) => e.name == name,
     orElse: () => CallEffect.none,
@@ -87,15 +107,28 @@ enum CallEffect {
 /// ФОН (пушти сар) — дар худи видео иваз мешавад (Android, ML Kit).
 /// Ном (name) ба коди Kotlin мувофиқ аст: BackgroundEffects.kt.
 enum CallBackground {
-  none('Бе фон', '🚫'),
-  blur('Хира', '🌫️'),
-  dark('Торик', '🌑'),
-  sunset('Ғуруб', '🌇'),
-  ocean('Уқёнус', '🌊'),
-  purple('Неон', '🔮'),
-  forest('Ҷангал', '🌲');
+  none('No background', '🚫'),
+  blur('Blur', '🌫️'),
+  dark('Dark', '🌑'),
+  sunset('Sunset', '🌇'),
+  ocean('Ocean', '🌊'),
+  purple('Neon', '🔮'),
+  forest('Forest', '🌲');
 
   final String label;
   final String icon;
   const CallBackground(this.label, this.icon);
+
+  /// Номи намоишӣ (EN/RU).
+  String get title => tr(label, _ru[label] ?? label);
+
+  static const _ru = {
+    'No background': 'Без фона',
+    'Blur': 'Размытие',
+    'Dark': 'Тёмный',
+    'Sunset': 'Закат',
+    'Ocean': 'Океан',
+    'Neon': 'Неон',
+    'Forest': 'Лес',
+  };
 }
