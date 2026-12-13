@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
+import 'package:team3/pages/home_page/views/notifications_view.dart';
 import 'package:team3/pages/home_page/widgets/comments_sheet.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -84,21 +85,28 @@ class _HomeViewState extends State<HomeView> {
                 clipBehavior: Clip.none,
                 children: [
                   const Icon(AppIcons.like, size: AppSizes.icon + 3),
-                  Positioned(
-                    top: 0,
-                    right: -1,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: const BoxDecoration(
-                        color: AppColors.like,
-                        shape: BoxShape.circle,
+                  if (vm.unreadNotifications > 0)
+                    Positioned(
+                      top: 0,
+                      right: -1,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: const BoxDecoration(
+                          color: AppColors.like,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
-              onPressed: () {},
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NotificationsView()),
+                );
+                vm.refreshNotifications(fetch: false);
+              },
             ),
             const SizedBox(width: AppSizes.xs),
           ],

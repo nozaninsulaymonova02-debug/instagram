@@ -118,7 +118,12 @@ class _CommentTileState extends State<CommentTile> {
               onTap: _toggleLike,
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSizes.m, 4, AppSizes.s, 4),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.m,
+                  4,
+                  AppSizes.s,
+                  4,
+                ),
                 child: Column(
                   children: [
                     Icon(
@@ -126,8 +131,7 @@ class _CommentTileState extends State<CommentTile> {
                       size: 22,
                       color: _liked ? AppColors.like : AppColors.textSecondary,
                     ),
-                    if (_liked)
-                      Text('1', style: AppTextStyles.small),
+                    if (_liked) Text('1', style: AppTextStyles.small),
                   ],
                 ),
               ),

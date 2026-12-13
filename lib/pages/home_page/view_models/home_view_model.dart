@@ -1,5 +1,6 @@
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/services/home_service.dart';
+import 'package:team3/pages/home_page/services/notifications_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/storage/like_storage.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
@@ -13,6 +14,18 @@ class HomeViewModel extends BaseViewModel {
   final Set<int> _viewed = {};
 
   List<PostModel> posts = [];
+
+  /// Чанд огоҳии нав (нуқтаи сурх дар ❤).
+  int unreadNotifications = 0;
+
+  /// Огоҳиҳоро аз сервер навсозӣ мекунад ва шумораи навҳоро мегирад.
+  Future<void> refreshNotifications({bool fetch = true}) async {
+    try {
+      if (fetch) await NotificationsStore.refresh(NotificationsService());
+      unreadNotifications = await NotificationsStore.unread();
+      update();
+    } catch (_) {}
+  }
 
   /// `true` — касеро follow накардаем, бинобар ин ҳамаи постҳоро нишон медиҳем.
   bool isSuggested = false;
@@ -34,6 +47,7 @@ class HomeViewModel extends BaseViewModel {
     _reposted = await RepostStorage.ids();
     posts = _withLikes(result);
     hasMore = result.length == pageSize;
+    refreshNotifications().ignore();
   });
 
   /// Вақте ба охири лента расидем.
