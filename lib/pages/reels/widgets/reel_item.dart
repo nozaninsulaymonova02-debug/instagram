@@ -209,6 +209,53 @@ class _Info extends StatelessWidget {
   final VoidCallback onFollow;
   final VoidCallback onOpenProfile;
 
+  /// «Following» → меню: See shared activity · Mute · Unfollow (мисли Instagram).
+  Future<void> _showFollowingMenu(BuildContext button) async {
+    final box = button.findRenderObject() as RenderBox;
+    final overlay =
+        Overlay.of(button).context.findRenderObject() as RenderBox;
+    final origin = box.localToGlobal(Offset.zero, ancestor: overlay);
+    final choice = await showMenu<String>(
+      context: button,
+      color: AppColors.surface,
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      position: RelativeRect.fromLTRB(
+        origin.dx,
+        origin.dy - 170,
+        overlay.size.width - origin.dx - box.size.width,
+        overlay.size.height - origin.dy,
+      ),
+      items: [
+        PopupMenuItem(
+          value: 'activity',
+          child: Text(
+            tr('See shared activity', 'Общая активность'),
+            style: AppTextStyles.body.copyWith(fontSize: 16),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'mute',
+          child: Text(
+            tr('Mute', 'Скрыть'),
+            style: AppTextStyles.body.copyWith(fontSize: 16),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'unfollow',
+          child: Text(
+            tr('Unfollow', 'Отписаться'),
+            style: AppTextStyles.body.copyWith(
+              fontSize: 16,
+              color: AppColors.error,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (choice == 'unfollow') onFollow();
+  }
+
   @override
   Widget build(BuildContext context) {
     final caption = reel.content;
@@ -235,18 +282,33 @@ class _Info extends StatelessWidget {
             Flexible(
               child: GestureDetector(
                 onTap: onOpenProfile,
-                child: Text(
-                  reel.userName,
-                  overflow: TextOverflow.ellipsis,
-                  style: userStyle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reel.userName,
+                      overflow: TextOverflow.ellipsis,
+                      style: userStyle,
+                    ),
+                    Text(
+                      '♫ ${reel.userName} · ${tr('Original audio', 'Оригинальный звук')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.onDark.copyWith(fontSize: 12.5),
+                    ),
+                  ],
                 ),
               ),
             ),
             const SizedBox(width: AppSizes.l),
             if (reel.userId.isNotEmpty)
-              GestureDetector(
-                onTap: onFollow,
-                child: Container(
+              Builder(
+                builder: (btn) => GestureDetector(
+                  // Follow болои он «Following» шуд — пахш меню мекушояд (Unfollow).
+                  onTap: reel.isFollowing
+                      ? () => _showFollowingMenu(btn)
+                      : onFollow,
+                  child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSizes.l,
                     vertical: 6,
@@ -261,6 +323,7 @@ class _Info extends StatelessWidget {
                         : tr('Follow', 'Подписаться'),
                     style: userStyle.copyWith(fontSize: 14),
                   ),
+                ),
                 ),
               ),
           ],

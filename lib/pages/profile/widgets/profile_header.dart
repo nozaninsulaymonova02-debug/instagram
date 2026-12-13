@@ -8,6 +8,7 @@ import 'package:team3/pages/profile/widgets/banner_icon.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/shared/helpers/count_format.dart';
 import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
@@ -176,15 +177,15 @@ class ProfileHeader extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _Counter(value: postCount, label: 'публикации'),
+                          _Counter(value: postCount, label: tr('posts', 'публикации')),
                           _Counter(
                             value: p.subscribersCount,
-                            label: 'подписчики',
+                            label: tr('followers', 'подписчики'),
                             onTap: onFollowers,
                           ),
                           _Counter(
                             value: p.subscriptionsCount,
-                            label: 'подписки',
+                            label: tr('following', 'подписки'),
                             onTap: onFollowing,
                           ),
                         ],
@@ -202,7 +203,7 @@ class ProfileHeader extends StatelessWidget {
               child: Text(
                 [
                   if (hasCategory) e.category,
-                  if (e.aiLabel) 'Профиль, сгенерированный ИИ',
+                  if (e.aiLabel) tr('AI-generated profile', 'Профиль, сгенерированный ИИ'),
                 ].join(' • '),
                 style: AppTextStyles.secondary,
               ),
@@ -226,7 +227,7 @@ class ProfileHeader extends StatelessWidget {
                   if (showContact)
                     _Chip(
                       icon: Icons.phone_outlined,
-                      text: 'Контактная информация',
+                      text: tr('Contact information', 'Контактная информация'),
                       onTap: onContact,
                     ),
                   for (final b in banners)
@@ -239,7 +240,7 @@ class ProfileHeader extends StatelessWidget {
                   if (showAdd)
                     _Chip(
                       icon: Icons.add,
-                      text: 'Добавить',
+                      text: tr('Add', 'Добавить'),
                       secondary: true,
                       onTap: onAddBanner,
                     ),
@@ -284,7 +285,7 @@ class ProfileHighlights extends StatelessWidget {
           0,
         ),
         children: [
-          if (onAdd != null) _HighlightCircle(title: 'Добавить', onTap: onAdd!),
+          if (onAdd != null) _HighlightCircle(title: tr('Add', 'Добавить'), onTap: onAdd!),
           for (final h in highlights)
             _HighlightCircle(
               title: h.title,
@@ -496,7 +497,7 @@ class _NoteBubble extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
-            has ? note : 'Заметка...',
+            has ? note : tr('Note...', 'Заметка...'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.caption.copyWith(
@@ -545,7 +546,7 @@ class _About extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.body,
               ),
-              Text('ещё', style: AppTextStyles.secondary),
+              Text(tr('more', 'ещё'), style: AppTextStyles.secondary),
             ],
           ),
         );

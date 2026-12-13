@@ -142,8 +142,9 @@ class _CallPageState extends State<CallPage> {
                             'Свернуть (назад в чат)',
                           ),
                           icon: const Icon(
-                            Icons.close_fullscreen_rounded,
+                            Icons.keyboard_arrow_down_rounded,
                             color: ChatColors.white,
+                            size: 34,
                           ),
                           onPressed: _minimize,
                         ),
@@ -163,7 +164,7 @@ class _CallPageState extends State<CallPage> {
                     user?.userName ?? '',
                     style: const TextStyle(
                       color: ChatColors.white,
-                      fontSize: 24,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -188,7 +189,7 @@ class _CallPageState extends State<CallPage> {
                               : tr('Audio call', 'Аудиозвонок'))
                         : c.status,
                     style: TextStyle(
-                      color: ChatColors.textSecondary,
+                      color: ChatColors.white,
                       fontSize: 15,
                     ),
                   ),
@@ -241,7 +242,15 @@ class _CallPageState extends State<CallPage> {
   Widget _avatarBackground(String image) => Stack(
     fit: StackFit.expand,
     children: [
-      Container(color: ChatColors.surface),
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [ChatColors.white, ChatColors.white54, ChatColors.white70],
+          ),
+        ),
+      ),
       if (image.isNotEmpty)
         ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
@@ -257,8 +266,8 @@ class _CallPageState extends State<CallPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              ChatColors.splashBackground.withValues(alpha: 0.35),
-              ChatColors.splashBackground.withValues(alpha: 0.85),
+              ChatColors.black.withValues(alpha: 0.10),
+              ChatColors.black.withValues(alpha: 0.35),
             ],
           ),
         ),
@@ -287,56 +296,68 @@ class _CallPageState extends State<CallPage> {
     ],
   );
 
-  // ▶ 🎤 🎥 🔄 🔊 🔴.
+  // ▶ Панели хокистарии поён (мисли Instagram): 🎥 🎤 🔊 🔴.
   Widget _activeButtons() {
     final c = _call;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        _round(
-          icon: c.micOff ? Icons.mic_off_rounded : Icons.mic_rounded,
-          color: c.micOff ? ChatColors.white : ChatColors.tonalButton,
-          iconColor: c.micOff ? ChatColors.splashBackground : ChatColors.white,
-          label: c.micOff ? tr('Muted', 'Без звука') : tr('Mic', 'Микрофон'),
-          onTap: c.toggleMic,
-        ),
-        if (c.video) ...[
-          _round(
-            icon: c.camOff
-                ? Icons.videocam_off_rounded
-                : Icons.videocam_rounded,
-            color: c.camOff ? ChatColors.white : ChatColors.tonalButton,
-            iconColor: c.camOff
-                ? ChatColors.splashBackground
-                : ChatColors.white,
-            label: tr('Camera', 'Камера'),
-            onTap: c.toggleCam,
+    Widget icon(IconData data, VoidCallback onTap, {bool on = false}) =>
+        GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: 56,
+            height: 56,
+            child: Icon(
+              data,
+              size: 28,
+              color: ChatColors.white.withValues(alpha: on ? 1 : 0.85),
+            ),
           ),
-          _round(
-            icon: Icons.cameraswitch_rounded,
-            color: ChatColors.tonalButton,
-            label: tr('Flip', 'Сменить'),
-            onTap: c.switchCamera,
+        );
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: ChatColors.black.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          if (c.video)
+            icon(
+              c.camOff ? Icons.videocam_off_outlined : Icons.videocam_outlined,
+              c.toggleCam,
+              on: !c.camOff,
+            ),
+          icon(
+            c.micOff ? Icons.mic_off_outlined : Icons.mic_none_rounded,
+            c.toggleMic,
+            on: !c.micOff,
           ),
-        ] else
-          _round(
-            icon: c.speakerOn
-                ? Icons.volume_up_rounded
-                : Icons.volume_down_rounded,
-            color: c.speakerOn ? ChatColors.white : ChatColors.tonalButton,
-            iconColor: c.speakerOn
-                ? ChatColors.splashBackground
-                : ChatColors.white,
-            label: tr('Speaker', 'Динамик'),
-            onTap: c.toggleSpeaker,
+          if (c.video) icon(Icons.cameraswitch_outlined, c.switchCamera),
+          icon(
+            c.speakerOn ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+            c.toggleSpeaker,
+            on: c.speakerOn,
           ),
-        _round(
-          icon: Icons.call_end_rounded,
-          color: ChatColors.error,
-          label: tr('End', 'Завершить'),
-          onTap: () => c.hangUp(),
-        ),
-      ],
+          GestureDetector(
+            onTap: () => c.hangUp(),
+            child: Container(
+              width: 64,
+              height: 56,
+              decoration: BoxDecoration(
+                color: ChatColors.error,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: const Icon(
+                Icons.call_end_rounded,
+                color: ChatColors.white,
+                size: 28,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -475,10 +496,10 @@ class _PulsingAvatarState extends State<_PulsingAvatar>
 
   @override
   Widget build(BuildContext context) {
-    const size = 130.0;
+    const size = 166.0;
     return SizedBox(
-      width: size * 1.9,
-      height: size * 1.9,
+      width: size * 1.3,
+      height: size * 1.3,
       child: AnimatedBuilder(
         animation: _a,
         builder: (_, child) => Stack(

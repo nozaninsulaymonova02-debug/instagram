@@ -136,7 +136,7 @@ void main() {
     );
 
     expect(find.text('user7'), findsWidgets);
-    expect(find.text('12 likes'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
     expect(find.text('1/2'), findsOneWidget);
     expect(find.text('View all 3 comments'), findsOneWidget);
 

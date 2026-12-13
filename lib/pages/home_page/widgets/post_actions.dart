@@ -3,6 +3,8 @@ import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
+import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/helpers/count_format.dart';
 
 /// ♡  💬  ➤ ······ • • ● • ······ 🔖
 /// Нуқтаҳои carousel дар мобайни ҳамин сатр меистанд, мисли Instagram.
@@ -14,6 +16,7 @@ class PostActions extends StatelessWidget {
     required this.onComment,
     required this.onShare,
     required this.onSave,
+    this.onRepost,
     this.pageCount = 1,
     this.page = 0,
   });
@@ -23,6 +26,9 @@ class PostActions extends StatelessWidget {
   final VoidCallback onComment;
   final VoidCallback onShare;
   final VoidCallback onSave;
+
+  /// null бошад — тугмаи 🔁 нест.
+  final VoidCallback? onRepost;
   final int pageCount;
   final int page;
 
@@ -40,13 +46,22 @@ class PostActions extends StatelessWidget {
               _ActionButton(
                 icon: post.isLiked ? AppIcons.liked : AppIcons.like,
                 color: post.isLiked ? AppColors.like : AppColors.textPrimary,
+                label: _count(post.likeCount),
                 onTap: onLike,
               ),
               _ActionButton(
                 icon: AppIcons.comment,
+                label: _count(post.commentCount),
                 onTap: onComment,
                 mirror: true,
               ),
+              if (onRepost != null)
+                _ActionButton(
+                  icon: AppIcons.repost,
+                  color: post.isReposted ? AppColors.primary : null,
+                  label: post.isReposted ? '1' : '',
+                  onTap: onRepost!,
+                ),
               _ActionButton(icon: AppIcons.share, onTap: onShare),
               const Spacer(),
               _ActionButton(
@@ -62,15 +77,19 @@ class PostActions extends StatelessWidget {
   }
 }
 
+String _count(int n) => n > 0 ? formatCount(n, compact: true) : '';
+
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.icon,
     required this.onTap,
     this.color,
+    this.label = '',
     this.mirror = false,
   });
 
   final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   /// null — ранги матни theme.
@@ -94,7 +113,21 @@ class _ActionButton extends StatelessWidget {
           horizontal: AppSizes.s,
           vertical: AppSizes.s,
         ),
-        child: mirror ? Transform.flip(flipX: true, child: glyph) : glyph,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            mirror ? Transform.flip(flipX: true, child: glyph) : glyph,
+            if (label.isNotEmpty) ...[
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: AppTextStyles.username.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -21,6 +21,7 @@ class PostCard extends StatefulWidget {
     required this.onOpenComments,
     required this.onOpenUser,
     required this.onShare,
+    this.onRepost,
     this.onOpenReel,
   });
 
@@ -31,6 +32,7 @@ class PostCard extends StatefulWidget {
   final VoidCallback onOpenComments;
   final VoidCallback onOpenUser;
   final VoidCallback onShare;
+  final VoidCallback? onRepost;
 
   /// Зарба ба видео — дар Reels кушода мешавад.
   final VoidCallback? onOpenReel;
@@ -53,12 +55,24 @@ class _PostCardState extends State<PostCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PostHeader(post: post, onUserTap: widget.onOpenUser),
-          PostImages(
-            images: post.images,
-            onDoubleTap: widget.onDoubleTapLike,
-            onPageChanged: (i) => setState(() => _page = i),
-            onVideoTap: widget.onOpenReel,
+          Stack(
+            children: [
+              PostImages(
+                images: post.images,
+                onDoubleTap: widget.onDoubleTapLike,
+                onPageChanged: (i) => setState(() => _page = i),
+                onVideoTap: widget.onOpenReel,
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: PostOverlayHeader(
+                  post: post,
+                  onUserTap: widget.onOpenUser,
+                ),
+              ),
+            ],
           ),
           PostActions(
             post: post,
@@ -66,23 +80,13 @@ class _PostCardState extends State<PostCard> {
             onComment: widget.onOpenComments,
             onShare: widget.onShare,
             onSave: widget.onSave,
+            onRepost: widget.onRepost,
             pageCount: post.images.length,
             page: _page,
           ),
-          if (post.likeCount > 0)
-            Padding(
-              padding: side,
-              child: Text(
-                tr(
-                  '${formatCount(post.likeCount)} ${post.likeCount == 1 ? 'like' : 'likes'}',
-                  'Нравится: ${formatCount(post.likeCount)}',
-                ),
-                style: AppTextStyles.username,
-              ),
-            ),
           if (post.content.isNotEmpty)
             Padding(
-              padding: side.copyWith(top: AppSizes.xs),
+              padding: side,
               child: GestureDetector(
                 onTap: () => setState(() => _expanded = !_expanded),
                 child: _Caption(

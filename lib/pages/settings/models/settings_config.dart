@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/pages/settings/models/settings_option_model.dart';
 
 /// Калидҳои танзимоти маҳаллӣ (дар телефон, барои ҳар корбар алоҳида).
@@ -47,13 +48,13 @@ class SettingsConfig {
           ToggleOption(
             key: 'n_likes',
             title: 'Отметки "Нравится" и реакции',
-            icon: Icons.favorite_border,
+            icon: AppIcons.like,
             defaultValue: true,
           ),
           ToggleOption(
             key: 'n_comments',
             title: 'Комментарии и ответы',
-            icon: Icons.chat_bubble_outline,
+            icon: AppIcons.comment,
             defaultValue: true,
           ),
           ToggleOption(
@@ -88,7 +89,7 @@ class SettingsConfig {
           ToggleOption(
             key: 'n_calls',
             title: 'Звонки',
-            icon: Icons.call_outlined,
+            icon: AppIcons.phone,
           ),
           ToggleOption(
             key: 'n_mentions',
@@ -105,7 +106,7 @@ class SettingsConfig {
           ToggleOption(
             key: 'n_followers',
             title: 'Подписчики и запросы на добавление в друзья',
-            icon: Icons.person_add_alt,
+            icon: AppIcons.addPerson,
             defaultValue: true,
           ),
         ],
@@ -116,7 +117,7 @@ class SettingsConfig {
           ToggleOption(
             key: 'n_content',
             title: 'Контент, который может вам понравиться',
-            icon: Icons.video_library_outlined,
+            icon: AppIcons.reels,
             defaultValue: true,
           ),
           ToggleOption(
@@ -128,7 +129,7 @@ class SettingsConfig {
           ToggleOption(
             key: 'n_features',
             title: 'Функции Instagram',
-            icon: Icons.camera_alt_outlined,
+            icon: AppIcons.camera,
             defaultValue: true,
           ),
         ],
@@ -497,19 +498,19 @@ class MoreSettingsConfig {
           ToggleOption(
             key: 'p_camera',
             title: 'Камера',
-            icon: Icons.camera_alt_outlined,
+            icon: AppIcons.camera,
             defaultValue: true,
           ),
           ToggleOption(
             key: 'p_photos',
             title: 'Фото и видео',
-            icon: Icons.photo_library_outlined,
+            icon: AppIcons.image,
             defaultValue: true,
           ),
           ToggleOption(
             key: 'p_mic',
             title: 'Микрофон',
-            icon: Icons.mic_none,
+            icon: AppIcons.mic,
             defaultValue: true,
           ),
           ToggleOption(

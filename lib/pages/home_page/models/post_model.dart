@@ -30,6 +30,9 @@ class PostModel {
   bool isFavorite;
   final DateTime? createdAt;
 
+  /// Ман ин постро repost кардаам (дар дастгоҳ, ниг. RepostStorage).
+  bool isReposted = false;
+
   factory PostModel.fromJson(Map<String, dynamic> json) => PostModel(
     id: JsonReader.integer(json, const ['postId', 'id']),
     userId: JsonReader.string(json, const ['userId']),

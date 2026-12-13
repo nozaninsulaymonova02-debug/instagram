@@ -73,7 +73,7 @@ class _PostImagesState extends State<PostImages>
               ),
             if (images.length > 1)
               Positioned(
-                top: AppSizes.m,
+                top: 66,
                 right: AppSizes.m,
                 child: Container(
                   padding: const EdgeInsets.symmetric(

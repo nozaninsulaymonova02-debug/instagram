@@ -2,6 +2,7 @@ import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/services/home_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/storage/like_storage.dart';
+import 'package:team3/shared/storage/repost_storage.dart';
 
 class HomeViewModel extends BaseViewModel {
   HomeViewModel({HomeService? service}) : _service = service ?? HomeService();
@@ -30,6 +31,7 @@ class HomeViewModel extends BaseViewModel {
       result = await _service.getSuggestedPosts(pageSize: pageSize);
     }
     _liked = await LikeStorage.ids();
+    _reposted = await RepostStorage.ids();
     posts = _withLikes(result);
     hasMore = result.length == pageSize;
   });
@@ -71,10 +73,27 @@ class HomeViewModel extends BaseViewModel {
 
   /// id-и постҳое, ки ман like кардаам (дар дастгоҳ нигоҳ дошта мешавад).
   Set<int> _liked = {};
+  Set<int> _reposted = {};
 
   List<PostModel> _withLikes(Iterable<PostModel> items) => [
-    for (final p in items) p..isLiked = p.isLiked || _liked.contains(p.id),
+    for (final p in items)
+      p
+        ..isLiked = p.isLiked || _liked.contains(p.id)
+        ..isReposted = _reposted.contains(p.id),
   ];
+
+  /// 🔁 — ҳар пост танҳо як бор; пахши дубора бекор мекунад (таби 🔁-и профил).
+  Future<void> toggleRepost(PostModel post) async {
+    post.isReposted = !post.isReposted;
+    update();
+    if (post.isReposted) {
+      _reposted.add(post.id);
+      await RepostStorage.add(RepostEntry(postId: post.id, files: post.images));
+    } else {
+      _reposted.remove(post.id);
+      await RepostStorage.remove(post.id);
+    }
+  }
 
   /// Double-tap: танҳо like мекунад (unlike не), мисли Instagram.
   Future<void> likeByDoubleTap(PostModel post) async {

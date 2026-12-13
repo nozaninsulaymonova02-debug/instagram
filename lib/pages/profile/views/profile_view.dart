@@ -25,6 +25,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
@@ -62,18 +63,22 @@ class _ProfileScaffold extends StatelessWidget {
   Future<void> _openCreate(BuildContext context) async {
     final item = await showInstaSheet<String>(
       context,
-      title: 'Создать',
-      items: const [
+      title: tr('Create', tr('Create', 'Создать')),
+      items: [
         SheetItem(
           value: 'reel',
-          title: 'Видео Reels',
-          icon: Icons.slow_motion_video_outlined,
+          title: 'Reel',
+          icon: AppIcons.reels,
         ),
-        SheetItem(value: 'post', title: 'Публикация', icon: Icons.grid_on),
+        SheetItem(
+          value: 'post',
+          title: tr('Post', 'Публикация'),
+          icon: AppIcons.grid,
+        ),
         SheetItem(
           value: 'story',
-          title: 'История',
-          icon: Icons.add_circle_outline,
+          title: tr('Story', 'История'),
+          icon: AppIcons.plusCircle,
         ),
         SheetItem(
           value: 'instants',
@@ -82,10 +87,14 @@ class _ProfileScaffold extends StatelessWidget {
         ),
         SheetItem(
           value: 'highlight',
-          title: 'Актуальное',
-          icon: Icons.favorite_border,
+          title: tr('Highlights', 'Актуальное'),
+          icon: AppIcons.like,
         ),
-        SheetItem(value: 'ad', title: 'Объявление', icon: Icons.trending_up),
+        SheetItem(
+          value: 'ad',
+          title: tr('Promotion', 'Объявление'),
+          icon: Icons.trending_up,
+        ),
       ],
     );
     if (!context.mounted || item == null) return;
@@ -462,7 +471,7 @@ class _ProfileScaffold extends StatelessWidget {
         ? [
             Expanded(
               child: ProfileButton(
-                label: 'Редактировать профиль',
+                label: tr('Edit profile', 'Редактировать профиль'),
                 height: 40,
                 onTap: () => _openEdit(context),
               ),
@@ -470,7 +479,7 @@ class _ProfileScaffold extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: ProfileButton(
-                label: 'Поделиться профилем',
+                label: tr('Share profile', 'Поделиться профилем'),
                 height: 40,
                 onTap: () => Navigator.push(
                   context,
@@ -485,7 +494,7 @@ class _ProfileScaffold extends StatelessWidget {
         : [
             Expanded(
               child: ProfileButton(
-                label: vm.isFollowing ? 'Подписки' : 'Подписаться',
+                label: vm.isFollowing ? tr('Following', 'Подписки') : tr('Follow', 'Подписаться'),
                 icon: vm.isFollowing ? Icons.keyboard_arrow_down : null,
                 primary: !vm.isFollowing,
                 loading: vm.isLoading,
@@ -495,7 +504,7 @@ class _ProfileScaffold extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: ProfileButton(
-                label: 'Сообщение',
+                label: tr('Message', 'Сообщение'),
                 onTap: () => Navigator.pushNamed(context, AppRoutes.chats),
               ),
             ),
@@ -526,12 +535,12 @@ class _ProfileScaffold extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Ваша панель',
+                  tr('Your dashboard', 'Ваша панель'),
                   style: AppTextStyles.username.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${p.subscribersCount} подписчиков · ${vm.postCount} публикаций',
+                  tr('${p.subscribersCount} followers · ${vm.postCount} posts', '${p.subscribersCount} подписчиков · ${vm.postCount} публикаций'),
                   style: AppTextStyles.secondary.copyWith(fontSize: 13),
                 ),
               ],
@@ -556,10 +565,10 @@ class _ProfileScaffold extends StatelessWidget {
                 posts: posts,
                 initialIndex: posts.indexOf(post),
                 title: switch (vm.tab) {
-                  ProfileTab.posts => 'Публикации',
-                  ProfileTab.reels => 'Видео Reels',
-                  ProfileTab.reposts => 'Репосты',
-                  ProfileTab.tagged => 'Отметки',
+                  ProfileTab.posts => tr('Posts', 'Публикации'),
+                  ProfileTab.reels => tr('Reels', 'Видео Reels'),
+                  ProfileTab.reposts => tr('Reposts', 'Репосты'),
+                  ProfileTab.tagged => tr('Tagged', 'Отметки'),
                 },
                 userName: vm.displayUserName,
               ),
@@ -578,26 +587,26 @@ class _ProfileScaffold extends StatelessWidget {
     final empty = switch (vm.tab) {
       ProfileTab.posts => ProfileEmptyTab(
         icon: AppIcons.camera,
-        title: mine ? 'Создайте свою первую публикацию' : 'Публикаций пока нет',
-        subtitle: mine ? 'Наполните это пространство.' : null,
+        title: mine ? tr('Create your first post', 'Создайте свою первую публикацию') : tr('No posts yet', 'Публикаций пока нет'),
+        subtitle: mine ? tr('Share your point of view.', 'Наполните это пространство.') : null,
       ),
       ProfileTab.reels => ProfileEmptyTab(
         icon: AppIcons.reels,
-        title: mine ? 'Создайте первое видео Reels' : 'Видео Reels пока нет',
-        subtitle: mine ? 'Наполните это пространство.' : null,
+        title: mine ? tr('Create your first reel', 'Создайте первое видео Reels') : tr('No reels yet', 'Видео Reels пока нет'),
+        subtitle: mine ? tr('Share your point of view.', 'Наполните это пространство.') : null,
       ),
       ProfileTab.reposts => ProfileEmptyTab(
         icon: AppIcons.repost,
-        title: 'Репостов пока нет',
+        title: tr('No reposts yet', 'Репостов пока нет'),
         subtitle: mine
-            ? 'Здесь будут публикации и видео Reels, которыми вы поделились.'
+            ? tr('Posts and reels you reposted will show up here.', 'Здесь будут публикации и видео Reels, которыми вы поделились.')
             : null,
       ),
       ProfileTab.tagged => ProfileEmptyTab(
         icon: AppIcons.tagged,
-        title: mine ? 'Фото и видео с вами' : 'Отметок пока нет',
+        title: mine ? tr('Photos and videos of you', 'Фото и видео с вами') : tr('No tags yet', 'Отметок пока нет'),
         subtitle: mine
-            ? 'Здесь появятся фото и видео, на которых вас отметили.'
+            ? tr('Photos and videos you are tagged in will show up here.', 'Здесь появятся фото и видео, на которых вас отметили.')
             : null,
       ),
     };
@@ -612,7 +621,7 @@ class _ProfileScaffold extends StatelessWidget {
               SizedBox(
                 width: 120,
                 child: ProfileButton(
-                  label: 'Создать',
+                  label: tr('Create', 'Создать'),
                   primary: true,
                   height: 40,
                   onTap: () => _openNewPost(

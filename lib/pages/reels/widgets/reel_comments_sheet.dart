@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
+import 'package:team3/shared/storage/comment_like_storage.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
@@ -137,6 +139,22 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 ),
               ),
             Divider(height: 1, color: AppColors.divider),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.l,
+                vertical: AppSizes.s,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final e in ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'])
+                    GestureDetector(
+                      onTap: () => _controller.text += e,
+                      child: Text(e, style: const TextStyle(fontSize: 24)),
+                    ),
+                ],
+              ),
+            ),
             SafeArea(
               top: false,
               child: Padding(
@@ -158,8 +176,8 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                         style: AppTextStyles.body,
                         decoration: InputDecoration(
                           hintText: tr(
-                            'Add a comment...',
-                            'Добавьте комментарий...',
+                            'What do you think of this?',
+                            'Что вы думаете об этом?',
                           ),
                           hintStyle: AppTextStyles.secondary,
                           border: InputBorder.none,
@@ -195,23 +213,50 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   }
 }
 
-class _CommentTile extends StatelessWidget {
+class _CommentTile extends StatefulWidget {
   const _CommentTile({required this.comment, required this.onReply});
 
   final ReelCommentModel comment;
   final VoidCallback onReply;
 
   @override
+  State<_CommentTile> createState() => _CommentTileState();
+}
+
+class _CommentTileState extends State<_CommentTile> {
+  late bool _liked = CommentLikeStorage.has(widget.comment.id);
+
+  @override
+  void initState() {
+    super.initState();
+    CommentLikeStorage.load().then((set) {
+      if (mounted && set.contains(widget.comment.id) != _liked) {
+        setState(() => _liked = !_liked);
+      }
+    });
+  }
+
+  Future<void> _toggleLike() async {
+    setState(() => _liked = !_liked);
+    _liked = await CommentLikeStorage.toggle(widget.comment.id);
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final comment = widget.comment;
+    final onReply = widget.onReply;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.l,
-        vertical: AppSizes.s,
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.l,
+        AppSizes.s,
+        AppSizes.m,
+        AppSizes.s,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AvatarView(image: comment.userImage, size: AppSizes.avatarSmall),
+          AvatarView(image: comment.userImage, size: 38),
           const SizedBox(width: AppSizes.m),
           Expanded(
             child: Column(
@@ -244,6 +289,23 @@ class _CommentTile extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          GestureDetector(
+            onTap: _toggleLike,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSizes.m, 4, AppSizes.s, 4),
+              child: Column(
+                children: [
+                  Icon(
+                    _liked ? AppIcons.liked : AppIcons.like,
+                    size: 22,
+                    color: _liked ? AppColors.like : AppColors.textSecondary,
+                  ),
+                  if (_liked) Text('1', style: AppTextStyles.small),
+                ],
+              ),
             ),
           ),
         ],

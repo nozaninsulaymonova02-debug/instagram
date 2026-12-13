@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/pages/home_page/models/comment_model.dart';
+import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
+import 'package:team3/shared/storage/comment_like_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
 /// Як шарҳ мисли Instagram:
-///   (avatar)  username  3h
-///             матни шарҳ
+///   (avatar)  username  3h                          ♡
+///             матни шарҳ                            1
 ///             Reply
-/// Пахш карда нигоҳ доштан — нест кардан.
-class CommentTile extends StatelessWidget {
+/// Пахш карда нигоҳ доштан — нест кардан. ♡ дар дастгоҳ нигоҳ дошта мешавад.
+class CommentTile extends StatefulWidget {
   const CommentTile({
     super.key,
     required this.comment,
@@ -26,22 +29,46 @@ class CommentTile extends StatelessWidget {
   final VoidCallback? onReply;
 
   @override
+  State<CommentTile> createState() => _CommentTileState();
+}
+
+class _CommentTileState extends State<CommentTile> {
+  late bool _liked = CommentLikeStorage.has(widget.comment.id);
+
+  @override
+  void initState() {
+    super.initState();
+    CommentLikeStorage.load().then((set) {
+      if (mounted && set.contains(widget.comment.id) != _liked) {
+        setState(() => _liked = !_liked);
+      }
+    });
+  }
+
+  Future<void> _toggleLike() async {
+    setState(() => _liked = !_liked);
+    _liked = await CommentLikeStorage.toggle(widget.comment.id);
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final comment = widget.comment;
     return InkWell(
-      onLongPress: onDelete,
+      onLongPress: widget.onDelete,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSizes.l,
           AppSizes.s + 2,
-          AppSizes.l,
+          AppSizes.m,
           AppSizes.s,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GestureDetector(
-              onTap: onUserTap,
-              child: AvatarView(image: comment.userImage, size: 34),
+              onTap: widget.onUserTap,
+              child: AvatarView(image: comment.userImage, size: 38),
             ),
             const SizedBox(width: AppSizes.m),
             Expanded(
@@ -52,11 +79,11 @@ class CommentTile extends StatelessWidget {
                     children: [
                       Flexible(
                         child: GestureDetector(
-                          onTap: onUserTap,
+                          onTap: widget.onUserTap,
                           child: Text(
                             comment.userName,
                             style: AppTextStyles.username.copyWith(
-                              fontSize: 12.5,
+                              fontSize: 13.5,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -73,9 +100,10 @@ class CommentTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(comment.text, style: AppTextStyles.body),
-                  const SizedBox(height: AppSizes.xs + 2),
+                  const SizedBox(height: AppSizes.s),
                   GestureDetector(
-                    onTap: onReply,
+                    onTap: widget.onReply,
+                    behavior: HitTestBehavior.opaque,
                     child: Text(
                       tr('Reply', 'Ответить'),
                       style: AppTextStyles.small.copyWith(
@@ -84,6 +112,24 @@ class CommentTile extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+            GestureDetector(
+              onTap: _toggleLike,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSizes.m, 4, AppSizes.s, 4),
+                child: Column(
+                  children: [
+                    Icon(
+                      _liked ? AppIcons.liked : AppIcons.like,
+                      size: 22,
+                      color: _liked ? AppColors.like : AppColors.textSecondary,
+                    ),
+                    if (_liked)
+                      Text('1', style: AppTextStyles.small),
+                  ],
+                ),
               ),
             ),
           ],

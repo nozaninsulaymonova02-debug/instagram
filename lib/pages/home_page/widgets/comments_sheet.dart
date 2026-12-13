@@ -93,7 +93,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final name = widget.userName ?? '';
     return ViewModelBuilder<PostDetailsViewModel>(
       create:
           widget.createViewModel ?? () => PostDetailsViewModel(widget.postId),
@@ -152,21 +151,30 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         child: Column(
                           children: [
                             _Handle(),
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSizes.m,
+                              ),
+                              child: Text(
+                                tr('Comments', 'Комментарии'),
+                                style: AppTextStyles.title,
+                              ),
+                            ),
+                            Divider(
+                              height: 0.5,
+                              thickness: 0.5,
+                              color: AppColors.divider,
+                            ),
                             Expanded(child: _list(context, vm, scroll)),
                             CommentInput(
                               onSend: vm.addComment,
                               isSending: vm.isSending,
                               controller: _input,
                               focusNode: _focus,
-                              hint: name.isEmpty
-                                  ? tr(
-                                      'Add a comment...',
-                                      'Добавьте комментарий...',
-                                    )
-                                  : tr(
-                                      'Add a comment for $name',
-                                      'Комментарий для $name',
-                                    ),
+                              hint: tr(
+                                'What do you think of this?',
+                                'Что вы думаете об этом?',
+                              ),
                             ),
                           ],
                         ),

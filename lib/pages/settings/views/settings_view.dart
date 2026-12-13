@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/settings/models/settings_config.dart';
 import 'package:team3/pages/settings/view_models/content_grid_view_model.dart';
@@ -115,7 +116,7 @@ class SettingsView extends StatelessWidget {
       'Ваш аккаунт',
       [
         _Item(
-          icon: Icons.account_circle_outlined,
+          icon: AppIcons.profile,
           title: 'Центр аккаунтов',
           subtitle: 'Пароль, безопасность, личные данные',
           page: () => const AccountCenterView(),
@@ -126,7 +127,7 @@ class SettingsView extends StatelessWidget {
       'Как вы используете Instagram',
       [
         _Item(
-          icon: Icons.bookmark_border,
+          icon: AppIcons.save,
           title: 'Сохраненное',
           page: () => const ContentGridView(source: ContentSource.saved),
         ),
@@ -158,7 +159,7 @@ class SettingsView extends StatelessWidget {
       'Кто может видеть ваш контент',
       [
         _Item(
-          icon: Icons.lock_outline,
+          icon: AppIcons.lock,
           title: 'Конфиденциальность профиля',
           value: vm.isPrivate ? 'Закрытый' : 'Доступен всем',
           page: () => const ToggleSettingsView(config: SettingsConfig.privacy),
@@ -213,7 +214,7 @@ class SettingsView extends StatelessWidget {
       'Как другие могут взаимодействовать с вами',
       [
         _Item(
-          icon: Icons.send_outlined,
+          icon: AppIcons.share,
           title: 'Сообщения и ответы на истории',
           page: () => const ChoiceSettingsView(config: SettingsConfig.messages),
         ),
@@ -223,12 +224,12 @@ class SettingsView extends StatelessWidget {
           page: () => const ChoiceSettingsView(config: SettingsConfig.mentions),
         ),
         _Item(
-          icon: Icons.chat_bubble_outline,
+          icon: AppIcons.comment,
           title: 'Комментарии',
           page: () => const ToggleSettingsView(config: SettingsConfig.comments),
         ),
         _Item(
-          icon: Icons.repeat,
+          icon: AppIcons.repost,
           title: 'Настройки репостов и ремиксов',
           page: () =>
               const ToggleSettingsView(config: MoreSettingsConfig.sharing),
@@ -390,7 +391,7 @@ class SettingsView extends StatelessWidget {
           title: 'Информация',
           page: () => const InfoView(
             title: 'Информация',
-            icon: Icons.camera_alt_outlined,
+            icon: AppIcons.camera,
             heading: 'Instagram',
             text: 'Версия 1.0.0',
           ),
