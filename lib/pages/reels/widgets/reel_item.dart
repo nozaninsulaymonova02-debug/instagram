@@ -400,54 +400,7 @@ class _Info extends StatelessWidget {
             ),
           ),
         ],
-        if (_likesLine.isNotEmpty) ...[
-          const SizedBox(height: AppSizes.s),
-          Row(
-            children: [
-              const Icon(Icons.favorite, size: 14, color: AppColors.onDark),
-              const SizedBox(width: AppSizes.xs + 2),
-              Flexible(
-                child: Text(
-                  _likesLine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.onDark.copyWith(
-                    fontSize: 13,
-                    color: AppColors.onDark.withValues(alpha: 0.85),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ],
     );
-  }
-
-  /// «Нравится вам и ещё 143 794». Сервер номи дигаронро намедиҳад —
-  /// бинобар ин танҳо «вам» ва шумора.
-  String get _likesLine {
-    final n = reel.likeCount;
-    if (n <= 0) return '';
-    if (!reel.isLiked) {
-      return tr('${_spaced(n)} likes', 'Нравится: ${_spaced(n)}');
-    }
-    return n == 1
-        ? tr('Liked by you', 'Нравится вам')
-        : tr(
-            'Liked by you and ${_spaced(n - 1)} others',
-            'Нравится вам и ещё ${_spaced(n - 1)}',
-          );
-  }
-
-  /// 143794 → «143 794».
-  static String _spaced(int n) {
-    final s = '$n';
-    final buf = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) buf.write(' ');
-      buf.write(s[i]);
-    }
-    return buf.toString();
   }
 }
