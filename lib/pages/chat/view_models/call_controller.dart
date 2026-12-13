@@ -24,6 +24,7 @@ import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/shared/i18n/app_language.dart';
+import 'package:team3/shared/helpers/story_age.dart';
 
 // ▶ ҲОЛАТИ ЗАНГ.
 enum CallState {
@@ -381,7 +382,8 @@ class CallController extends ChangeNotifier {
           if (m.callKind != 'offer' || _handled.contains(m.callId)) continue;
           _handled.add(m.callId);
           // Танҳо зангҳои нав (то 45 сония).
-          if (DateTime.now().difference(m.date).inSeconds > 45) continue;
+          // (вақти сервер бе минтақа бошад ҳам дуруст ҳисоб мешавад)
+          if (serverAge(m.date).inSeconds > 45) continue;
           // Оё он занг аллакай тамом шудааст?
           final ended = (res.data ?? const <ChatMessage>[]).any(
             (x) =>
