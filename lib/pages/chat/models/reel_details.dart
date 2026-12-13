@@ -26,6 +26,21 @@ class ReelComment {
     this.date,
   });
 
+  ReelComment withUser(String name, String image) => ReelComment(
+    id: id,
+    userId: userId,
+    userName: name,
+    userImage: userImage.isEmpty ? image : userImage,
+    text: text,
+    date: date,
+  );
+
+  // Ҷавоб ба шарҳ дар сервер нест — мисли саҳифаи асосӣ «@username матн».
+  static final _mention = RegExp(r'^@(\S+)\s*');
+
+  /// Ба кӣ ҷавоб аст («@ali салом» → «ali»), ё null.
+  String? get replyToName => _mention.firstMatch(text)?.group(1);
+
   factory ReelComment.fromJson(Map<String, dynamic> j) => ReelComment(
     id: _int(j, const ['postCommentId', 'commentId', 'id']),
     userId: _str(j, const ['userId']),
@@ -36,6 +51,40 @@ class ReelComment {
       _str(j, const ['dateCommented', 'createdAt', 'date']),
     )?.toLocal(),
   );
+}
+
+// ▶ ШОХАИ ШАРҲ: шарҳи асосӣ + ҷавобҳояш (мисли Instagram).
+class CommentThread {
+  final ReelComment root;
+  final List<ReelComment> replies = [];
+  CommentThread(this.root);
+
+  // ▶ Шарҳҳоро ба шохаҳо ҷудо мекунад: «@name …» — ҷавоб ба охирин шарҳи
+  //   name (ё ба шохаи ҷавоби ӯ). Агар name ёфт нашавад — шарҳи асосӣ.
+  static List<CommentThread> build(List<ReelComment> all) {
+    final sorted = [...all]
+      ..sort((a, b) {
+        final da = a.date, db = b.date;
+        if (da != null && db != null) return da.compareTo(db);
+        return a.id.compareTo(b.id);
+      });
+    final threads = <CommentThread>[];
+    final byAuthor = <String, CommentThread>{}; // охирин шохаи ҳар муаллиф
+    for (final c in sorted) {
+      final to = c.replyToName?.toLowerCase();
+      final parent = to == null ? null : byAuthor[to];
+      final CommentThread t;
+      if (parent != null) {
+        parent.replies.add(c);
+        t = parent;
+      } else {
+        t = CommentThread(c);
+        threads.add(t);
+      }
+      if (c.userName.isNotEmpty) byAuthor[c.userName.toLowerCase()] = t;
+    }
+    return threads;
+  }
 }
 
 // ▶ ПОСТ / REELS.

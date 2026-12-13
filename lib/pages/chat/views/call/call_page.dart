@@ -15,11 +15,13 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/design/dark_scope.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/call_controller.dart';
+import 'package:team3/pages/chat/models/call_effect.dart';
+import 'package:team3/pages/chat/widgets/call_effect_layer.dart';
 import 'package:team3/pages/chat/widgets/user_avatar.dart';
 import 'package:team3/shared/i18n/app_language.dart';
-import 'package:team3/shared/design/dark_scope.dart';
 
 // ▶ ЭКРАНИ ЗАНГРО МЕКУШОЯД (агар аллакай кушода набошад).
 Future<void> openCallPage(BuildContext context) async {
@@ -112,6 +114,7 @@ class _CallPageState extends State<CallPage> {
     final user = c.chat?.other;
     final showRemoteVideo =
         c.video && c.hasRemoteVideo && c.state == CallState.active;
+    // DarkScope (Нозанин): дар реҷаи равшан ҳам сиёҳ мемонад.
     return DarkScope(
       child: Scaffold(
         backgroundColor: ChatColors.splashBackground,
@@ -120,9 +123,12 @@ class _CallPageState extends State<CallPage> {
           children: [
             // Видеои ӯ (ё аватари калон)
             if (showRemoteVideo)
-              RTCVideoView(
-                c.remoteRenderer,
-                objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+              CallEffectLayer(
+                effect: c.peerEffect,
+                child: RTCVideoView(
+                  c.remoteRenderer,
+                  objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                ),
               )
             else
               _avatarBackground(user?.image ?? ''),
@@ -208,11 +214,15 @@ class _CallPageState extends State<CallPage> {
                     child: SizedBox(
                       width: 110,
                       height: 160,
-                      child: RTCVideoView(
-                        c.localRenderer,
-                        mirror: true,
-                        objectFit:
-                            RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                      child: CallEffectLayer(
+                        effect: c.myEffect,
+                        emojiSize: 16,
+                        child: RTCVideoView(
+                          c.localRenderer,
+                          mirror: true,
+                          objectFit:
+                              RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                        ),
                       ),
                     ),
                   ),
@@ -335,6 +345,20 @@ class _CallPageState extends State<CallPage> {
             on: !c.micOff,
           ),
           if (c.video) icon(Icons.cameraswitch_outlined, c.switchCamera),
+          if (c.video)
+            icon(
+              Icons.auto_awesome_outlined,
+              () => showCallEffectsSheet(
+                context,
+                current: c.myEffect,
+                onPick: c.setEffect,
+                background: c.backgroundSupported ? c.myBackground : null,
+                onBackground: c.setBackground,
+              ),
+              on:
+                  c.myEffect != CallEffect.none ||
+                  c.myBackground != CallBackground.none,
+            ),
           icon(
             c.speakerOn ? Icons.volume_up_outlined : Icons.volume_off_outlined,
             c.toggleSpeaker,

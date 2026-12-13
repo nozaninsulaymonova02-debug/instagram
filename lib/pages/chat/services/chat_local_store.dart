@@ -13,6 +13,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:team3/shared/token/token_storage.dart';
 
 class ChatLocalStore {
   final String userId;
@@ -92,6 +93,16 @@ class ChatLocalStore {
   Future<Map<int, String>> pinnedMessages() => _map('pinned_messages');
   Future<void> savePinnedMessages(Map<int, String> m) =>
       _saveMap('pinned_messages', m);
+
+  // ▶ ЧАТҲОИ «УМУМӢ» (корбар аз «Асосӣ» гузаронид).
+  Future<Set<int>> generalChats() => _ids('general');
+  Future<void> saveGeneralChats(Set<int> ids) => _saveIds('general', ids);
+
+  // ▶ Аккаунт кушода аст? (Танзимот → Конфиденсиалӣ → «Закрытый аккаунт»;
+  //   ҳамон калиди SharedPreferences, ки саҳифаи settings менависад.)
+  Future<bool> isPublicAccount() async =>
+      !((await _p).getBool('settings.${TokenStorage.userId}.private_account') ??
+          false);
 
   // --- Дархостҳо: чатҳое, ки корбар қабул кард ---
   // ▶ Дархостҳое, ки "Қабул" шудаанд.

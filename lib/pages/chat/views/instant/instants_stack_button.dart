@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
+import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
 import 'package:team3/pages/chat/views/instant/instants_feed_page.dart';
 import 'package:team3/pages/chat/views/instant/instants_pager_page.dart';
 import 'package:team3/shared/i18n/app_language.dart';
@@ -42,16 +43,19 @@ class InstantsStackButton extends StatelessWidget {
           child: GestureDetector(
             // Акси дӯстон ҳаст → рост ба дидан (swipe); нест → саҳифаи
             // "Аксҳои фаврӣ" (акси нав, архив).
+            // Акс нест → рост камера (дар web — саҳифаи «Аксҳои фаврӣ»).
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => items.isEmpty
-                    ? const InstantsFeedPage()
-                    : const InstantsPagerPage(),
+                builder: (_) => items.isNotEmpty
+                    ? const InstantsPagerPage()
+                    : instantCameraAvailable
+                    ? const InstantCameraPage()
+                    : const InstantsFeedPage(),
               ),
             ),
             child: SizedBox(
-              width: 92,
-              height: 104,
+              width: 106,
+              height: 120,
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
@@ -114,8 +118,8 @@ class InstantsStackButton extends StatelessWidget {
       child: Transform.rotate(
         angle: angle * math.pi / 180,
         child: Container(
-          width: 62,
-          height: 82,
+          width: 72,
+          height: 94,
           decoration: BoxDecoration(
             color: ChatColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -139,7 +143,7 @@ class InstantsStackButton extends StatelessWidget {
               ? Icon(
                   Icons.photo_camera_outlined,
                   color: ChatColors.hint,
-                  size: 26,
+                  size: 30,
                 )
               : null,
         ),

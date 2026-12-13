@@ -71,35 +71,83 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final tabs = widget.tabs ?? _tabs;
+    // Дар Reels — сатри ҳамвор (видео то меню); дар дигар табҳо —
+    // ҳаби мудаввари шинокунанда мисли Instagram-и нав.
+    final flat = _tab == 1;
     return Scaffold(
+      // Ҳаб болои саҳифа «шино мекунад»; баландии он ба padding.bottom илова мешавад.
+      extendBody: !flat,
       body: IndexedStack(index: _tab, children: tabs),
-      // Менюи ҳамвор мисли Instagram — саҳифаро намепӯшонад.
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              children: [
-                for (var i = 0; i < tabs.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _select(i),
-                      child: Center(child: _button(i, selected: i == _tab)),
-                    ),
-                  ),
-              ],
+      bottomNavigationBar: flat ? _flatBar(tabs.length) : _pillBar(tabs.length),
+    );
+  }
+
+  Row _items(int count) => Row(
+    children: [
+      for (var i = 0; i < count; i++)
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _select(i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              // Таби интихобшуда дар ҳаб заминаи равшантар мегирад.
+              decoration: BoxDecoration(
+                color: i == _tab && _tab != 1
+                    ? AppColors.inputFill
+                    : AppColors.transparent,
+                borderRadius: BorderRadius.circular(26),
+              ),
+              child: Center(child: _button(i, selected: i == _tab)),
             ),
           ),
         ),
+    ],
+  );
+
+  /// Reels: менюи ҳамвор, саҳифаро намепӯшонад.
+  Widget _flatBar(int count) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.background,
+      border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: SizedBox(height: 52, child: _items(count)),
+    ),
+  );
+
+  /// Дигар табҳо: ҳаби мудаввари шинокунанда.
+  Widget _pillBar(int count) => SafeArea(
+    minimum: const EdgeInsets.only(bottom: AppSizes.m),
+    child: Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        // Дар экрани васеъ (компютер) ҳаб дар марказ мемонад.
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Container(
+          height: 62,
+          // `top` — фосила байни охирин сатри саҳифа ва ҳаб (дар ҳамаи табҳо:
+          // баландии ҳаб бо ин фосила ба padding.bottom-и саҳифа илова мешавад).
+          margin: const EdgeInsets.fromLTRB(
+            AppSizes.l,
+            AppSizes.m,
+            AppSizes.l,
+            0,
+          ),
+          padding: const EdgeInsets.all(AppSizes.s - 2),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: AppColors.divider, width: 0.5),
+            boxShadow: [BoxShadow(color: AppColors.overlay, blurRadius: 16)],
+          ),
+          child: _items(count),
+        ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _button(int i, {required bool selected}) {
     if (i == 4) {

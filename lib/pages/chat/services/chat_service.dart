@@ -92,6 +92,27 @@ class ChatService {
         body: {'comment': text, 'postId': postId},
       );
 
+  // ▶ НОМ ВА АКСИ КОРБАР аз рӯи id (сервер дар шарҳҳо userName = null медиҳад).
+  static final Map<String, ({String name, String image})> _briefCache = {};
+
+  Future<({String name, String image})?> getUserBrief(String userId) async {
+    if (userId.isEmpty) return null;
+    final hit = _briefCache[userId];
+    if (hit != null) return hit;
+    final res = await _api.get<dynamic>(
+      '/UserProfile/get-user-profile-by-id',
+      query: {'id': userId},
+    );
+    if (!res.isSuccess || res.data is! Map) return null;
+    final d = res.data as Map;
+    final brief = (
+      name: (d['userName'] ?? '').toString(),
+      image: (d['image'] ?? '').toString(),
+    );
+    if (brief.name.isNotEmpty) _briefCache[userId] = brief;
+    return brief;
+  }
+
   // ▶ НЕСТ КАРДАНИ ШАРҲ.
   Future<ApiResponse<dynamic>> deleteComment(int commentId) => _api
       .delete<dynamic>('/Post/delete-comment', query: {'commentId': commentId});

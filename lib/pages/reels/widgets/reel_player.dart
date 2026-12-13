@@ -8,8 +8,8 @@ import 'package:video_player/video_player.dart';
 /// Видеои як reel.
 ///
 /// - Танҳо вақте [isActive] ва таби Reels намоён аст, бозӣ мекунад.
-///   `IndexedStack`-и менюи поён барои табҳои пинҳон `TickerMode`-ро хомӯш мекунад —
-///   бо ҳамин видео дар таби дигар қатъ мешавад.
+///   Таби дигар интихоб шавад (`Visibility.of` → false) ё саҳифаи дигар
+///   болояш кушода шавад — видео ва овоз қатъ мешаванд.
 /// - Як зарба — овоз, нигоҳ доштан — таваққуф, ду зарба — [onDoubleTap] (лайк).
 class ReelPlayer extends StatefulWidget {
   const ReelPlayer({
@@ -60,10 +60,13 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Таби Reels пинҳон шуд (масалан ба Профил гузаштем) — видео бояд қатъ
-    // шавад. IndexedStack-и нав инро бо Visibility.of хабар медиҳад, на TickerMode.
+    // IndexedStack-и менюи поён таби пинҳонро TickerMode хомӯш НАМЕКУНАД —
+    // танҳо Visibility.of(context) false мешавад. Саҳифаи дигар болои Reels
+    // кушода шавад (профил, чат) — route дигар current нест.
     _tabVisible =
-        TickerMode.valuesOf(context).enabled && Visibility.of(context);
+        TickerMode.valuesOf(context).enabled &&
+        Visibility.of(context) &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
     _sync();
   }
 
@@ -166,7 +169,8 @@ class _ReelPlayerState extends State<ReelPlayer>
         fit: StackFit.expand,
         children: [
           ColoredBox(
-            color: AppColors.dark,
+            // Атрофи видеои уфуқӣ — ҳамон ранги заминаи Reels.
+            color: AppColors.background,
             child: c == null
                 ? Center(
                     child: _failed

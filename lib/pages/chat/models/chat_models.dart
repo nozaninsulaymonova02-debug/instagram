@@ -10,6 +10,7 @@ import 'package:team3/shared/i18n/app_language.dart';
 // матни паём бо аломатҳо навишта мешаванд: "↪", "⚡instant", "🔗", "📍loc:".
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
 // ==========================================================
+import 'dart:convert';
 
 // ▶ КОРБАР (id, логин, ном, сурат).
 /// Корбари кӯтоҳ (дар рӯйхати чат ва "Паёми нав").
@@ -285,9 +286,18 @@ class ChatMessage {
 
   // Мисли typing/seen: сервер ё клавиатура метавонад фосила ё "️" (📝️)
   // илова кунад — бе онҳо месанҷем, то заметка ҳеҷ гоҳ ҳамчун код намонад.
-  bool get isNote => _plain.startsWith(noteMark.replaceAll('️', ''));
+  // Барномаҳои дигар бо ҳамин сервер заметкаро ҳамчун [[note]]{"t":"..."}
+  // мефиристанд — онро ҳам заметка мешуморем.
+  static const otherNoteMark = '[[note]]';
+
+  bool get isNote =>
+      _plain.startsWith(noteMark.replaceAll('️', '')) ||
+      _plain.startsWith(otherNoteMark);
 
   String get notePayload {
+    if (_plain.startsWith(otherNoteMark)) {
+      return _plain.substring(otherNoteMark.length);
+    }
     if (!isNote) return '';
     // Аз матни аслӣ (emoji-ҳои дохили заметка бетағйир мемонанд).
     final start = text.indexOf(':');
@@ -571,8 +581,14 @@ class ChatMessage {
   // Барномаи дигари гурӯҳ нишонаҳоро бо аломати ноаёни U+2063 менависад:
   //  «⁣reel:46», «⁣post:12», «⁣react:N:❤️», «⁣voice:7», «⁣call:a:missed:0».
   // Онҳоро ба формати худамон мегардонем, то ҳамчун корт/занг/реаксия намоён шаванд.
-  static String normalizeText(String raw, int id) {
+  static String normalizeText(String raw, int id, [DateTime? date]) {
     final t = raw.replaceAll(RegExp('^[⁣​‌‍⁠﻿]+'), '');
+    // Заметкаи барномаи дигар: «[[note]]{"t":"матн"}» → «📝note:{…}».
+    if (t.startsWith(_otherNoteMark)) return _otherNote(t, date);
+    if (t.startsWith(_otherCallMark)) return _fromForeignCall(t, id);
+    // Дигар нишонаҳои техникии он барнома («[[…]]{…}») — пинҳон:
+    // ҳамчун сигнали занг, ки дар чат нишон дода намешавад.
+    if (RegExp(r'^\[\[\w+\]\]').hasMatch(t)) return '${callMark}x$id:foreign';
     if (t == raw) return raw;
     if (RegExp(r'^(?:reel|post|story):\d+').hasMatch(t)) return '$shareMark$t';
     if (t.startsWith('react:')) return '💟$t';
@@ -585,22 +601,112 @@ class ChatMessage {
     return t;
   }
 
-  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
-    messageId: j['messageId'] as int,
-    chatId: j['chatId'] as int,
-    userId: j['userId']?.toString() ?? '',
-    userName: j['userName']?.toString() ?? '',
-    userImage: j['userImage']?.toString() ?? '',
-    text: normalizeText(
-      j['messageText']?.toString() ?? '',
-      j['messageId'] as int,
-    ),
-    file: j['file']?.toString(),
+  static const _otherNoteMark = '[[note]]';
+
+  // ---------------- Занг бо барномаи дигари гурӯҳ ----------------
+  // Он барнома: «[[call]]{"t":"offer","id":"…","v":true,"sdp":"v=0…"}».
+  // Мо дохилан «📞call:<id>:offer:v\n{"sdp":…,"type":"offer"}» дорем —
+  // ҳангоми гирифтан ба формати мо, ҳангоми фиристодан ба формати онҳо.
+  static const _otherCallMark = '[[call]]';
+
+  static String _fromForeignCall(String t, int msgId) {
+    Map<String, dynamic>? j;
+    try {
+      final d = jsonDecode(t.substring(_otherCallMark.length));
+      if (d is Map<String, dynamic>) j = d;
+    } catch (_) {}
+    final id = (j?['id'] ?? '').toString().replaceAll(':', '');
+    if (j == null || id.isEmpty) return '${callMark}x$msgId:foreign';
+    final kind = (j['t'] ?? '').toString().toLowerCase();
+    final sdp = j['sdp']?.toString();
+    switch (kind) {
+      case 'offer' when sdp != null:
+        final v = j['v'] == true || j['video'] == true;
+        return '$callMark$id:offer:${v ? 'v' : 'a'}\n'
+            '${jsonEncode({'sdp': sdp, 'type': 'offer'})}';
+      case 'answer' when sdp != null:
+        return '$callMark$id:answer\n${jsonEncode({'sdp': sdp, 'type': 'answer'})}';
+      case 'decline' || 'reject' || 'busy':
+        return '$callMark$id:decline';
+      case 'end' || 'hangup' || 'bye' || 'cancel':
+        return '$callMark$id:end';
+    }
+    return '$callMark$id:foreign';
+  }
+
+  /// Сигнали занги мо → формати барномаи дигар (null — тарҷума лозим нест:
+  /// fx, start ва ғ. танҳо барои барномаи мо).
+  static String? toForeignCall(String ours) {
+    if (!ours.startsWith(callMark)) return null;
+    final nl = ours.indexOf('\n');
+    final head = (nl < 0 ? ours : ours.substring(0, nl)).substring(
+      callMark.length,
+    );
+    final p = head.split(':');
+    if (p.length < 2) return null;
+    final id = p[0];
+    String? sdp;
+    if (nl >= 0) {
+      try {
+        sdp = (jsonDecode(ours.substring(nl + 1)) as Map)['sdp']?.toString();
+      } catch (_) {}
+    }
+    final Map<String, dynamic> j = switch (p[1]) {
+      'offer' => {
+        't': 'offer',
+        'id': id,
+        'v': p.length > 2 && p[2] == 'v',
+        'sdp': sdp,
+      },
+      'answer' => {'t': 'answer', 'id': id, 'sdp': sdp},
+      'decline' => {'t': 'decline', 'id': id},
+      'end' => {'t': 'end', 'id': id},
+      _ => const {},
+    };
+    if (j.isEmpty) return null;
+    return '$_otherCallMark${jsonEncode(j)}';
+  }
+
+  /// Сатри таърихи занг дар формати умумӣ: «⁣call:v:missed:0» / «⁣call:a:ended:75»
+  /// (барномаи дигар онро ҳамчун корти занг нишон медиҳад, мо — ҳам).
+  static String encodeCallLog({required bool video, required int seconds}) =>
+      '⁣call:${video ? 'v' : 'a'}:${seconds <= 0 ? 'missed' : 'ended'}:$seconds';
+
+  // ▶ «[[note]]{"t":"aaa"}» → заметкаи мо. Вақт нест → вақти паём (24 соат аз он).
+  //   Холӣ («[[note]]» / {"t":""}) → заметка нест карда шуд.
+  static String _otherNote(String t, DateTime? date) {
+    final rest = t.substring(_otherNoteMark.length).trim();
+    var text = rest;
+    Map<String, dynamic>? j;
+    try {
+      final d = jsonDecode(rest);
+      if (d is Map<String, dynamic>) j = d;
+    } catch (_) {}
+    if (j != null) text = (j['t'] ?? j['text'] ?? '').toString();
+    if (text.trim().isEmpty) return noteMark;
+    return '$noteMark${jsonEncode({'text': text, 'color': j?['color'] is int ? j!['color'] : 0, 'createdAt': (j?['createdAt'] ?? (date ?? DateTime.now()).toIso8601String()).toString()})}';
+  }
+
+  factory ChatMessage.fromJson(Map<String, dynamic> j) {
     // Сервер дар API "sendMassageDate" навиштааст.
-    date:
+    final date =
         DateTime.tryParse(j['sendMassageDate']?.toString() ?? '')?.toLocal() ??
-        DateTime.now(),
-  );
+        DateTime.now();
+    return ChatMessage(
+      messageId: j['messageId'] as int,
+      chatId: j['chatId'] as int,
+      userId: j['userId']?.toString() ?? '',
+      userName: j['userName']?.toString() ?? '',
+      userImage: j['userImage']?.toString() ?? '',
+      text: normalizeText(
+        j['messageText']?.toString() ?? '',
+        j['messageId'] as int,
+        date,
+      ),
+      file: j['file']?.toString(),
+      date: date,
+    );
+  }
 }
 
 // ▶ Навъи мубодила: пост, reels, ҳикоя.
