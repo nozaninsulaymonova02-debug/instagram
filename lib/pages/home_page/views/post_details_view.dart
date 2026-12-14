@@ -45,7 +45,7 @@ class _PostDetailsViewState extends State<PostDetailsView> {
 
   void _reply(CommentModel c) {
     _replyTarget = c;
-    final mention = '@${c.userName} ';
+    final mention = c.userName.isEmpty ? '' : '@${c.userName} ';
     _input.value = TextEditingValue(
       text: mention,
       selection: TextSelection.collapsed(offset: mention.length),

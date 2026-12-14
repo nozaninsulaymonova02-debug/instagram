@@ -161,7 +161,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
 
   /// «Reply»: майдон бо `@ном ` пур мешавад ва клавиатура мекушояд.
   void _reply(ReelCommentModel c) {
-    final mention = '@${c.userName} ';
+    final mention = c.userName.isEmpty ? '' : '@${c.userName} ';
     setState(() {
       _replyTo = c.userName;
       _replyToId = c.id;
@@ -391,7 +391,9 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
         children: [
           Expanded(
             child: Text(
-              tr('Replying to @$_replyTo', 'Ответ @$_replyTo'),
+              _replyTo!.isEmpty
+                  ? tr('Replying to comment', 'Ответ на комментарий')
+                  : tr('Replying to @$_replyTo', 'Ответ @$_replyTo'),
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.secondary,
             ),
