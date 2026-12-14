@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
@@ -45,6 +47,30 @@ class ReelItem extends StatefulWidget {
 class _ReelItemState extends State<ReelItem> {
   bool _captionExpanded = false;
 
+  /// Пас аз repost — пуфаки «Add a thought…» бо avatar (мисли Instagram).
+  bool _thought = false;
+  Timer? _thoughtTimer;
+
+  @override
+  void dispose() {
+    _thoughtTimer?.cancel();
+    super.dispose();
+  }
+
+  void _repost() {
+    final wasReposted = widget.reel.isReposted;
+    widget.onRepost();
+    _thoughtTimer?.cancel();
+    if (wasReposted) {
+      setState(() => _thought = false);
+      return;
+    }
+    setState(() => _thought = true);
+    _thoughtTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _thought = false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final reel = widget.reel;
@@ -69,6 +95,17 @@ class _ReelItemState extends State<ReelItem> {
           ),
         ),
         Positioned(
+          left: AppSizes.l,
+          bottom: 150,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _thought ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const _ThoughtBubble(),
+            ),
+          ),
+        ),
+        Positioned(
           right: AppSizes.xs,
           bottom: AppSizes.l,
           child: _Actions(
@@ -76,7 +113,7 @@ class _ReelItemState extends State<ReelItem> {
             onLike: widget.onLike,
             onComments: widget.onComments,
             onShare: widget.onShare,
-            onRepost: widget.onRepost,
+            onRepost: _repost,
             onSave: widget.onSave,
           ),
         ),
@@ -133,9 +170,16 @@ class _Actions extends StatelessWidget {
         ),
         _ActionButton(
           icon: AppIcons.repost,
-          color: reel.isReposted
-              ? AppColors.onDark.withValues(alpha: 0.65)
-              : AppColors.onDark,
+          // Repost шуд — стрелкаҳо бо ✓ дар мобайн (мисли Instagram).
+          glyph: reel.isReposted
+              ? const Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(AppIcons.repost, color: AppColors.onDark, size: 31),
+                    Icon(Icons.check_rounded, color: AppColors.onDark, size: 13),
+                  ],
+                )
+              : null,
           label: reel.isReposted ? '1' : '',
           onTap: onRepost,
         ),
@@ -214,8 +258,11 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     this.label = '',
     this.color = AppColors.onDark,
+    this.glyph,
   });
 
+  /// Агар дода шавад — ба ҷои [icon] нишон дода мешавад.
+  final Widget? glyph;
   final IconData icon;
   final VoidCallback onTap;
   final String label;
@@ -223,7 +270,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconWidget = Icon(icon, color: color, size: 31);
+    final iconWidget = glyph ?? Icon(icon, color: color, size: 31);
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -400,6 +447,63 @@ class _Info extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// «Add a thought…» болои avatar-и ман бо нишони repost.
+class _ThoughtBubble extends StatelessWidget {
+  const _ThoughtBubble();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.onDark.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            tr('Add a thought...', 'Добавьте мысль...'),
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const AvatarView(image: '', size: 72),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primary,
+                    border: Border.all(color: AppColors.onDark, width: 1.5),
+                  ),
+                  child: const Icon(
+                    AppIcons.repost,
+                    color: AppColors.onDark,
+                    size: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
