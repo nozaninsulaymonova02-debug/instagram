@@ -1,4 +1,5 @@
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 
 /// Як reel аз `/Post/get-reels`.
 ///
@@ -93,6 +94,7 @@ class ReelCommentModel {
     required this.userImage,
     required this.text,
     required this.date,
+    this.parentId,
   });
 
   final int id;
@@ -100,6 +102,9 @@ class ReelCommentModel {
   final String userImage;
   final String text;
   final DateTime? date;
+
+  /// id-и шарҳе, ки ба он ҷавоб дода шудааст (нишонаи ноаён дар матн).
+  final int? parentId;
 
   /// Like-и ман (дар дастгоҳ, ниг. CommentLikeStorage).
   bool isLiked = false;
@@ -122,7 +127,12 @@ class ReelCommentModel {
         id: JsonReader.integer(json, const ['postCommentId', 'id']),
         userName: JsonReader.string(json, const ['userName']),
         userImage: JsonReader.avatar(json),
-        text: JsonReader.string(json, const ['comment', 'text']),
+        text: ReplyMarker.strip(
+          JsonReader.string(json, const ['comment', 'text']),
+        ),
         date: JsonReader.date(json, const ['dateCommented']),
+        parentId: ReplyMarker.parentOf(
+          JsonReader.string(json, const ['comment', 'text']),
+        ),
       );
 }

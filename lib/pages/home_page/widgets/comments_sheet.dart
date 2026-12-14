@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/comment_model.dart';
 import 'package:team3/pages/home_page/view_models/post_details_view_model.dart';
@@ -72,6 +73,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   final _expanded = <int>{};
+
+  /// Шарҳи мушаххасе, ки ба он «Reply» зада шуд.
+  CommentModel? _replyTarget;
   double _extent = _initial;
 
   @override
@@ -83,6 +87,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   /// «Reply» → «@username » дар майдон ва клавиатура мебарояд.
   void _reply(CommentModel c) {
+    _replyTarget = c;
     final mention = '@${c.userName} ';
     _input.value = TextEditingValue(
       text: mention,
@@ -168,7 +173,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             ),
                             Expanded(child: _list(context, vm, scroll)),
                             CommentInput(
-                              onSend: vm.addComment,
+                              onSend: (text) async {
+                                final target = _replyTarget;
+                                final ok = await vm.addComment(
+                                  target == null
+                                      ? text
+                                      : ReplyMarker.attach(text, target.id),
+                                );
+                                if (ok) _replyTarget = null;
+                                return ok;
+                              },
                               isSending: vm.isSending,
                               controller: _input,
                               focusNode: _focus,
@@ -305,8 +319,13 @@ List<_Thread> _threads(List<CommentModel> comments) {
   final children = <int, List<CommentModel>>{};
   final roots = <int>{};
   final lastByUser = <String, CommentModel>{};
+  final byId = <int, CommentModel>{};
   for (final c in ordered) {
-    final parent = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
+    // Аввал — шарҳи мушаххас (нишонаи ноаён), вагарна — аз рӯи ном.
+    final parent =
+        (c.parentId == null ? null : byId[c.parentId!]) ??
+        (c.isReply ? lastByUser[c.mention.toLowerCase()] : null);
+    byId[c.id] = c;
     if (parent != null) {
       (children[parent.id] ??= []).add(c);
     } else {

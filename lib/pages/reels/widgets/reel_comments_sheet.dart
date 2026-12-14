@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
@@ -74,8 +75,13 @@ List<_Thread> _threads(List<ReelCommentModel> comments) {
   final children = <ReelCommentModel, List<ReelCommentModel>>{};
   final roots = <ReelCommentModel>[];
   final lastByUser = <String, ReelCommentModel>{};
+  final byId = <int, ReelCommentModel>{};
   for (final c in ordered) {
-    final parent = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
+    // Аввал — шарҳи мушаххас (нишонаи ноаён), вагарна — аз рӯи ном.
+    final parent =
+        (c.parentId == null ? null : byId[c.parentId!]) ??
+        (c.isReply ? lastByUser[c.mention.toLowerCase()] : null);
+    if (c.id != 0) byId[c.id] = c;
     if (parent != null) {
       (children[parent] ??= []).add(c);
     } else {
@@ -128,6 +134,9 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   /// Ба кӣ ҷавоб медиҳем (`null` — шарҳи оддӣ).
   String? _replyTo;
 
+  /// id-и шарҳи мушаххас, ки ба он ҷавоб медиҳем.
+  int? _replyToId;
+
   /// Шарҳҳое, ки ҷавобҳояшон кушода аст.
   final Set<ReelCommentModel> _expanded = {};
 
@@ -153,7 +162,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   /// «Reply»: майдон бо `@ном ` пур мешавад ва клавиатура мекушояд.
   void _reply(ReelCommentModel c) {
     final mention = '@${c.userName} ';
-    setState(() => _replyTo = c.userName);
+    setState(() {
+      _replyTo = c.userName;
+      _replyToId = c.id;
+    });
     _controller.value = TextEditingValue(
       text: mention,
       selection: TextSelection.collapsed(offset: mention.length),
@@ -162,7 +174,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   }
 
   void _cancelReply() {
-    setState(() => _replyTo = null);
+    setState(() {
+      _replyTo = null;
+      _replyToId = null;
+    });
     _controller.clear();
   }
 
@@ -180,9 +195,11 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       _error = null;
     });
     try {
-      await widget.onSend(text);
+      final to = _replyToId;
+      await widget.onSend(to == null ? text : ReplyMarker.attach(text, to));
       _controller.clear();
       _replyTo = null;
+      _replyToId = null;
     } catch (e) {
       _error = tr('Comment was not sent', 'Комментарий не отправлен');
     } finally {

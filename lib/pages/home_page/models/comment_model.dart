@@ -1,4 +1,5 @@
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 
 class CommentModel {
   CommentModel({
@@ -8,6 +9,7 @@ class CommentModel {
     required this.userImage,
     required this.text,
     required this.createdAt,
+    this.parentId,
   });
 
   final int id;
@@ -16,6 +18,9 @@ class CommentModel {
   final String userImage;
   final String text;
   final DateTime? createdAt;
+
+  /// id-и шарҳе, ки ба он ҷавоб дода шудааст (нишонаи ноаён дар матн).
+  final int? parentId;
 
   /// Сервер «ҷавоб» надорад: ҷавоб — шарҳе, ки бо `@ном` сар мешавад.
   bool get isReply => RegExp(r'^@[^\s@]+').hasMatch(text);
@@ -32,7 +37,12 @@ class CommentModel {
     userId: JsonReader.string(json, const ['userId']),
     userName: JsonReader.string(json, const ['userName']),
     userImage: JsonReader.avatar(json),
-    text: JsonReader.string(json, const ['comment', 'text']),
+    text: ReplyMarker.strip(
+      JsonReader.string(json, const ['comment', 'text']),
+    ),
     createdAt: JsonReader.date(json, const ['dateCommented', 'createdAt']),
+    parentId: ReplyMarker.parentOf(
+      JsonReader.string(json, const ['comment', 'text']),
+    ),
   );
 }
