@@ -87,6 +87,21 @@ class AppTheme {
         ),
       ),
     ),
+    // «Send», «Follow» ва ғ. (FilledButton): кабуд бо матни сафед, мисли Instagram.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onDark,
+        disabledBackgroundColor: AppColors.primaryDisabled,
+        disabledForegroundColor: AppColors.onDark.withValues(alpha: 0.7),
+        textStyle: AppTextStyles.button,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
