@@ -1,4 +1,5 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:team3/pages/reels/services/comment_like_storage.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
@@ -264,7 +265,8 @@ class ReelsViewModel extends BaseViewModel {
         id: 0,
         userName: 'You',
         userImage: '',
-        text: value,
+        text: ReplyMarker.strip(value),
+        parentId: ReplyMarker.parentOf(value),
         date: DateTime.now(),
       ),
     );

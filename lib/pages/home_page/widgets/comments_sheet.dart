@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/comment_model.dart';
 import 'package:team3/pages/home_page/view_models/post_details_view_model.dart';
@@ -72,6 +73,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   final _expanded = <int>{};
+
+  /// Шарҳи мушаххасе, ки ба он «Reply» зада шуд.
+  CommentModel? _replyTarget;
   double _extent = _initial;
 
   @override
@@ -83,6 +87,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   /// «Reply» → «@username » дар майдон ва клавиатура мебарояд.
   void _reply(CommentModel c) {
+    _replyTarget = c;
     final mention = '@${c.userName} ';
     _input.value = TextEditingValue(
       text: mention,
@@ -168,7 +173,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             ),
                             Expanded(child: _list(context, vm, scroll)),
                             CommentInput(
-                              onSend: vm.addComment,
+                              onSend: (text) async {
+                                final target = _replyTarget;
+                                final ok = await vm.addComment(
+                                  target == null
+                                      ? text
+                                      : ReplyMarker.attach(text, target.id),
+                                );
+                                if (ok) _replyTarget = null;
+                                return ok;
+                              },
                               isSending: vm.isSending,
                               controller: _input,
                               focusNode: _focus,
@@ -300,26 +314,42 @@ class _Thread {
 }
 
 List<_Thread> _threads(List<CommentModel> comments) {
-  final threads = <_Thread>[];
-  final lastByUser = <String, _Thread>{};
-  // Ҷавоб пас аз шарҳи асосӣ меояд (аз кӯҳна ба нав), тартиби лента нигоҳ дошта мешавад.
+  // Аз кӯҳна ба нав. Ҳар ҷавоб ба охирин шарҳи/ҷавоби касе, ки @ мешавад, мепайвандад.
   final ordered = [...comments]..sort((a, b) => a.id.compareTo(b.id));
-  final byId = <int, _Thread>{};
+  final children = <int, List<CommentModel>>{};
+  final roots = <int>{};
+  final lastByUser = <String, CommentModel>{};
+  final byId = <int, CommentModel>{};
   for (final c in ordered) {
-    final target = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
-    if (target != null) {
-      target.replies.add(c);
+    // Аввал — шарҳи мушаххас (нишонаи ноаён), вагарна — аз рӯи ном.
+    final parent =
+        (c.parentId == null ? null : byId[c.parentId!]) ??
+        (c.isReply ? lastByUser[c.mention.toLowerCase()] : null);
+    byId[c.id] = c;
+    if (parent != null) {
+      (children[parent.id] ??= []).add(c);
     } else {
-      final t = _Thread(c);
-      byId[c.id] = t;
-      lastByUser[c.userName.toLowerCase()] = t;
+      roots.add(c.id);
+    }
+    if (c.userName.isNotEmpty) lastByUser[c.userName.toLowerCase()] = c;
+  }
+  // Ҷавобҳо бевосита зери ҷавобе, ки ба он ҷавоб дода шуд (DFS).
+  void collect(CommentModel c, List<CommentModel> out) {
+    for (final r in children[c.id] ?? const <CommentModel>[]) {
+      out.add(r);
+      collect(r, out);
     }
   }
-  for (final c in comments) {
-    final t = byId[c.id];
-    if (t != null) threads.add(t);
-  }
-  return threads;
+
+  return [
+    for (final c in comments)
+      if (roots.contains(c.id))
+        (_Thread(c)..replies.addAll(() {
+          final out = <CommentModel>[];
+          collect(c, out);
+          return out;
+        }())),
+  ];
 }
 
 class _RepliesToggle extends StatelessWidget {

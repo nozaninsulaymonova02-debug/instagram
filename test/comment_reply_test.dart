@@ -1,3 +1,4 @@
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
@@ -57,6 +58,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '@sara ташаккур');
     await tester.tap(find.text('Post'));
     await tester.pump();
-    expect(sent, ['@sara ташаккур']);
+    expect(sent.map(ReplyMarker.strip), ['@sara ташаккур']);
+    expect(ReplyMarker.parentOf(sent.first), isNotNull);
   });
 }

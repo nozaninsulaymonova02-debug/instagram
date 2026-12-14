@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/helpers/reply_marker.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/comment_model.dart';
 import 'package:team3/pages/home_page/view_models/post_details_view_model.dart';
@@ -40,7 +41,10 @@ class _PostDetailsViewState extends State<PostDetailsView> {
   }
 
   /// «Ответить» → «@username » дар майдон ва клавиатура мебарояд.
+  CommentModel? _replyTarget;
+
   void _reply(CommentModel c) {
+    _replyTarget = c;
     final mention = '@${c.userName} ';
     _input.value = TextEditingValue(
       text: mention,
@@ -136,7 +140,16 @@ class _PostDetailsViewState extends State<PostDetailsView> {
                         ),
                       ),
                       CommentInput(
-                        onSend: vm.addComment,
+                        onSend: (text) async {
+                          final target = _replyTarget;
+                          final ok = await vm.addComment(
+                            target == null
+                                ? text
+                                : ReplyMarker.attach(text, target.id),
+                          );
+                          if (ok) _replyTarget = null;
+                          return ok;
+                        },
                         isSending: vm.isSending,
                         controller: _input,
                         focusNode: _focus,
