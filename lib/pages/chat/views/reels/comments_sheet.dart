@@ -213,8 +213,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             const SizedBox(width: 10),
             Text(
               open
-                  ? 'Пинҳон кардани ҷавобҳо'
-                  : 'Дидани ${t.replies.length} ҷавоб',
+                  ? tr('Hide replies', 'Скрыть ответы')
+                  : tr('View ${t.replies.length} replies', 'Показать ответы (${t.replies.length})'),
               style: TextStyle(
                 color: ChatColors.textSecondary,
                 fontSize: 12,
@@ -289,7 +289,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   GestureDetector(
                     onTap: () => _reply(c),
                     child: Text(
-                      'Ҷавоб додан',
+                      tr('Reply', 'Ответить'),
                       style: TextStyle(
                         color: ChatColors.textSecondary,
                         fontSize: 12,
@@ -302,7 +302,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             ),
             if (mine)
               IconButton(
-                tooltip: 'Нест кардан',
+                tooltip: tr('Delete', 'Удалить'),
                 icon: Icon(
                   Icons.delete_outline,
                   size: 18,
@@ -324,7 +324,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       children: [
         Expanded(
           child: Text(
-            'Ҷавоб ба @${_replyTo!.userName}',
+            tr('Replying to @${_replyTo!.userName}', 'Ответ @${_replyTo!.userName}'),
             style: TextStyle(color: ChatColors.textSecondary, fontSize: 13),
           ),
         ),

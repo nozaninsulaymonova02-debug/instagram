@@ -28,9 +28,9 @@ class RepostStorage {
 
   /// Навтарин аввал.
   static Future<List<RepostEntry>> all() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_key);
-    if (raw == null || raw.isEmpty) return [];
     try {
+      final raw = (await SharedPreferences.getInstance()).getString(_key);
+      if (raw == null || raw.isEmpty) return [];
       return [
         for (final j in jsonDecode(raw) as List)
           RepostEntry.fromJson(Map<String, dynamic>.from(j as Map)),

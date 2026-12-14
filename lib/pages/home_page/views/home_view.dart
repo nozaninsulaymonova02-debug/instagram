@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
+import 'package:team3/pages/home_page/views/notifications_view.dart';
 import 'package:team3/pages/home_page/widgets/comments_sheet.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -70,11 +71,42 @@ class _HomeViewState extends State<HomeView> {
             icon: const Icon(Icons.add, size: 32),
             onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
           ),
-          title: Text('Instagram', style: AppTextStyles.logo),
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Instagram', style: AppTextStyles.logo),
+              const SizedBox(width: 4),
+              const Icon(AppIcons.chevronDown, size: 14),
+            ],
+          ),
           actions: [
             IconButton(
-              icon: const Icon(AppIcons.like, size: AppSizes.icon + 3),
-              onPressed: () {},
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(AppIcons.like, size: AppSizes.icon + 3),
+                  if (vm.unreadNotifications > 0)
+                    Positioned(
+                      top: 0,
+                      right: -1,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: const BoxDecoration(
+                          color: AppColors.like,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NotificationsView()),
+                );
+                vm.refreshNotifications(fetch: false);
+              },
             ),
             const SizedBox(width: AppSizes.xs),
           ],
@@ -138,6 +170,7 @@ class _HomeViewState extends State<HomeView> {
             onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => showShareSheet(context, postId: post.id),
+            onRepost: () => vm.toggleRepost(post),
             onOpenReel: () => Navigator.pushNamed(
               context,
               AppRoutes.reels,

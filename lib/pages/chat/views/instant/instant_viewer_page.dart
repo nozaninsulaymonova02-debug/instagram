@@ -573,9 +573,9 @@ class _InstantViewerPageState extends State<InstantViewerPage> {
                       ),
                     ),
                     icon: const Icon(Icons.photo_camera),
-                    label: const Text(
-                      'Акси нав',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    label: Text(
+                      tr('New photo', 'Новое фото'),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     onPressed: widget.onNewPhoto,
                   ),

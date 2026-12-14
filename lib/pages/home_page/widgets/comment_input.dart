@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
@@ -181,7 +182,21 @@ class _CommentInputState extends State<CommentInput> {
                                   ),
                                 ),
                               ),
+                            )
+                          else ...[
+                            Icon(
+                              AppIcons.image,
+                              size: 26,
+                              color: AppColors.textPrimary,
                             ),
+                            const SizedBox(width: AppSizes.m),
+                            Icon(
+                              AppIcons.smile,
+                              size: 26,
+                              color: AppColors.textPrimary,
+                            ),
+                            const SizedBox(width: AppSizes.m),
+                          ],
                         ],
                       ),
                     ),

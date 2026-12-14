@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
@@ -45,6 +47,30 @@ class ReelItem extends StatefulWidget {
 class _ReelItemState extends State<ReelItem> {
   bool _captionExpanded = false;
 
+  /// Пас аз repost — пуфаки «Add a thought…» бо avatar (мисли Instagram).
+  bool _thought = false;
+  Timer? _thoughtTimer;
+
+  @override
+  void dispose() {
+    _thoughtTimer?.cancel();
+    super.dispose();
+  }
+
+  void _repost() {
+    final wasReposted = widget.reel.isReposted;
+    widget.onRepost();
+    _thoughtTimer?.cancel();
+    if (wasReposted) {
+      setState(() => _thought = false);
+      return;
+    }
+    setState(() => _thought = true);
+    _thoughtTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _thought = false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final reel = widget.reel;
@@ -69,6 +95,17 @@ class _ReelItemState extends State<ReelItem> {
           ),
         ),
         Positioned(
+          left: AppSizes.l,
+          bottom: 150,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _thought ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: const _ThoughtBubble(),
+            ),
+          ),
+        ),
+        Positioned(
           right: AppSizes.xs,
           bottom: AppSizes.l,
           child: _Actions(
@@ -76,7 +113,7 @@ class _ReelItemState extends State<ReelItem> {
             onLike: widget.onLike,
             onComments: widget.onComments,
             onShare: widget.onShare,
-            onRepost: widget.onRepost,
+            onRepost: _repost,
             onSave: widget.onSave,
           ),
         ),
@@ -133,9 +170,16 @@ class _Actions extends StatelessWidget {
         ),
         _ActionButton(
           icon: AppIcons.repost,
-          color: reel.isReposted
-              ? AppColors.onDark.withValues(alpha: 0.65)
-              : AppColors.onDark,
+          // Repost шуд — стрелкаҳо бо ✓ дар мобайн (мисли Instagram).
+          glyph: reel.isReposted
+              ? const Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(AppIcons.repost, color: AppColors.onDark, size: 31),
+                    Icon(Icons.check_rounded, color: AppColors.onDark, size: 13),
+                  ],
+                )
+              : null,
           label: reel.isReposted ? '1' : '',
           onTap: onRepost,
         ),
@@ -214,8 +258,11 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     this.label = '',
     this.color = AppColors.onDark,
+    this.glyph,
   });
 
+  /// Агар дода шавад — ба ҷои [icon] нишон дода мешавад.
+  final Widget? glyph;
   final IconData icon;
   final VoidCallback onTap;
   final String label;
@@ -223,7 +270,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconWidget = Icon(icon, color: color, size: 31);
+    final iconWidget = glyph ?? Icon(icon, color: color, size: 31);
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -268,6 +315,53 @@ class _Info extends StatelessWidget {
   final VoidCallback onFollow;
   final VoidCallback onOpenProfile;
 
+  /// «Following» → меню: See shared activity · Mute · Unfollow (мисли Instagram).
+  Future<void> _showFollowingMenu(BuildContext button) async {
+    final box = button.findRenderObject() as RenderBox;
+    final overlay =
+        Overlay.of(button).context.findRenderObject() as RenderBox;
+    final origin = box.localToGlobal(Offset.zero, ancestor: overlay);
+    final choice = await showMenu<String>(
+      context: button,
+      color: AppColors.surface,
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      position: RelativeRect.fromLTRB(
+        origin.dx,
+        origin.dy - 170,
+        overlay.size.width - origin.dx - box.size.width,
+        overlay.size.height - origin.dy,
+      ),
+      items: [
+        PopupMenuItem(
+          value: 'activity',
+          child: Text(
+            tr('See shared activity', 'Общая активность'),
+            style: AppTextStyles.body.copyWith(fontSize: 16),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'mute',
+          child: Text(
+            tr('Mute', 'Скрыть'),
+            style: AppTextStyles.body.copyWith(fontSize: 16),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'unfollow',
+          child: Text(
+            tr('Unfollow', 'Отписаться'),
+            style: AppTextStyles.body.copyWith(
+              fontSize: 16,
+              color: AppColors.error,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (choice == 'unfollow') onFollow();
+  }
+
   @override
   Widget build(BuildContext context) {
     final caption = reel.content;
@@ -294,18 +388,33 @@ class _Info extends StatelessWidget {
             Flexible(
               child: GestureDetector(
                 onTap: onOpenProfile,
-                child: Text(
-                  reel.userName,
-                  overflow: TextOverflow.ellipsis,
-                  style: userStyle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reel.userName,
+                      overflow: TextOverflow.ellipsis,
+                      style: userStyle,
+                    ),
+                    Text(
+                      '♫ ${reel.userName} · ${tr('Original audio', 'Оригинальный звук')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.onDark.copyWith(fontSize: 12.5),
+                    ),
+                  ],
                 ),
               ),
             ),
             const SizedBox(width: AppSizes.l),
             if (reel.userId.isNotEmpty)
-              GestureDetector(
-                onTap: onFollow,
-                child: Container(
+              Builder(
+                builder: (btn) => GestureDetector(
+                  // Follow болои он «Following» шуд — пахш меню мекушояд (Unfollow).
+                  onTap: reel.isFollowing
+                      ? () => _showFollowingMenu(btn)
+                      : onFollow,
+                  child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSizes.l,
                     vertical: 6,
@@ -320,6 +429,7 @@ class _Info extends StatelessWidget {
                         : tr('Follow', 'Подписаться'),
                     style: userStyle.copyWith(fontSize: 14),
                   ),
+                ),
                 ),
               ),
           ],
@@ -337,54 +447,64 @@ class _Info extends StatelessWidget {
             ),
           ),
         ],
-        if (_likesLine.isNotEmpty) ...[
-          const SizedBox(height: AppSizes.s),
-          Row(
+      ],
+    );
+  }
+}
+
+/// «Add a thought…» болои avatar-и ман бо нишони repost.
+class _ThoughtBubble extends StatelessWidget {
+  const _ThoughtBubble();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.onDark.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            tr('Add a thought...', 'Добавьте мысль...'),
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              const Icon(Icons.favorite, size: 14, color: AppColors.onDark),
-              const SizedBox(width: AppSizes.xs + 2),
-              Flexible(
-                child: Text(
-                  _likesLine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.onDark.copyWith(
-                    fontSize: 13,
-                    color: AppColors.onDark.withValues(alpha: 0.85),
+              const AvatarView(image: '', size: 72),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.primary,
+                    border: Border.all(color: AppColors.onDark, width: 1.5),
+                  ),
+                  child: const Icon(
+                    AppIcons.repost,
+                    color: AppColors.onDark,
+                    size: 14,
                   ),
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ],
     );
-  }
-
-  /// «Нравится вам и ещё 143 794». Сервер номи дигаронро намедиҳад —
-  /// бинобар ин танҳо «вам» ва шумора.
-  String get _likesLine {
-    final n = reel.likeCount;
-    if (n <= 0) return '';
-    if (!reel.isLiked) {
-      return tr('${_spaced(n)} likes', 'Нравится: ${_spaced(n)}');
-    }
-    return n == 1
-        ? tr('Liked by you', 'Нравится вам')
-        : tr(
-            'Liked by you and ${_spaced(n - 1)} others',
-            'Нравится вам и ещё ${_spaced(n - 1)}',
-          );
-  }
-
-  /// 143794 → «143 794».
-  static String _spaced(int n) {
-    final s = '$n';
-    final buf = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) buf.write(' ');
-      buf.write(s[i]);
-    }
-    return buf.toString();
   }
 }

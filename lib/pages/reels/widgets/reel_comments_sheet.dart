@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
-import 'package:team3/pages/reels/widgets/format_count.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -220,8 +219,6 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 ],
               ),
             ),
-            Divider(height: 1, color: AppColors.divider),
-            _actionsBar(reel),
             if (_replyTo != null) _replyBanner(),
             if (_error != null)
               Padding(
@@ -327,6 +324,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
     return [
       _CommentTile(
         comment: t.comment,
+        isAuthor: t.comment.userName == widget.reel.userName,
         onLike: () => _like(t.comment),
         onReply: () => _reply(t.comment),
       ),
@@ -346,87 +344,12 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
         for (final r in t.replies)
           _CommentTile(
             comment: r,
+            isAuthor: r.userName == widget.reel.userName,
             indent: true,
             onLike: () => _like(r),
             onReply: () => _reply(r),
           ),
     ];
-  }
-
-  /// ❤ 318  💬 32  🔁  ✈        🔖  ва «19 hours ago».
-  Widget _actionsBar(ReelModel reel) {
-    Widget action(
-      IconData icon,
-      String count,
-      VoidCallback onTap, {
-      Color? color,
-    }) {
-      return GestureDetector(
-        onTap: () => _act(onTap),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.only(right: AppSizes.l),
-          child: Row(
-            children: [
-              Icon(icon, size: 26, color: color ?? AppColors.textPrimary),
-              if (count.isNotEmpty) ...[
-                const SizedBox(width: AppSizes.xs + 2),
-                Text(count, style: AppTextStyles.username),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    final a = widget.actions;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.l,
-        AppSizes.m,
-        AppSizes.s,
-        AppSizes.s,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              action(
-                reel.isLiked ? AppIcons.liked : AppIcons.like,
-                formatCount(reel.likeCount),
-                a.onLike,
-                color: reel.isLiked ? AppColors.like : AppColors.textPrimary,
-              ),
-              action(
-                AppIcons.comment,
-                formatCount(reel.commentCount),
-                () => _focus.requestFocus(),
-              ),
-              action(
-                AppIcons.repost,
-                reel.isReposted ? '1' : '',
-                a.onRepost,
-                color: reel.isReposted
-                    ? AppColors.success
-                    : AppColors.textPrimary,
-              ),
-              action(AppIcons.share, '', a.onShare),
-              const Spacer(),
-              IconButton(
-                onPressed: () => _act(a.onSave),
-                icon: Icon(
-                  reel.isFavorite ? AppIcons.saved : AppIcons.save,
-                  size: 26,
-                ),
-              ),
-            ],
-          ),
-          if (reel.date != null)
-            Text(timeAgoLong(reel.date), style: AppTextStyles.caption),
-        ],
-      ),
-    );
   }
 
   Widget _replyBanner() {
@@ -512,14 +435,23 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
 }
 
 /// «ном  19h» — ном ғафс, вақт хокистарӣ.
-Widget _nameAndTime(String name, DateTime? date) => Text.rich(
-  TextSpan(
-    children: [
-      TextSpan(text: name, style: AppTextStyles.username),
-      TextSpan(text: '  ${timeAgo(date)}', style: AppTextStyles.caption),
-    ],
-  ),
-);
+Widget _nameAndTime(String name, DateTime? date, {bool author = false}) =>
+    Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: name, style: AppTextStyles.username),
+          TextSpan(
+            text: '  ${timeAgo(date)}',
+            style: AppTextStyles.caption,
+          ),
+          if (author)
+            TextSpan(
+              text: ' • ${tr('Author', 'Автор')}',
+              style: AppTextStyles.caption,
+            ),
+        ],
+      ),
+    );
 
 /// Матн бо `@ном` ва `#ҳештег` бо ранги кабуд.
 InlineSpan _rich(String text) {
@@ -591,8 +523,10 @@ class _CommentTile extends StatelessWidget {
     required this.onLike,
     required this.onReply,
     this.indent = false,
+    this.isAuthor = false,
   });
 
+  final bool isAuthor;
   final ReelCommentModel comment;
   final VoidCallback onLike;
   final VoidCallback onReply;
@@ -622,7 +556,7 @@ class _CommentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _nameAndTime(comment.userName, comment.date),
+                _nameAndTime(comment.userName, comment.date, author: isAuthor),
                 const SizedBox(height: 2),
                 Text.rich(_rich(comment.text)),
                 const SizedBox(height: AppSizes.xs + 2),

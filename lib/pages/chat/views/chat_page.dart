@@ -370,12 +370,15 @@ class _ChatPageState extends State<ChatPage>
 }
 
 enum _ChatTab {
-  all('Ҳама'),
-  primary('Асосӣ'),
-  general('Умумӣ');
+  all,
+  primary,
+  general;
 
-  final String label;
-  const _ChatTab(this.label);
+  String get label => switch (this) {
+    all => tr('All', 'Все'),
+    primary => tr('Primary', 'Основные'),
+    general => tr('General', 'Общие'),
+  };
 }
 
 extension on _ChatPageState {
@@ -431,8 +434,8 @@ extension on _ChatPageState {
             chip(t.label, t == _tab, () => _selectTab(t)),
           chip(
             _c.requestCount > 0
-                ? 'Дархостҳо (${_c.requestCount})'
-                : 'Дархостҳо',
+                ? tr('Requests (${_c.requestCount})', 'Запросы (${_c.requestCount})')
+                : tr('Requests', 'Запросы'),
             false,
             _openRequests,
             arrow: true,

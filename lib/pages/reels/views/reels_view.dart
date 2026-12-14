@@ -120,7 +120,19 @@ class _ReelsHeader extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () => vm.setFriendsOnly(false),
-                  child: Text('Reels', style: tab(!vm.friendsOnly)),
+                  child: Row(
+                    children: [
+                      Text('Reels', style: tab(!vm.friendsOnly)),
+                      const SizedBox(width: 4),
+                      Icon(
+                        AppIcons.chevronDown,
+                        size: 13,
+                        color: !vm.friendsOnly
+                            ? AppColors.onDark
+                            : AppColors.storySeen,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: AppSizes.l),
                 GestureDetector(

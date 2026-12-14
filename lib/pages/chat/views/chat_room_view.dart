@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/widgets/snack.dart';
 import 'package:team3/pages/chat/services/chat_notifications.dart';
@@ -1412,13 +1413,10 @@ class _ChatRoomViewState extends State<ChatRoomView>
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: ChatColors.divider)),
-      ),
       child: Row(
         children: [
           if (widget.showBack)
-            IconButton(icon: const Icon(Icons.arrow_back), onPressed: _goBack)
+            IconButton(icon: const Icon(AppIcons.back, size: 28), onPressed: _goBack)
           else
             const SizedBox(width: 8),
           StoryAvatar(user: other, size: 40),
@@ -1433,7 +1431,7 @@ class _ChatRoomViewState extends State<ChatRoomView>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: ChatColors.textPrimary,
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1456,13 +1454,13 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 'Call (long press — call server)',
                 'Звонок (долгое нажатие — сервер звонков)',
               ),
-              icon: const Icon(Icons.call_outlined),
+              icon: const Icon(AppIcons.phone, size: 28),
               onPressed: () => _call(false),
             ),
           ),
           IconButton(
             tooltip: tr('Video call', 'Видеозвонок'),
-            icon: const Icon(Icons.videocam_outlined),
+            icon: const Icon(AppIcons.video, size: 28),
             onPressed: () => _call(true),
           ),
           IconButton(

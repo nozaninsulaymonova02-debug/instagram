@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/pages/explore/models/search_user_model.dart';
 import 'package:team3/pages/explore/widgets/format_count.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -23,7 +24,10 @@ class SearchUserTile extends StatelessWidget {
   String get _subtitle {
     if (user.fullName.isNotEmpty) return user.fullName;
     if (user.subscribersCount > 0) {
-      return '${formatCount(user.subscribersCount)} подписчиков';
+      return tr(
+        '${formatCount(user.subscribersCount)} followers',
+        '${formatCount(user.subscribersCount)} подписчиков',
+      );
     }
     return '';
   }

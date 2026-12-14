@@ -17,6 +17,16 @@ class CommentModel {
   final String text;
   final DateTime? createdAt;
 
+  /// Сервер «ҷавоб» надорад: ҷавоб — шарҳе, ки бо `@ном` сар мешавад.
+  bool get isReply => text.startsWith('@');
+
+  /// Номи касе, ки ба ӯ ҷавоб медиҳанд (`@ali салом` → `ali`).
+  String get mention {
+    if (!isReply) return '';
+    final end = text.indexOf(' ');
+    return text.substring(1, end < 0 ? text.length : end);
+  }
+
   factory CommentModel.fromJson(Map<String, dynamic> json) => CommentModel(
     id: JsonReader.integer(json, const ['postCommentId', 'commentId', 'id']),
     userId: JsonReader.string(json, const ['userId']),
