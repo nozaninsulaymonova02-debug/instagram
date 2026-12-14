@@ -58,7 +58,7 @@ class PostActions extends StatelessWidget {
               if (onRepost != null)
                 _ActionButton(
                   icon: AppIcons.repost,
-                  color: post.isReposted ? AppColors.primary : null,
+                  // Repost шуд — ранг иваз намешавад (мисли Reels), танҳо шумора меояд.
                   label: post.isReposted ? '1' : '',
                   onTap: onRepost!,
                 ),
