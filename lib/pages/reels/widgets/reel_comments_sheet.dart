@@ -503,7 +503,7 @@ InlineSpan _rich(String text) {
     parts.add(
       TextSpan(
         text: m.group(0),
-        style: AppTextStyles.body.copyWith(color: AppColors.accent),
+        style: AppTextStyles.body.copyWith(color: AppColors.mention),
       ),
     );
     last = m.end;
