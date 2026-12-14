@@ -34,6 +34,9 @@ class AppColors {
   /// Матни кабуд: «Requests», «Follow» ва ғ.
   static Color get accent =>
       isDark ? const Color(0xFF708DFF) : const Color(0xFF4A5DF9);
+  /// Кабуди равшани Instagram барои @ном ва #тег дар шарҳҳо.
+  static Color get mention =>
+      isDark ? const Color(0xFF4DB5FF) : const Color(0xFF0095F6);
   static Color get primaryDisabled =>
       isDark ? const Color(0xFF2E3A8C) : const Color(0xFFB2BBF9);
   static const Color like = Color(0xFFFF3040);

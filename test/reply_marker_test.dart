@@ -12,4 +12,10 @@ void main() {
     expect(ReplyMarker.parentOf('@ali salom'), isNull);
     expect(ReplyMarker.strip('hello'), 'hello');
   });
+
+  test('nameless comment: marker goes first and is invisible', () {
+    final raw = ReplyMarker.attach('salom', 55);
+    expect(ReplyMarker.parentOf(raw), 55);
+    expect(ReplyMarker.strip(raw), 'salom');
+  });
 }

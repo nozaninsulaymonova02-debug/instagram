@@ -14,13 +14,15 @@ class ReplyMarker {
   /// `@ali салом` + 7 → `@ali<нишона> салом`. Матн бо `@ном` сар нашавад — бетағйир.
   static String attach(String text, int parentId) {
     final m = _mention.firstMatch(text);
-    if (m == null || parentId <= 0) return text;
+    if (parentId <= 0) return text;
     final bits = parentId
         .toRadixString(2)
         .split('')
         .map((b) => b == '1' ? _one : _zero)
         .join();
-    return '${text.substring(0, m.end)}$_edge$bits$_edge${text.substring(m.end)}';
+    // Шарҳи бе ном (сервер ном намефиристад): нишона дар аввал меояд.
+    final at = m?.end ?? 0;
+    return '${text.substring(0, at)}$_edge$bits$_edge${text.substring(at)}';
   }
 
   /// id-и шарҳи ҳадаф, агар нишона бошад.
