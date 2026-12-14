@@ -324,6 +324,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
     return [
       _CommentTile(
         comment: t.comment,
+        isAuthor: t.comment.userName == widget.reel.userName,
         onLike: () => _like(t.comment),
         onReply: () => _reply(t.comment),
       ),
@@ -343,6 +344,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
         for (final r in t.replies)
           _CommentTile(
             comment: r,
+            isAuthor: r.userName == widget.reel.userName,
             indent: true,
             onLike: () => _like(r),
             onReply: () => _reply(r),
@@ -433,14 +435,23 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
 }
 
 /// «ном  19h» — ном ғафс, вақт хокистарӣ.
-Widget _nameAndTime(String name, DateTime? date) => Text.rich(
-  TextSpan(
-    children: [
-      TextSpan(text: name, style: AppTextStyles.username),
-      TextSpan(text: '  ${timeAgo(date)}', style: AppTextStyles.caption),
-    ],
-  ),
-);
+Widget _nameAndTime(String name, DateTime? date, {bool author = false}) =>
+    Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: name, style: AppTextStyles.username),
+          TextSpan(
+            text: '  ${timeAgo(date)}',
+            style: AppTextStyles.caption,
+          ),
+          if (author)
+            TextSpan(
+              text: ' • ${tr('Author', 'Автор')}',
+              style: AppTextStyles.caption,
+            ),
+        ],
+      ),
+    );
 
 /// Матн бо `@ном` ва `#ҳештег` бо ранги кабуд.
 InlineSpan _rich(String text) {
@@ -512,8 +523,10 @@ class _CommentTile extends StatelessWidget {
     required this.onLike,
     required this.onReply,
     this.indent = false,
+    this.isAuthor = false,
   });
 
+  final bool isAuthor;
   final ReelCommentModel comment;
   final VoidCallback onLike;
   final VoidCallback onReply;
@@ -543,7 +556,7 @@ class _CommentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _nameAndTime(comment.userName, comment.date),
+                _nameAndTime(comment.userName, comment.date, author: isAuthor),
                 const SizedBox(height: 2),
                 Text.rich(_rich(comment.text)),
                 const SizedBox(height: AppSizes.xs + 2),

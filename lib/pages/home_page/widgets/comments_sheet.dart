@@ -71,6 +71,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   final _input = TextEditingController();
   final _focus = FocusNode();
+  final _expanded = <int>{};
   double _extent = _initial;
 
   @override
@@ -220,21 +221,34 @@ class _CommentsSheetState extends State<CommentsSheet> {
         ],
       );
     }
-    return ListView.builder(
+    final author = widget.userName ?? '';
+    Widget tile(CommentModel c, {bool indent = false}) => CommentTile(
+      comment: c,
+      indent: indent,
+      isAuthor: author.isNotEmpty && c.userName == author,
+      onUserTap: () => _openUser(context, c),
+      onReply: () => _reply(c),
+      onDelete: vm.canDelete(c) ? () => _confirmDelete(context, vm, c) : null,
+    );
+    final threads = _threads(vm.comments);
+    return ListView(
       controller: scroll,
       padding: const EdgeInsets.only(top: AppSizes.xs),
-      itemCount: vm.comments.length,
-      itemBuilder: (context, i) {
-        final c = vm.comments[i];
-        return CommentTile(
-          comment: c,
-          onUserTap: () => _openUser(context, c),
-          onReply: () => _reply(c),
-          onDelete: vm.canDelete(c)
-              ? () => _confirmDelete(context, vm, c)
-              : null,
-        );
-      },
+      children: [
+        for (final t in threads) ...[
+          tile(t.comment),
+          if (t.replies.isNotEmpty)
+            _RepliesToggle(
+              open: _expanded.contains(t.comment.id),
+              count: t.replies.length,
+              onTap: () => setState(() {
+                if (!_expanded.remove(t.comment.id)) _expanded.add(t.comment.id);
+              }),
+            ),
+          if (_expanded.contains(t.comment.id))
+            for (final r in t.replies) tile(r, indent: true),
+        ],
+      ],
     );
   }
 
@@ -274,6 +288,76 @@ class _CommentsSheetState extends State<CommentsSheet> {
     );
     if (sure == true) await vm.deleteComment(c);
   }
+}
+
+/// Шарҳ ва ҷавобҳояш. Сервер «ҷавоб» надорад: ҷавоб — шарҳе, ки бо `@ном`
+/// сар мешавад; онро зери охирин шарҳи ҳамон кас мегузорем.
+class _Thread {
+  _Thread(this.comment);
+
+  final CommentModel comment;
+  final List<CommentModel> replies = [];
+}
+
+List<_Thread> _threads(List<CommentModel> comments) {
+  final threads = <_Thread>[];
+  final lastByUser = <String, _Thread>{};
+  // Ҷавоб пас аз шарҳи асосӣ меояд (аз кӯҳна ба нав), тартиби лента нигоҳ дошта мешавад.
+  final ordered = [...comments]..sort((a, b) => a.id.compareTo(b.id));
+  final byId = <int, _Thread>{};
+  for (final c in ordered) {
+    final target = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
+    if (target != null) {
+      target.replies.add(c);
+    } else {
+      final t = _Thread(c);
+      byId[c.id] = t;
+      lastByUser[c.userName.toLowerCase()] = t;
+    }
+  }
+  for (final c in comments) {
+    final t = byId[c.id];
+    if (t != null) threads.add(t);
+  }
+  return threads;
+}
+
+class _RepliesToggle extends StatelessWidget {
+  const _RepliesToggle({
+    required this.open,
+    required this.count,
+    required this.onTap,
+  });
+
+  final bool open;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.l + 38 + AppSizes.m,
+        AppSizes.xs,
+        AppSizes.l,
+        AppSizes.s,
+      ),
+      child: Row(
+        children: [
+          Container(width: 24, height: 1, color: AppColors.textSecondary),
+          const SizedBox(width: AppSizes.s),
+          Text(
+            open
+                ? tr('Hide replies', 'Скрыть ответы')
+                : tr('View all replies ($count)', 'Смотреть все ответы ($count)'),
+            style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Handle extends StatelessWidget {

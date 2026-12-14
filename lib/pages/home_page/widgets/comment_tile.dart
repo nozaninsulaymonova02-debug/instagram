@@ -21,12 +21,20 @@ class CommentTile extends StatefulWidget {
     this.onDelete,
     this.onUserTap,
     this.onReply,
+    this.indent = false,
+    this.isAuthor = false,
   });
 
   final CommentModel comment;
   final VoidCallback? onDelete;
   final VoidCallback? onUserTap;
   final VoidCallback? onReply;
+
+  /// Ҷавоб: каме ба рост ва avatar хурдтар.
+  final bool indent;
+
+  /// Муаллифи пост — тамғаи «Author».
+  final bool isAuthor;
 
   @override
   State<CommentTile> createState() => _CommentTileState();
@@ -57,8 +65,8 @@ class _CommentTileState extends State<CommentTile> {
     return InkWell(
       onLongPress: widget.onDelete,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.l,
+        padding: EdgeInsets.fromLTRB(
+          widget.indent ? AppSizes.l + 38 + AppSizes.m : AppSizes.l,
           AppSizes.s + 2,
           AppSizes.m,
           AppSizes.s,
@@ -68,7 +76,10 @@ class _CommentTileState extends State<CommentTile> {
           children: [
             GestureDetector(
               onTap: widget.onUserTap,
-              child: AvatarView(image: comment.userImage, size: 38),
+              child: AvatarView(
+                image: comment.userImage,
+                size: widget.indent ? 26 : 38,
+              ),
             ),
             const SizedBox(width: AppSizes.m),
             Expanded(
@@ -96,10 +107,17 @@ class _CommentTileState extends State<CommentTile> {
                           style: AppTextStyles.small,
                         ),
                       ],
+                      if (widget.isAuthor) ...[
+                        const SizedBox(width: AppSizes.s - 2),
+                        Text(
+                          '• ${tr('Author', 'Автор')}',
+                          style: AppTextStyles.small,
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(comment.text, style: AppTextStyles.body),
+                  Text.rich(_withMentions(comment.text)),
                   const SizedBox(height: AppSizes.s),
                   GestureDetector(
                     onTap: widget.onReply,
@@ -141,4 +159,28 @@ class _CommentTileState extends State<CommentTile> {
       ),
     );
   }
+}
+
+/// `@ном` бо ранги кабуд, мисли Instagram.
+TextSpan _withMentions(String text) {
+  final parts = <TextSpan>[];
+  var last = 0;
+  for (final m in RegExp(r'@[\w.]+').allMatches(text)) {
+    if (m.start > last) {
+      parts.add(
+        TextSpan(text: text.substring(last, m.start), style: AppTextStyles.body),
+      );
+    }
+    parts.add(
+      TextSpan(
+        text: m.group(0),
+        style: AppTextStyles.body.copyWith(color: AppColors.accent),
+      ),
+    );
+    last = m.end;
+  }
+  if (last < text.length) {
+    parts.add(TextSpan(text: text.substring(last), style: AppTextStyles.body));
+  }
+  return TextSpan(children: parts);
 }
