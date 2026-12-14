@@ -18,7 +18,7 @@ class CommentModel {
   final DateTime? createdAt;
 
   /// Сервер «ҷавоб» надорад: ҷавоб — шарҳе, ки бо `@ном` сар мешавад.
-  bool get isReply => text.startsWith('@');
+  bool get isReply => RegExp(r'^@[^\s@]+').hasMatch(text);
 
   /// Номи касе, ки ба ӯ ҷавоб медиҳанд (`@ali салом` → `ali`).
   String get mention {

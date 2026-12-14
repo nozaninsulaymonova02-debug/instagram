@@ -71,17 +71,31 @@ List<_Thread> _threads(List<ReelCommentModel> comments) {
       if (da == null || db == null) return 0;
       return da.compareTo(db);
     });
-  final threads = <_Thread>[];
-  final lastByUser = <String, _Thread>{};
+  final children = <ReelCommentModel, List<ReelCommentModel>>{};
+  final roots = <ReelCommentModel>[];
+  final lastByUser = <String, ReelCommentModel>{};
   for (final c in ordered) {
-    final target = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
-    if (target != null) {
-      target.replies.add(c);
+    final parent = c.isReply ? lastByUser[c.mention.toLowerCase()] : null;
+    if (parent != null) {
+      (children[parent] ??= []).add(c);
     } else {
-      final t = _Thread(c);
-      threads.add(t);
-      lastByUser[c.userName.toLowerCase()] = t;
+      roots.add(c);
     }
+    if (c.userName.isNotEmpty) lastByUser[c.userName.toLowerCase()] = c;
+  }
+  // Ҷавобҳо бевосита зери ҷавобе, ки ба он ҷавоб дода шуд (DFS).
+  void collect(ReelCommentModel c, List<ReelCommentModel> out) {
+    for (final r in children[c] ?? const <ReelCommentModel>[]) {
+      out.add(r);
+      collect(r, out);
+    }
+  }
+
+  final threads = <_Thread>[];
+  for (final c in roots) {
+    final t = _Thread(c);
+    collect(c, t.replies);
+    threads.add(t);
   }
   // Навтарин шарҳҳо дар боло, ҷавобҳо дар дохил аз кӯҳна ба нав.
   return threads.reversed.toList();

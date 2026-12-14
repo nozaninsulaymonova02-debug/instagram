@@ -108,7 +108,7 @@ class ReelCommentModel {
   int get likeCount => isLiked ? 1 : 0;
 
   /// Агар матн бо `@ном` сар шавад — ин ҷавоб ба он кас аст.
-  bool get isReply => text.startsWith('@');
+  bool get isReply => RegExp(r'^@[^\s@]+').hasMatch(text);
 
   /// Номи касе, ки ба ӯ ҷавоб медиҳанд (`@ali салом` → `ali`).
   String get mention {
