@@ -106,7 +106,38 @@ class _ShareSheetState extends State<_ShareSheet> {
     } on ApiException {
       _chats = [];
     }
+    await _addFollowing();
     if (mounted) setState(() => _loading = false);
+  }
+
+  // ▶ КАСОНЕ, КИ МАН FOLLOW КАРДАМ — то рӯйхат ҳеҷ гоҳ холӣ набошад (мисли Instagram).
+  Future<void> _addFollowing() async {
+    try {
+      final data = await _api.get(
+        '/FollowingRelationShip/get-subscriptions',
+        query: {'UserId': _me},
+      );
+      final known = {for (final c in _chats) c.userId};
+      for (final j in JsonReader.list(data)) {
+        final short = JsonReader.map(j['userShortInfo']);
+        final src = short.isEmpty ? j : short;
+        final id = JsonReader.string(src, const ['userId', 'id']);
+        if (id.isEmpty || id == _me || !known.add(id)) continue;
+        _chats.add(
+          _Target(
+            userId: id,
+            userName: JsonReader.string(src, const ['userName']),
+            userImage: JsonReader.avatar(src, const [
+              'userPhoto',
+              'image',
+              'avatar',
+            ]),
+          ),
+        );
+      }
+    } on ApiException {
+      // Танҳо чатҳо мемонанд.
+    }
   }
 
   // ▶ ҶУСТУҶӮИ КОРБАР.
