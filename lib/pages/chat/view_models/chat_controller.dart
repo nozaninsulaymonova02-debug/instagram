@@ -827,7 +827,11 @@ class ChatController extends ChangeNotifier {
     for (final c in _chats) {
       if (blocked.contains(c.chatId)) continue;
       for (final m in _msgCache[c.chatId] ?? const <ChatMessage>[]) {
-        if (m.isInstant && m.userId != myId && !m.isInstantExpired) {
+        // Акси дидашуда аз рӯйхат нопадид мешавад (дар ҳамин дастгоҳ).
+        if (m.isInstant &&
+            m.userId != myId &&
+            !m.isInstantExpired &&
+            !_viewedInstants.contains(m.messageId)) {
           out.add((message: m, chat: c));
         }
       }
@@ -837,9 +841,7 @@ class ChatController extends ChangeNotifier {
   }
 
   // ▶ Шумораи аксҳои нодида (рақам дар тугмаи ⊞).
-  int get unseenInstants => friendInstants
-      .where((e) => !_viewedInstants.contains(e.message.messageId))
-      .length;
+  int get unseenInstants => friendInstants.length;
 
   bool isInstantViewed(int messageId) => _viewedInstants.contains(messageId);
 
